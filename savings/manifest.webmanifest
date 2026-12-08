@@ -1,0 +1,20 @@
+{
+  "name": "กระเป๋าออมเงิน — บันทึกรายรับ-รายจ่าย",
+  "short_name": "ออมเงิน",
+  "description": "บันทึกรายรับ-รายจ่าย และติดตามเงินออมตามเป้าหมาย",
+  "lang": "th",
+  "id": "./",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "portrait",
+  "background_color": "#eef7f3",
+  "theme_color": "#14b8a6",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
