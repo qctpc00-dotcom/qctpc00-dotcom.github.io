@@ -2,7 +2,7 @@
 // - หน้าแอป: โหลดจากเน็ตก่อน (ได้เวอร์ชันล่าสุด) ถ้าออฟไลน์ใช้ของในแคช
 // - ไฟล์อื่นของแอป: ใช้ของในแคชก่อน
 // - รับไฟล์ PDF ที่แชร์มาจากแอปอื่น (Android) แล้วส่งต่อให้หน้าแอป
-const V = 'chan-niyai-v4';
+const V = 'chan-niyai-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './pdf.min.js', './pdf.worker.min.js'];
 const INBOX = 'share-inbox';
 

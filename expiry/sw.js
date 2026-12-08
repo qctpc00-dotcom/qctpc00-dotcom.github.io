@@ -1,6 +1,6 @@
 /* Service Worker — เตือนวันหมดอายุ
  * เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไขไฟล์ เพื่อให้เครื่องผู้ใช้โหลดของใหม่ */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = `expiry-reminder-${VERSION}`;
 
 const APP_SHELL = [

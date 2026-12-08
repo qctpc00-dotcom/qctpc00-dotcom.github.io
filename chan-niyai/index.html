@@ -761,5 +761,26 @@ openDB().then(async()=>{
 });
 }
 </script>
+<script>
+/* เปิดจากไอคอนหน้าจอ แต่ไม่ได้อยู่ในโหมดแอป = เป็นแค่ทางลัดของ Chrome → แนะนำวิธีติดตั้งเป็นแอปจริง */
+(function(){
+  var fromIcon=/[?&]source=pwa/.test(location.search);
+  var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!fromIcon||sa)return;
+  try{if(sessionStorage.getItem('shortcutTipOff'))return}catch(e){}
+  var d=document.createElement('div');
+  d.setAttribute('role','dialog');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:999;background:#fff;color:#1d1626;border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:15px/1.5 Anuphan,system-ui,sans-serif;max-height:72vh;overflow:auto;max-width:520px;margin:0 auto';
+  d.innerHTML='<b style="font-size:17px">ไอคอนนี้เป็นแค่ทางลัดของ Chrome</b>'
+   +'<p style="margin:6px 0">จึงยังเห็นแถบ Chrome อยู่ ทำให้เป็นแอปเต็มจอได้ดังนี้</p>'
+   +'<ol style="margin:0;padding-left:20px"><li>ตั้งค่าเครื่อง → แอป → <b>Chrome</b> → สิทธิ์ / การอนุญาตอื่นๆ → เปิด <b>“ทางลัดหน้าจอหลัก”</b> (Xiaomi, OPPO, vivo, realme)</li>'
+   +'<li>ลบไอคอนนี้ออกจากหน้าจอ</li>'
+   +'<li>เปิดหน้านี้ใน Chrome → เมนู ⋮ → <b>“ติดตั้งแอป”</b> แล้วรอจนมีแจ้งเตือนว่าติดตั้งเสร็จ</li></ol>'
+   +'<p style="margin:8px 0 12px;font-size:13px;color:#6c6478">ติดตั้งสำเร็จจะเห็นแอปในหน้ารวมแอปของเครื่อง และเปิดแล้วเต็มจอ ไม่มีแถบที่อยู่เว็บ</p>'
+   +'<button type="button" style="width:100%;min-height:44px;border:0;border-radius:12px;background:#2b1d3a;color:#fff;font:inherit;font-weight:600">เข้าใจแล้ว</button>';
+  d.querySelector('button').onclick=function(){d.remove();try{sessionStorage.setItem('shortcutTipOff','1')}catch(e){}};
+  document.body.appendChild(d);
+})();
+</script>
 </body>
 </html>
