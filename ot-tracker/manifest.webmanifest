@@ -1,0 +1,20 @@
+{
+  "name": "OT Tracker — บันทึก OT และชั่วโมงชดเชย",
+  "short_name": "OT Tracker",
+  "description": "บันทึกและสรุป OT รายรอบ 16–15 พร้อมชั่วโมงชดเชย ข้อมูลอยู่ใน Google Sheet",
+  "lang": "th",
+  "id": "./",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "portrait",
+  "background_color": "#0f766e",
+  "theme_color": "#0f766e",
+  "categories": ["productivity", "finance"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

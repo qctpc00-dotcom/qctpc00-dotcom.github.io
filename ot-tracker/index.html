@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>OT Tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OT Tracker">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#0f766e;--pri2:#dff3f0;--ink:#17222c;--mute:#6b7785;--line:#e2e8ed;--card:#fff;--bg:#eef2f4;--tab:#fff}
+@media(prefers-color-scheme:dark){:root{--ink:#e8eef3;--mute:#8896a4;--line:#25313b;--card:#161e25;--bg:#0d1216;--tab:#161e25}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--pri);font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);overflow:hidden}
+.hide{display:none!important}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#app .sa-top{height:env(safe-area-inset-top,0px);background:var(--pri);flex:none}
+#app .sa-bot{height:env(safe-area-inset-bottom,0px);background:var(--tab);flex:none}
+#frame{flex:1;width:100%;border:0;background:var(--bg);display:block}
+#cover{position:fixed;inset:0;z-index:5;background:var(--pri);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+#cover img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#cover b{font-size:22px}
+.spin{width:34px;height:34px;border:4px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#slow{max-width:420px;font-size:14px;line-height:1.6;opacity:.95}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:14px;border:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.w{background:#fff;color:var(--pri)}.btn.g{background:rgba(255,255,255,.16);color:#fff}
+.btn.p{background:var(--pri);color:#fff;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#setup{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.card{max-width:520px;margin:0 auto 14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h1{font-size:22px;margin:0 0 6px;display:flex;align-items:center;gap:12px}.card h1 img{width:44px;height:44px;border-radius:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card p,.card li{font-size:14px;line-height:1.65;color:var(--mute)}
+.card ol{padding-left:20px;margin:6px 0}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:6px 0 10px}
+input:focus{outline:2px solid var(--pri2);border-color:var(--pri)}
+.err{color:#c2410c;font-size:14px;margin:0 0 8px}
+code{background:var(--bg);padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+</style>
+</head>
+<body>
+<div id="app" class="hide"><div class="sa-top"></div><iframe id="frame" title="OT Tracker" allow="clipboard-read; clipboard-write"></iframe><div class="sa-bot"></div></div>
+
+<div id="cover" class="hide">
+  <img src="icon-192.png" alt="">
+  <b>OT Tracker</b>
+  <div class="spin" id="spin"></div>
+  <div id="slow" class="hide">
+    <p style="margin:0 0 12px">โหลดนานกว่าปกติ ถ้าหน้าว่างหรือค้าง มักเป็นเพราะยังไม่ได้ล็อกอินบัญชี Google ใน Chrome หรือเน็ตช้า</p>
+    <div class="row"><button class="btn w" id="retry">ลองใหม่</button><a class="btn g" id="openTab" target="_blank" rel="noopener">เปิดใน Chrome เพื่อล็อกอิน</a><button class="btn g" id="toSetup">ตั้งค่าลิงก์</button></div>
+  </div>
+  <div id="offline" class="hide" style="max-width:420px;font-size:15px;line-height:1.6">ไม่มีการเชื่อมต่ออินเทอร์เน็ต<br>OT Tracker เก็บข้อมูลใน Google Sheet จึงต้องต่อเน็ตเพื่อใช้งาน<div class="row" style="margin-top:12px"><button class="btn w" id="retry2">ลองใหม่</button></div></div>
+</div>
+
+<div id="setup" class="hide">
+  <div class="card">
+    <h1><img src="icon-192.png" alt="">ตั้งค่า OT Tracker</h1>
+    <p style="margin:0">วางลิงก์เว็บแอป Apps Script ของ OT Tracker (ลงท้ายด้วย <code>/exec</code>) ทำครั้งเดียว ลิงก์จะถูกเก็บไว้ในเครื่องนี้เท่านั้น</p>
+    <label for="url" style="display:block;margin-top:12px;font-weight:600">ลิงก์ /exec</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/……/exec" autocomplete="off">
+    <p class="err hide" id="urlErr">ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/ และลงท้ายด้วย /exec</p>
+    <button class="btn p" id="save">บันทึกและเปิดแอป</button>
+  </div>
+  <div class="card">
+    <h2>หาลิงก์ /exec ได้ที่ไหน</h2>
+    <ol><li>เปิดโปรเจกต์ Apps Script ของ OT Tracker</li><li>กด <b>ทำให้ใช้งานได้ → จัดการการทำให้ใช้งานได้</b></li><li>คัดลอก <b>URL ของเว็บแอป</b> ที่ลงท้ายด้วย <code>/exec</code></li></ol>
+  </div>
+  <div class="card">
+    <h2>ถ้าเปิดแล้วหน้าว่าง</h2>
+    <ol><li>เปิดลิงก์ /exec ใน Chrome ตรงๆ 1 ครั้ง แล้วล็อกอินบัญชี Google ที่ใช้กับชีต OT</li><li>กลับมาเปิดแอปนี้ใหม่</li></ol>
+    <p style="margin:6px 0 0">เปลี่ยนลิงก์ภายหลังได้ที่ <code>qctpc00-dotcom.github.io/ot-tracker/#setup</code></p>
+  </div>
+</div>
+
+<script>
+{
+const KEY='ot_exec_url';
+const $=id=>document.getElementById(id);
+const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/[^/]+\/)?macros\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(u);
+const get=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
+const set=v=>{try{localStorage.setItem(KEY,v)}catch(e){}};
+let slowT;
+
+function showSetup(){$('app').classList.add('hide');$('cover').classList.add('hide');$('setup').classList.remove('hide');$('url').value=get();setTimeout(()=>$('url').focus(),50)}
+function load(){
+  const u=get();
+  if(!u||location.hash==='#setup'){showSetup();return}
+  $('setup').classList.add('hide');$('cover').classList.remove('hide');$('app').classList.remove('hide');
+  $('openTab').href=u;
+  if(!navigator.onLine){$('spin').classList.add('hide');$('slow').classList.add('hide');$('offline').classList.remove('hide');return}
+  $('offline').classList.add('hide');$('slow').classList.add('hide');$('spin').classList.remove('hide');
+  clearTimeout(slowT);slowT=setTimeout(()=>{$('slow').classList.remove('hide')},15000);
+  $('frame').src=u;
+}
+$('frame').addEventListener('load',()=>{if(!$('frame').src)return;clearTimeout(slowT);$('cover').classList.add('hide')});
+$('save').onclick=()=>{const u=$('url').value.trim();if(!okUrl(u)){$('urlErr').classList.remove('hide');return}
+  $('urlErr').classList.add('hide');set(u);if(location.hash)history.replaceState(null,'',location.pathname+location.search);load()};
+$('url').addEventListener('keydown',e=>{if(e.key==='Enter')$('save').click()});
+$('retry').onclick=$('retry2').onclick=()=>{$('frame').removeAttribute('src');load()};
+$('toSetup').onclick=showSetup;
+addEventListener('hashchange',()=>{if(location.hash==='#setup')showSetup()});
+addEventListener('online',()=>{if(!$('offline').classList.contains('hide'))load()});
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+load();
+}
+</script>
+<script>
+/* เปิดจากไอคอนหน้าจอ แต่ไม่ได้อยู่ในโหมดแอป = เป็นแค่ทางลัดของ Chrome → แนะนำวิธีติดตั้งเป็นแอปจริง */
+(function(){
+  var fromIcon=/[?&]source=pwa/.test(location.search);
+  var sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!fromIcon||sa)return;
+  try{if(sessionStorage.getItem('shortcutTipOff'))return}catch(e){}
+  var d=document.createElement('div');
+  d.setAttribute('role','dialog');
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:999;background:#fff;color:#17222c;border-radius:18px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:15px/1.5 "IBM Plex Sans Thai",system-ui,sans-serif;max-height:72vh;overflow:auto;max-width:520px;margin:0 auto';
+  d.innerHTML='<b style="font-size:17px">ไอคอนนี้เป็นแค่ทางลัดของ Chrome</b>'
+   +'<p style="margin:6px 0">จึงยังเห็นแถบ Chrome อยู่ ทำให้เป็นแอปเต็มจอได้ดังนี้</p>'
+   +'<ol style="margin:0;padding-left:20px"><li>ตั้งค่าเครื่อง → แอป → <b>Chrome</b> → สิทธิ์ / การอนุญาตอื่นๆ → เปิด <b>“ทางลัดหน้าจอหลัก”</b> (Xiaomi, OPPO, vivo, realme)</li>'
+   +'<li>ลบไอคอนนี้ออกจากหน้าจอ</li>'
+   +'<li>เปิดหน้านี้ใน Chrome → เมนู ⋮ → <b>“ติดตั้งแอป”</b> แล้วรอจนมีแจ้งเตือนว่าติดตั้งเสร็จ</li></ol>'
+   +'<button type="button" style="margin-top:12px;width:100%;min-height:44px;border:0;border-radius:12px;background:#0f766e;color:#fff;font:inherit;font-weight:600">เข้าใจแล้ว</button>';
+  d.querySelector('button').onclick=function(){d.remove();try{sessionStorage.setItem('shortcutTipOff','1')}catch(e){}};
+  document.body.appendChild(d);
+})();
+</script>
+</body>
+</html>
