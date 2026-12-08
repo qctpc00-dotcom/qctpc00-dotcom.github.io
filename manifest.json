@@ -1,0 +1,19 @@
+{
+  "name": "ชั้นนิยาย — อ่านนิยาย PDF",
+  "short_name": "ชั้นนิยาย",
+  "description": "แอปอ่านนิยาย PDF ออฟไลน์ เก็บหนังสือในเครื่อง จำหน้าที่อ่านค้าง",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2b1d3a",
+  "theme_color": "#2b1d3a",
+  "lang": "th",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "file_handlers": [
+    { "action": "./index.html", "accept": { "application/pdf": [".pdf"] } }
+  ]
+}
