@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="เตือนหมดอายุ">
+<meta name="theme-color" content="#f4f1ea">
+<title>เตือนวันหมดอายุ</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#ffffff; --ink:#2b2a28; --muted:#6f6a62; --line:#e6e0d4;
+    --red:#c94a3f; --red-bg:#fbeceA; --red-soft:#f6d6d1;
+    --orange:#c9781f; --orange-bg:#fdf1e2; --orange-soft:#f6dfc0;
+    --green:#3d8a5c; --green-bg:#e9f4ec; --green-soft:#cfe7d6;
+    --accent:#3e6b8a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{
+    font-family:"Sarabun",-apple-system,"Thonburi",system-ui,sans-serif;
+    font-size:19px;line-height:1.5;
+    padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px);
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  h1{font-size:28px;margin:4px 0 14px;font-weight:800}
+
+  .summary{border-radius:20px;padding:18px 20px;margin-bottom:18px;display:flex;align-items:center;gap:16px}
+  .summary.urgent{background:var(--red-bg);border:2px solid var(--red-soft)}
+  .summary.ok{background:var(--green-bg);border:2px solid var(--green-soft)}
+  .summary .num{font-size:56px;font-weight:800;line-height:1;min-width:64px;text-align:center}
+  .summary.urgent .num{color:var(--red)} .summary.ok .num{color:var(--green)}
+  .summary .txt{font-size:20px;font-weight:600}
+  .summary .sub{font-size:16px;color:var(--muted);font-weight:400}
+
+  .list{display:flex;flex-direction:column;gap:14px}
+  .item{background:var(--card);border-radius:20px;padding:16px 18px;border-left:10px solid;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .item.red{border-color:var(--red)} .item.orange{border-color:var(--orange)} .item.green{border-color:var(--green)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .name{font-size:23px;font-weight:700;word-break:break-word}
+  .date{font-size:17px;color:var(--muted);margin-top:2px}
+  .days{text-align:center;border-radius:16px;padding:8px 12px;min-width:104px;flex-shrink:0}
+  .red .days{background:var(--red-bg);color:var(--red)}
+  .orange .days{background:var(--orange-bg);color:var(--orange)}
+  .green .days{background:var(--green-bg);color:var(--green)}
+  .days .n{font-size:42px;font-weight:800;line-height:1.05}
+  .days .u{font-size:16px;font-weight:600}
+  .actions{display:flex;gap:10px;margin-top:14px}
+  button{font-family:inherit;font-size:18px;font-weight:700;border:none;border-radius:14px;padding:12px 14px;cursor:pointer;min-height:50px}
+  .btn-renew{flex:1;background:var(--accent);color:#fff}
+  .btn-del{background:#efebe3;color:var(--muted);min-width:80px}
+  button:active{transform:scale(.98);opacity:.9}
+
+  .add{background:var(--card);border-radius:20px;padding:18px;margin-top:24px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .add h2{font-size:22px;margin:0 0 12px}
+  label{display:block;font-size:17px;font-weight:600;margin:10px 0 6px}
+  input{width:100%;font-family:inherit;font-size:19px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fffdf9;color:var(--ink);min-height:52px;-webkit-appearance:none;appearance:none}
+  input:focus{outline:none;border-color:var(--accent)}
+  .btn-add{width:100%;margin-top:16px;background:var(--green);color:#fff;font-size:20px}
+  .err{color:var(--red);font-size:16px;min-height:22px;margin-top:6px}
+  .empty{text-align:center;color:var(--muted);padding:28px 10px;background:var(--card);border-radius:20px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin:0 0 12px}
+  .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+  .lg-r::before{background:var(--red)} .lg-o::before{background:var(--orange)} .lg-g::before{background:var(--green)}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%) translateY(120px);background:#2b2a28;color:#fff;padding:12px 20px;border-radius:14px;font-size:17px;transition:transform .25s;max-width:90%;text-align:center;z-index:9}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+  .topbar h1{margin:0}
+  .btn-install{background:var(--accent);color:#fff;font-size:16px;padding:10px 14px;min-height:44px;white-space:nowrap}
+  .hint{background:#e8eef3;border:2px solid #c9d8e3;border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:17px;position:relative}
+  .hint b{color:var(--accent)}
+  .hint .x{position:absolute;top:6px;right:8px;background:none;color:var(--muted);font-size:22px;min-height:40px;padding:4px 10px}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>📅 เตือนวันหมดอายุ</h1>
+    <button id="installBtn" class="btn-install hidden" type="button">📲 ติดตั้งแอป</button>
+  </div>
+
+  <div id="iosHint" class="hint hidden">
+    <button class="x" id="iosHintClose" type="button" aria-label="ปิด">×</button>
+    📲 <b>ติดตั้งเป็นแอปบน iPhone</b><br>
+    กดปุ่ม <b>แชร์</b> (สี่เหลี่ยมมีลูกศรขึ้น) ด้านล่างของ Safari แล้วเลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b>
+  </div>
+
+  <div id="summary" class="summary"></div>
+
+  <div class="legend">
+    <span class="lg-r">ไม่เกิน 30 วัน</span>
+    <span class="lg-o">ไม่เกิน 90 วัน</span>
+    <span class="lg-g">มากกว่า 90 วัน</span>
+  </div>
+
+  <div id="list" class="list"></div>
+
+  <form id="addForm" class="add" autocomplete="off">
+    <h2>➕ เพิ่มรายการ</h2>
+    <label for="inName">ชื่อรายการ</label>
+    <input id="inName" type="text" placeholder="เช่น บัตรประชาชน" maxlength="60">
+    <label for="inDate">วันหมดอายุ</label>
+    <input id="inDate" type="date">
+    <div class="err" id="err"></div>
+    <button type="submit" class="btn-add">บันทึกรายการ</button>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'expiry-reminder-v1';
+const DAY = 86400000;
+
+// ---------- วันที่ (ใช้เวลาท้องถิ่นของเครื่อง) ----------
+function today(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function toISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fromISO(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+function addOneYear(s){
+  const d = fromISO(s);
+  const n = new Date(d.getFullYear()+1, d.getMonth(), d.getDate());
+  if (n.getMonth() !== d.getMonth()) n.setDate(0); // 29 ก.พ. → 28 ก.พ.
+  return toISO(n);
+}
+function daysLeft(s){ return Math.round((fromISO(s) - today()) / DAY); }
+function thaiDate(s){
+  return fromISO(s).toLocaleDateString('th-TH', { day:'numeric', month:'long', year:'numeric' });
+}
+
+// ---------- เก็บข้อมูลในเครื่อง ----------
+function load(){
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e){}
+  return null;
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(items)); }
+  catch(e){ toast('บันทึกลงเครื่องไม่ได้ (โหมดส่วนตัวอาจปิดการเก็บข้อมูล)'); }
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function samples(){
+  const t = today();
+  return [
+    ['ภาษีรถยนต์', 12], ['พ.ร.บ.รถ', 40], ['ประกันรถ', 90],
+    ['ประกันสุขภาพ', 200], ['ใบขับขี่', 400]
+  ].map(([name, n]) => ({ id: uid(), name, date: toISO(addDays(t, n)) }));
+}
+
+// รับข้อมูลที่ย้ายมาจากที่อยู่เดิม (zegalagos.github.io/expiry/)
+(function(){
+  const m = location.hash.match(/^#import=(.+)$/);
+  if (!m) return;
+  try {
+    const b64 = m[1].replace(/-/g,'+').replace(/_/g,'/');
+    const json = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+    const incoming = JSON.parse(json);
+    if (Array.isArray(incoming)) {
+      const cur = load() || [];
+      const map = new Map(cur.map(x => [x.id, x]));
+      incoming.forEach(x => map.set(x.id, x));
+      localStorage.setItem(KEY, JSON.stringify([...map.values()]));
+      setTimeout(() => toast(`ย้ายข้อมูลมาแล้ว ${incoming.length} รายการ`), 600);
+    }
+  } catch(e){ setTimeout(() => toast('ย้ายข้อมูลไม่สำเร็จ'), 600); }
+  history.replaceState(null, '', location.pathname);
+})();
+let items = load();
+if (!Array.isArray(items)) { items = samples(); save(); }
+
+// ---------- แสดงผล ----------
+function level(n){ return n <= 30 ? 'red' : n <= 90 ? 'orange' : 'green'; }
+function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function render(){
+  const list = document.getElementById('list');
+  const sorted = items.map(it => ({...it, n: daysLeft(it.date)})).sort((a,b) => a.n - b.n);
+
+  const urgent = sorted.filter(it => it.n <= 30).length;
+  const expired = sorted.filter(it => it.n < 0).length;
+  const sum = document.getElementById('summary');
+  sum.className = 'summary ' + (urgent ? 'urgent' : 'ok');
+  sum.innerHTML = urgent
+    ? `<div class="num">${urgent}</div><div><div class="txt">รายการที่ต้องรีบทำภายใน 30 วัน</div><div class="sub">${expired ? `ในนี้หมดอายุไปแล้ว ${expired} รายการ` : 'จากทั้งหมด ' + sorted.length + ' รายการ'}</div></div>`
+    : `<div class="num">✓</div><div><div class="txt">ไม่มีรายการเร่งด่วนใน 30 วันนี้</div><div class="sub">ทั้งหมด ${sorted.length} รายการ</div></div>`;
+
+  if (!sorted.length){
+    list.innerHTML = '<div class="empty">ยังไม่มีรายการ<br>เพิ่มรายการได้ที่ด้านล่าง</div>';
+    return;
+  }
+
+  list.innerHTML = sorted.map(it => {
+    let n, u;
+    if (it.n > 0){ n = it.n; u = 'วันที่เหลือ'; }
+    else if (it.n === 0){ n = '0'; u = 'หมดอายุวันนี้'; }
+    else { n = Math.abs(it.n); u = 'วัน เลยกำหนด'; }
+    return `
+    <div class="item ${level(it.n)}">
+      <div class="row">
+        <div>
+          <div class="name">${esc(it.name)}</div>
+          <div class="date">หมดอายุ ${thaiDate(it.date)}</div>
+        </div>
+        <div class="days"><div class="n">${n}</div><div class="u">${u}</div></div>
+      </div>
+      <div class="actions">
+        <button class="btn-renew" data-renew="${it.id}">✔ ต่ออายุแล้ว (+1 ปี)</button>
+        <button class="btn-del" data-del="${it.id}">ลบ</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ---------- ปุ่มต่าง ๆ ----------
+document.getElementById('list').addEventListener('click', e => {
+  const renewId = e.target.closest('[data-renew]')?.dataset.renew;
+  const delId = e.target.closest('[data-del]')?.dataset.del;
+  if (renewId){
+    const it = items.find(x => x.id === renewId);
+    if (!it) return;
+    it.date = addOneYear(it.date);
+    save(); render();
+    toast(`ต่ออายุ "${it.name}" ถึง ${thaiDate(it.date)}`);
+  }
+  if (delId){
+    const it = items.find(x => x.id === delId);
+    if (!it) return;
+    if (!confirm(`ลบ "${it.name}" ใช่ไหม?`)) return;
+    items = items.filter(x => x.id !== delId);
+    save(); render();
+    toast(`ลบ "${it.name}" แล้ว`);
+  }
+});
+
+document.getElementById('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const nameEl = document.getElementById('inName'), dateEl = document.getElementById('inDate');
+  const err = document.getElementById('err');
+  const name = nameEl.value.trim(), date = dateEl.value;
+  if (!name){ err.textContent = 'กรุณาพิมพ์ชื่อรายการ'; nameEl.focus(); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ err.textContent = 'กรุณาเลือกวันหมดอายุ'; return; }
+  err.textContent = '';
+  items.push({ id: uid(), name, date });
+  save(); render();
+  nameEl.value = ''; dateEl.value = '';
+  nameEl.blur(); dateEl.blur();
+  toast(`เพิ่ม "${name}" แล้ว`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+let tt;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// อัปเดตจำนวนวันเมื่อกลับมาเปิดแอป (เช่น ข้ามวัน)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
+render();
+
+// ---------- ติดตั้งเป็นแอป ----------
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  if (!isStandalone) document.getElementById('installBtn').classList.remove('hidden');
+});
+document.getElementById('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('installBtn').classList.add('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBtn').classList.add('hidden');
+  toast('ติดตั้งแอปแล้ว');
+});
+
+// iPhone/iPad (Safari) ไม่มีปุ่มติดตั้งอัตโนมัติ — แสดงวิธีติดตั้ง
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let hintOff = false; try { hintOff = localStorage.getItem('expiry-ios-hint-off') === '1'; } catch(e){}
+if (isIOS && !isStandalone && !hintOff) document.getElementById('iosHint').classList.remove('hidden');
+document.getElementById('iosHintClose').addEventListener('click', () => {
+  document.getElementById('iosHint').classList.add('hidden');
+  try { localStorage.setItem('expiry-ios-hint-off', '1'); } catch(e){}
+});
+
+// Service Worker (ทำให้ติดตั้งได้ + เปิดได้แม้ไม่มีเน็ต)
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(err => console.warn('SW register failed', err));
+  });
+}
+</script>
+</body>
+</html>
