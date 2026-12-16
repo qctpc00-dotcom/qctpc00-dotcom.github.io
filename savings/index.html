@@ -262,11 +262,11 @@
         <button data-view="month" class="view-btn py-2 rounded-xl text-base font-medium transition">รายเดือน</button>
       </div>
 
-      <div class="grid grid-cols-4 text-center mt-3 py-2 border-y border-slate-100">
-        <div><p class="text-xs text-slate-500">รายรับ</p><p id="sumIn" class="num font-semibold text-emerald-600 text-[.95rem]">0.00</p></div>
-        <div><p class="text-xs text-slate-500">รายจ่าย</p><p id="sumEx" class="num font-semibold text-rose-600 text-[.95rem]">0.00</p></div>
-        <div><p class="text-xs text-slate-500">เงินออม</p><p id="sumSv" class="num font-semibold text-sky-600 text-[.95rem]">0.00</p></div>
-        <div><p class="text-xs text-slate-500">คงเหลือ</p><p id="sumNet" class="num font-semibold text-slate-800 text-[.95rem]">0.00</p></div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-y-2 text-center mt-3 py-2 border-y border-slate-100">
+        <div><p class="text-xs text-slate-500">รายรับ</p><p id="sumIn" class="num font-semibold text-emerald-600 text-base">0.00</p></div>
+        <div><p class="text-xs text-slate-500">รายจ่าย</p><p id="sumEx" class="num font-semibold text-rose-600 text-base">0.00</p></div>
+        <div><p class="text-xs text-slate-500">เงินออม</p><p id="sumSv" class="num font-semibold text-sky-600 text-base">0.00</p></div>
+        <div><p class="text-xs text-slate-500">คงเหลือ</p><p id="sumNet" class="num font-semibold text-slate-800 text-base">0.00</p></div>
       </div>
 
       <div class="flex gap-2 overflow-x-auto no-scrollbar pt-3 pb-1" id="filterTabs">
@@ -810,7 +810,7 @@
       : (period === 'all' && viewMode === 'day') ? 'ทุกเดือน' : viewMode === 'day' && cycDay() > 1 ? monthLabel(baseMonth()) : TH_MON[bm - 1] + ' ' + (by + 543);
     const T = totals(scope);
     $('sumIn').textContent = n2(T.i); $('sumEx').textContent = n2(T.e); $('sumSv').textContent = n2(T.v);
-    $('sumNet').textContent = n2(T.net); $('sumNet').className = 'num font-semibold text-[.95rem] ' + (T.net < 0 ? 'text-rose-600' : 'text-slate-800');
+    $('sumNet').textContent = n2(T.net); $('sumNet').className = 'num font-semibold text-base ' + (T.net < 0 ? 'text-rose-600' : 'text-slate-800');
     $('historyCount').textContent = `${list.length} รายการ`;
     const box = $('historyList');
 
