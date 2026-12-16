@@ -41,6 +41,39 @@
   .scroll-thin::-webkit-scrollbar-thumb { background: #a7d8c9; }
   header { padding-top: calc(1.5rem + env(safe-area-inset-top)); }
   main { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+  /* ===== สมุดบัญชีแบบรายวัน ===== */
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lg-row { display:flex; align-items:center; gap:.6rem; width:100%; text-align:left; padding:.7rem .25rem; border-bottom:1px solid #f1f5f9; background:none; }
+  .lg-row:last-child { border-bottom:0; }
+  .lg-row:active { background:#f0fdfa; }
+  .lg-cat { width:6.6rem; flex:none; color:#64748b; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cal-cell { min-height:62px; border:1px solid #e2e8f0; border-radius:12px; padding:3px 2px; display:flex; flex-direction:column; align-items:stretch; text-align:right; font-size:.6rem; line-height:1.3; letter-spacing:-.02em; background:#fff; overflow:hidden; }
+  .mo-row { display:grid; grid-template-columns:1fr auto auto auto; column-gap:.75rem; align-items:center; width:100%; text-align:left; padding:.75rem .25rem; border-bottom:1px solid #f1f5f9; background:none; }
+  /* ===== มือถือ: ฟอร์มเป็นแผ่นเลื่อนขึ้นจากด้านล่าง + ปุ่ม + ลอย ===== */
+  #fab, #sheetBack { display:none; }
+  @media (max-width: 1023px) {
+    #historySection { order:-1; }
+    #formSection { position:fixed; left:0; right:0; bottom:0; z-index:45; max-height:92vh; overflow:auto; border-radius:24px 24px 0 0;
+      transform:translateY(110%); visibility:hidden; transition:transform .25s ease, visibility 0s .25s; padding-bottom:calc(1.25rem + env(safe-area-inset-bottom)); }
+    #formSection.open { transform:none; visibility:visible; transition:transform .25s ease; }
+    #sheetBack.open { display:block; position:fixed; inset:0; z-index:44; background:rgba(15,23,42,.45); }
+    #fab { display:flex; position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:30; width:62px; height:62px; border-radius:9999px;
+      align-items:center; justify-content:center; font-size:34px; line-height:1; color:#fff; background:linear-gradient(135deg,#14b8a6,#10b981); box-shadow:0 10px 24px -6px rgba(13,148,136,.6); }
+  }
+  @media (prefers-reduced-motion: reduce) { #formSection { transition:none !important; } }
+  /* แผ่นเลื่อนขึ้นสำหรับ ตั้งค่า / รายการประจำ */
+  #panel { position:fixed; left:0; right:0; bottom:0; z-index:48; max-height:92vh; overflow:auto; background:#fff; border-radius:24px 24px 0 0; padding:1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    transform:translateY(110%); visibility:hidden; transition:transform .25s ease, visibility 0s .25s; max-width:640px; margin:0 auto; }
+  #panel.open { transform:none; visibility:visible; transition:transform .25s ease; }
+  #panelBack { display:none; } #panelBack.open { display:block; position:fixed; inset:0; z-index:47; background:rgba(15,23,42,.45); }
+  .fld { display:block; margin-top:.9rem; } .fld > span { display:block; font-size:.85rem; color:#64748b; margin-bottom:.3rem; }
+  .fld input, .fld select { width:100%; padding:.7rem 1rem; border-radius:1rem; border:1px solid #e2e8f0; background:#fff; outline:none; }
+  .fld input:focus, .fld select:focus { border-color:#14b8a6; box-shadow:0 0 0 4px #ccfbf1; }
+  #lock { position:fixed; inset:0; z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; color:#fff; background:linear-gradient(160deg,#10b981,#0d9488); padding:24px; }
+  #lock.on { display:flex; }
+  #lock .dots { display:flex; gap:14px; } #lock .dots i { width:16px; height:16px; border-radius:50%; border:2px solid #fff; } #lock .dots i.f { background:#fff; }
+  #lock .keys { display:grid; grid-template-columns:repeat(3,72px); gap:12px; }
+  #lock .keys button { height:64px; border-radius:20px; background:rgba(255,255,255,.18); font-size:26px; font-weight:500; color:#fff; }
 </style>
 </head>
 <body class="bg-[#eef7f3] text-slate-800 min-h-screen">
@@ -49,15 +82,16 @@
 <header class="bg-gradient-to-br from-emerald-400 via-teal-500 to-teal-600 text-white pb-24 pt-6 px-4">
   <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">💰</div>
+      <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">💰</div>
       <div>
-        <h1 class="text-xl sm:text-2xl font-semibold leading-tight">กระเป๋าออมเงิน</h1>
-        <p class="text-white/75 text-xs sm:text-sm">บันทึกรายรับ-รายจ่าย และติดตามเงินออม</p>
+        <h1 class="text-xl sm:text-2xl font-semibold leading-tight whitespace-nowrap">ออมเงิน</h1>
+        <p class="hidden sm:block text-white/75 text-xs sm:text-sm">บันทึกรายรับ-รายจ่าย และติดตามเงินออม</p>
       </div>
     </div>
     <div class="flex items-center gap-2">
     <button id="installBtn" class="hidden shrink-0 bg-white text-teal-700 text-sm font-medium rounded-xl px-3 py-2 hover:bg-white/90 transition">📲 ติดตั้งแอป</button>
-    <select id="periodSelect" class="bg-white/15 border border-white/30 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-white/60 [&>option]:text-slate-800">
+    <button id="settingsBtn" class="shrink-0 w-11 bg-white/15 border border-white/30 rounded-xl text-lg" aria-label="ตั้งค่า">⚙️</button>
+    <select id="periodSelect" class="min-w-0 max-w-[11rem] sm:max-w-none bg-white/15 border border-white/30 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-white/60 [&>option]:text-slate-800">
     </select>
     </div>
   </div>
@@ -114,6 +148,18 @@
     </div>
   </section>
 
+  <div id="alertBox" class="hidden mt-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 text-sm"></div>
+  <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-4">
+    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow">
+      <div class="flex items-center justify-between"><span class="text-sm text-slate-500">งบเดือนนี้</span><span id="cycleText" class="text-xs text-slate-400"></span></div>
+      <div id="budgetBody"></div>
+    </div>
+    <button id="recCard" class="text-left bg-white rounded-3xl p-4 sm:p-5 card-shadow">
+      <div class="flex items-center justify-between"><span class="text-sm text-slate-500">🔁 รายการประจำเดือนนี้</span><span class="text-teal-600 text-sm font-medium">จัดการ ›</span></div>
+      <div id="recSummary"></div>
+    </button>
+  </section>
+
   <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-4">
     <!-- ===== Left column: Form + Chart ===== -->
     <div class="lg:col-span-2 space-y-4 min-w-0">
@@ -122,7 +168,7 @@
       <section id="formSection" class="bg-white rounded-3xl p-5 card-shadow">
         <div class="flex items-center justify-between mb-4">
           <h2 id="formTitle" class="text-lg font-semibold">➕ บันทึกรายการใหม่</h2>
-          <button id="cancelEditBtn" type="button" class="hidden text-sm text-slate-500 hover:text-slate-700">ยกเลิกแก้ไข</button>
+          <div class="flex items-center gap-2"><button id="cancelEditBtn" type="button" class="hidden text-sm text-slate-500 hover:text-slate-700">ยกเลิกแก้ไข</button><button id="closeSheetBtn" type="button" class="lg:hidden w-11 h-11 rounded-xl bg-slate-100 text-slate-500 text-xl" aria-label="ปิด">×</button></div>
         </div>
 
         <form id="txForm" class="space-y-4" novalidate>
@@ -182,6 +228,7 @@
             class="w-full py-3.5 rounded-2xl text-white font-semibold text-base bg-gradient-to-r from-teal-500 to-emerald-500 hover:opacity-95 active:scale-[.99] transition shadow-lg shadow-teal-200">
             💾 บันทึกรายการ
           </button>
+          <button id="deleteEditBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-rose-50 text-rose-600 font-medium hover:bg-rose-100 transition">🗑️ ลบรายการนี้</button>
         </form>
       </section>
 
@@ -201,21 +248,36 @@
       </section>
     </div>
 
-    <!-- ===== Right column: History ===== -->
-    <section class="lg:col-span-3 min-w-0 bg-white rounded-3xl p-5 card-shadow flex flex-col">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h2 class="text-lg font-semibold">🕘 ประวัติรายการ</h2>
-        <span id="historyCount" class="text-xs text-slate-400"></span>
+    <!-- ===== Right column: สมุดบัญชี (รายวัน / ปฏิทิน / รายเดือน) ===== -->
+    <section id="historySection" class="lg:col-span-3 min-w-0 bg-white rounded-3xl p-4 sm:p-5 card-shadow flex flex-col">
+      <div class="flex items-center gap-1">
+        <button id="prevMonth" class="w-11 rounded-xl text-2xl text-slate-500 hover:bg-slate-100" aria-label="เดือนก่อน">‹</button>
+        <h2 id="ledgerTitle" class="flex-1 text-center text-xl font-semibold"></h2>
+        <button id="nextMonth" class="w-11 rounded-xl text-2xl text-slate-500 hover:bg-slate-100" aria-label="เดือนถัดไป">›</button>
       </div>
 
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-3" id="filterTabs">
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl mt-3" id="viewTabs">
+        <button data-view="day"   class="view-btn py-2 rounded-xl text-base font-medium transition">รายวัน</button>
+        <button data-view="cal"   class="view-btn py-2 rounded-xl text-base font-medium transition">ปฏิทิน</button>
+        <button data-view="month" class="view-btn py-2 rounded-xl text-base font-medium transition">รายเดือน</button>
+      </div>
+
+      <div class="grid grid-cols-4 text-center mt-3 py-2 border-y border-slate-100">
+        <div><p class="text-xs text-slate-500">รายรับ</p><p id="sumIn" class="num font-semibold text-emerald-600 text-[.95rem]">0.00</p></div>
+        <div><p class="text-xs text-slate-500">รายจ่าย</p><p id="sumEx" class="num font-semibold text-rose-600 text-[.95rem]">0.00</p></div>
+        <div><p class="text-xs text-slate-500">เงินออม</p><p id="sumSv" class="num font-semibold text-sky-600 text-[.95rem]">0.00</p></div>
+        <div><p class="text-xs text-slate-500">คงเหลือ</p><p id="sumNet" class="num font-semibold text-slate-800 text-[.95rem]">0.00</p></div>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pt-3 pb-1" id="filterTabs">
         <button data-filter="all"     class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">ทั้งหมด</button>
         <button data-filter="income"  class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">รายรับ</button>
         <button data-filter="expense" class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">รายจ่าย</button>
         <button data-filter="saving"  class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">เงินออม</button>
+        <span id="historyCount" class="shrink-0 self-center text-xs text-slate-400 ml-auto pl-2"></span>
       </div>
 
-      <ul id="historyList" class="space-y-2 overflow-y-auto scroll-thin lg:max-h-[720px] pr-1"></ul>
+      <div id="historyList" class="overflow-y-auto scroll-thin lg:max-h-[720px] pr-1"></div>
       <div id="historyEmpty" class="hidden flex-1 flex flex-col items-center justify-center text-slate-400 py-12 text-sm">
         <span class="text-5xl mb-3">📭</span>ยังไม่มีรายการในช่วงเวลานี้
       </div>
@@ -230,6 +292,13 @@
 
   <p class="text-center text-xs text-slate-400 mt-6">ข้อมูลถูกบันทึกไว้ในเบราว์เซอร์ของคุณ (LocalStorage) อัตโนมัติ</p>
 </main>
+
+<div id="sheetBack"></div>
+<div id="panelBack"></div>
+<div id="panel" role="dialog" aria-modal="true"></div>
+<div id="lock" role="dialog" aria-label="ล็อกแอป"></div>
+<input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+<button id="fab" type="button" aria-label="บันทึกรายการใหม่">+</button>
 
 <!-- ===== Modal ===== -->
 <div id="modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
@@ -290,7 +359,7 @@
       const map = new Map((Array.isArray(cur.transactions) ? cur.transactions : []).map(t => [t.id, t]));
       (Array.isArray(inc.transactions) ? inc.transactions : []).forEach(t => map.set(t.id, t));
       const cats = new Set([...(((cur.customCats||{}).expense)||[]), ...(((inc.customCats||{}).expense)||[])]);
-      const merged = { transactions: [...map.values()], goal: Number(cur.goal) || Number(inc.goal) || 0, customCats: { expense: [...cats] } };
+      const merged = Object.assign({}, cur, { transactions: [...map.values()], goal: Number(cur.goal) || Number(inc.goal) || 0, customCats: { expense: [...cats] } });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
       importedN = (inc.transactions || []).length;
     } catch (e) { importedN = -1; }
@@ -299,7 +368,8 @@
   let state = load();
   let currentType = 'expense';
   let filterType = 'all';
-  let period = monthKey(new Date());
+  let viewMode = 'day';
+  let period = null; // ตั้งค่าหลังโหลด (ตามวันเริ่มรอบเดือน)
   let editingId = null;
   let chart = null;
 
@@ -310,9 +380,20 @@
   function pad(n) { return String(n).padStart(2, '0'); }
   function todayStr() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
   function monthKey(d) { return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+  const TH_M = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const cycDay = () => Math.min(28, Math.max(1, Number((state.settings || {}).cycleDay) || 1));
+  function clampDay(y, m0, d) { const f = new Date(y, m0, 1); const n = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(); return new Date(f.getFullYear(), f.getMonth(), Math.min(d, n)); }
+  const ymdOf = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  // รอบเดือนของ key 'YYYY-MM' = วันเริ่มรอบของเดือนนั้น ถึงวันก่อนเริ่มรอบเดือนถัดไป
+  function cycleRange(key) { const [y, m] = key.split('-').map(Number); const s = clampDay(y, m - 1, cycDay()); const e = clampDay(y, m, cycDay()); e.setDate(e.getDate() - 1); return { s: ymdOf(s), e: ymdOf(e), sd: s, ed: e }; }
+  function keyOf(dateStr) { const [y, m, d] = dateStr.split('-').map(Number); return d >= cycDay() ? `${y}-${pad(m)}` : monthKey(new Date(y, m - 2, 1)); }
+  const curKey = () => keyOf(todayStr());
+  const inKey = (t, k) => { const r = cycleRange(k); return t.date >= r.s && t.date <= r.e; };
   function monthLabel(key) {
     const [y, m] = key.split('-').map(Number);
-    return new Date(y, m - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    if (cycDay() === 1) return new Date(y, m - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+    const r = cycleRange(key);
+    return `${r.sd.getDate()} ${TH_M[r.sd.getMonth()]} – ${r.ed.getDate()} ${TH_M[r.ed.getMonth()]} ${r.ed.getFullYear() + 543}`;
   }
   function dateLabel(s) {
     const [y, m, d] = s.split('-').map(Number);
@@ -345,17 +426,18 @@
         const d = JSON.parse(raw);
         const cc = (d.customCats && typeof d.customCats === 'object') ? d.customCats : {};
         const customCats = { expense: Array.isArray(cc.expense) ? cc.expense.filter(x => typeof x === 'string' && x.trim()) : [] };
-        return { transactions: Array.isArray(d.transactions) ? d.transactions : [], goal: Number(d.goal) || 0, customCats };
+        return { transactions: Array.isArray(d.transactions) ? d.transactions : [], goal: Number(d.goal) || 0, customCats,
+          recurring: Array.isArray(d.recurring) ? d.recurring : [], settings: Object.assign({ cycleDay: 1, budget: 0, remind: 3 }, d.settings || {}) };
       }
     } catch (e) { console.warn('อ่านข้อมูลไม่สำเร็จ', e); }
-    return { transactions: [], goal: 0, customCats: { expense: [] } };
+    return { transactions: [], goal: 0, customCats: { expense: [] }, recurring: [], settings: { cycleDay: 1, budget: 0, remind: 3 } };
   }
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     catch (e) { toast('⚠️ บันทึกลงเบราว์เซอร์ไม่สำเร็จ'); }
   }
 
-  function inPeriod(t) { return period === 'all' || t.date.startsWith(period); }
+  function inPeriod(t) { return period === 'all' || inKey(t, period); }
   function sortedTx(list) {
     return [...list].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
   }
@@ -400,6 +482,15 @@
     if (e.key === 'Escape') closeModal(false);
     if (e.key === 'Enter') $('modalConfirm').click();
   });
+
+  // ---------- แผ่นฟอร์ม (มือถือ) ----------
+  const isMobile = () => matchMedia('(max-width: 1023px)').matches;
+  function openSheet() { $('formSection').classList.add('open'); $('sheetBack').classList.add('open'); if (!editingId) setTimeout(() => $('amount').focus(), 260); }
+  function closeSheet() { $('formSection').classList.remove('open'); $('sheetBack').classList.remove('open'); }
+  $('fab').onclick = () => { resetForm(); openSheet(); };
+  $('sheetBack').onclick = () => { closeSheet(); if (editingId) resetForm(); };
+  $('closeSheetBtn').onclick = () => { closeSheet(); if (editingId) resetForm(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('formSection').classList.contains('open') && $('modal').classList.contains('hidden')) { closeSheet(); if (editingId) resetForm(); } });
 
   // ---------- Form ----------
   function setType(type) {
@@ -478,14 +569,17 @@
   $('amount').addEventListener('keydown', e => { if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault(); });
   $('amount').addEventListener('input', () => $('amountError').classList.add('hidden'));
 
+  let pendingRec = null;
   function resetForm() {
     editingId = null;
+    pendingRec = null;
     $('txForm').reset();
     $('date').value = todayStr();
     setType(currentType);
     $('formTitle').textContent = '➕ บันทึกรายการใหม่';
     $('submitBtn').textContent = '💾 บันทึกรายการ';
     $('cancelEditBtn').classList.add('hidden');
+    $('deleteEditBtn').classList.add('hidden');
   }
 
   $('txForm').addEventListener('submit', e => {
@@ -504,6 +598,7 @@
       note: $('note').value.trim()
     };
 
+    if (pendingRec && !editingId) { data.recId = pendingRec.recId; data.recKey = pendingRec.recKey; }
     if (editingId) {
       const t = state.transactions.find(x => x.id === editingId);
       if (t) Object.assign(t, data);
@@ -514,10 +609,12 @@
     }
     save();
     resetForm();
+    closeSheet();
     renderAll();
   });
 
-  $('cancelEditBtn').onclick = resetForm;
+  $('cancelEditBtn').onclick = () => { resetForm(); closeSheet(); };
+  $('deleteEditBtn').onclick = () => { if (editingId) deleteTx(editingId); };
 
   function startEdit(id) {
     const t = state.transactions.find(x => x.id === id);
@@ -531,7 +628,8 @@
     $('formTitle').textContent = '✏️ แก้ไขรายการ';
     $('submitBtn').textContent = '💾 บันทึกการแก้ไข';
     $('cancelEditBtn').classList.remove('hidden');
-    $('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('deleteEditBtn').classList.remove('hidden');
+    if (isMobile()) openSheet(); else $('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   async function deleteTx(id) {
@@ -544,7 +642,7 @@
     });
     if (!ok) return;
     state.transactions = state.transactions.filter(x => x.id !== id);
-    if (editingId === id) resetForm();
+    if (editingId === id) { resetForm(); closeSheet(); }
     save();
     renderAll();
     toast('🗑️ ลบรายการแล้ว');
@@ -552,14 +650,14 @@
 
   // ---------- Period selector ----------
   function renderPeriodOptions() {
-    const keys = new Set([monthKey(new Date())]);
-    state.transactions.forEach(t => keys.add(t.date.slice(0, 7)));
+    const keys = new Set([curKey()]);
+    if (/^\d{4}-\d{2}$/.test(period)) keys.add(period); else if (period !== 'all') period = curKey();
+    state.transactions.forEach(t => keys.add(keyOf(t.date)));
     const sorted = [...keys].sort().reverse();
-    if (period !== 'all' && !keys.has(period)) period = monthKey(new Date());
     $('periodSelect').innerHTML =
       sorted.map(k => `<option value="${k}" ${k === period ? 'selected' : ''}>${monthLabel(k)}</option>`).join('') +
       `<option value="all" ${period === 'all' ? 'selected' : ''}>ทั้งหมดทุกเดือน</option>`;
-    const label = period === 'all' ? 'ทั้งหมดทุกเดือน' : (period === monthKey(new Date()) ? 'เดือนนี้ • ' : '') + monthLabel(period);
+    const label = period === 'all' ? 'ทั้งหมดทุกเดือน' : (period === curKey() ? 'เดือนนี้ • ' : '') + monthLabel(period);
     document.querySelectorAll('.period-label').forEach(el => el.textContent = label);
   }
   $('periodSelect').addEventListener('change', e => { period = e.target.value; renderAll(); });
@@ -681,33 +779,101 @@
     filterType = b.dataset.filter; renderFilterTabs(); renderHistory();
   }));
 
+  const TH_DOW = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const AMT = { income: 'text-emerald-600', expense: 'text-rose-600', saving: 'text-sky-600' };
+  const n2 = (n) => Number(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const baseMonth = () => period === 'all' ? curKey() : period;
+  function addMonths(key, k) { const [y, m] = key.split('-').map(Number); return monthKey(new Date(y, m - 1 + k, 1)); }
+  const calN = (v) => Number.isInteger(Math.round(v * 100) / 100) ? v.toLocaleString('th-TH') : n2(v);
+  function totals(list) { const i = sum(list, 'income'), e = sum(list, 'expense'), v = sum(list, 'saving'); return { i, e, v, net: i - e - v }; }
+
+  function renderViewTabs() {
+    document.querySelectorAll('.view-btn').forEach(b => {
+      b.className = 'view-btn py-2 rounded-xl text-base font-medium transition ' + (b.dataset.view === viewMode ? 'bg-white text-teal-700 shadow' : 'text-slate-500');
+    });
+  }
+  document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => { viewMode = b.dataset.view; renderViewTabs(); renderHistory(); }));
+  $('prevMonth').onclick = () => { period = viewMode === 'month' ? addMonths(baseMonth(), -12) : addMonths(baseMonth(), -1); renderAll(); };
+  $('nextMonth').onclick = () => { period = viewMode === 'month' ? addMonths(baseMonth(), 12) : addMonths(baseMonth(), 1); renderAll(); };
+
   function renderHistory() {
-    const list = sortedTx(state.transactions.filter(t => inPeriod(t) && (filterType === 'all' || t.type === filterType)));
+    const byType = (t) => filterType === 'all' || t.type === filterType;
+    const year = baseMonth().slice(0, 4);
+    const scope = viewMode === 'month' ? state.transactions.filter(t => keyOf(t.date).startsWith(year))
+                : viewMode === 'cal' ? state.transactions.filter(t => t.date.startsWith(baseMonth()))
+                : state.transactions.filter(inPeriod);
+    const list = sortedTx(scope.filter(byType));
+    const [by, bm] = baseMonth().split('-').map(Number);
+    $('ledgerTitle').textContent = viewMode === 'month' ? 'ปี ' + (Number(year) + 543)
+      : (period === 'all' && viewMode === 'day') ? 'ทุกเดือน' : viewMode === 'day' && cycDay() > 1 ? monthLabel(baseMonth()) : TH_MON[bm - 1] + ' ' + (by + 543);
+    const T = totals(scope);
+    $('sumIn').textContent = n2(T.i); $('sumEx').textContent = n2(T.e); $('sumSv').textContent = n2(T.v);
+    $('sumNet').textContent = n2(T.net); $('sumNet').className = 'num font-semibold text-[.95rem] ' + (T.net < 0 ? 'text-rose-600' : 'text-slate-800');
     $('historyCount').textContent = `${list.length} รายการ`;
+    const box = $('historyList');
+
+    if (viewMode === 'cal') {
+      const first = new Date(by, bm - 1, 1), days = new Date(by, bm, 0).getDate(), today = todayStr();
+      const g = {}; list.forEach(t => (g[t.date] = g[t.date] || []).push(t));
+      let h = TH_DOW.map((d, i) => `<div class="text-center text-xs py-1 ${i === 0 ? 'text-rose-500' : 'text-slate-400'}">${d}</div>`).join('');
+      for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
+      for (let d = 1; d <= days; d++) {
+        const k = `${baseMonth()}-${pad(d)}`, x = totals(g[k] || []);
+        h += `<button data-day="${k}" class="cal-cell ${k === today ? 'ring-2 ring-teal-400' : ''}">
+          <span class="text-left text-sm ${new Date(by, bm - 1, d).getDay() === 0 ? 'text-rose-500' : 'text-slate-700'} ${k === today ? 'font-bold' : ''}">${d}</span>
+          ${x.i ? `<span class="num text-emerald-600 ">${calN(x.i)}</span>` : ''}
+          ${x.e ? `<span class="num text-rose-600 ">${calN(x.e)}</span>` : ''}
+          ${x.v ? `<span class="num text-sky-600 ">${calN(x.v)}</span>` : ''}</button>`;
+      }
+      box.innerHTML = `<div class="grid grid-cols-7 gap-1 mt-2">${h}</div><p class="text-xs text-slate-400 mt-2">แตะวันที่เพื่อดูรายการ · เขียว = รับ · แดง = จ่าย · ฟ้า = ออม</p>`;
+      $('historyEmpty').classList.add('hidden');
+      return;
+    }
+
+    if (viewMode === 'month') {
+      const cur = curKey();
+      box.innerHTML = `<div class="grid grid-cols-[1fr_auto_auto_auto] gap-x-3 text-xs text-slate-400 px-1 pt-2 pb-1"><span>เดือน</span><span class="w-20 text-right">รายรับ</span><span class="w-20 text-right">จ่าย+ออม</span><span class="w-20 text-right">คงเหลือ</span></div>` +
+        TH_MON.map((mn, i) => {
+          const k = `${year}-${pad(i + 1)}`, x = totals(list.filter(t => inKey(t, k))), out = x.e + x.v, any = x.i || out;
+          return `<button data-month="${k}" class="mo-row ${k === cur ? 'font-semibold' : ''}">
+            <span class="${k === cur ? 'text-teal-600' : ''}">${mn}</span>
+            <span class="num w-20 text-right text-emerald-600">${x.i ? n2(x.i) : '–'}</span>
+            <span class="num w-20 text-right text-rose-600">${out ? n2(out) : '–'}</span>
+            <span class="num w-20 text-right ${x.net < 0 ? 'text-rose-600' : 'text-slate-700'}">${any ? n2(x.net) : '–'}</span></button>`;
+        }).join('');
+      $('historyEmpty').classList.add('hidden');
+      return;
+    }
+
     $('historyEmpty').classList.toggle('hidden', list.length > 0);
-    $('historyList').innerHTML = list.map(t => {
-      const m = TYPES[t.type];
-      return `
-      <li class="fade-in group flex items-center gap-3 p-3 rounded-2xl hover:bg-slate-50 border border-slate-100">
-        <div class="w-11 h-11 rounded-2xl ${m.bg} flex items-center justify-center text-xl shrink-0">${iconOf(t.type, t.category)}</div>
-        <div class="flex-1 min-w-0">
-          <p class="font-medium leading-snug break-words">${esc(t.category)}</p>
-          <p class="text-xs text-slate-400 break-words"><span class="${m.text}">${m.label}</span> • ${dateLabel(t.date)}${t.note ? ' • ' + esc(t.note) : ''}</p>
-        </div>
-        <div class="text-right shrink-0">
-          <p class="font-semibold ${m.text}">${m.sign}${fmt(t.amount)}</p>
-          <div class="flex justify-end gap-1 mt-1">
-            <button data-edit="${t.id}" class="w-11 rounded-xl text-slate-500 bg-slate-50 hover:bg-teal-50" title="แก้ไข" aria-label="แก้ไข">✏️</button>
-            <button data-del="${t.id}" class="w-11 rounded-xl text-slate-500 bg-slate-50 hover:bg-rose-50" title="ลบ" aria-label="ลบ">🗑️</button>
-          </div>
-        </div>
-      </li>`;
+    const g = {}; list.forEach(t => (g[t.date] = g[t.date] || []).push(t));
+    box.innerHTML = Object.keys(g).map(d => {
+      const [y, m, dd] = d.split('-').map(Number), dow = new Date(y, m - 1, dd).getDay(), x = totals(g[d]);
+      return `<div id="day-${d}" class="flex items-center gap-2 pt-4 pb-2 border-b border-slate-200 scroll-mt-4">
+          <span class="text-3xl font-semibold leading-none">${pad(dd)}</span>
+          <span class="text-xs text-white rounded-md px-1.5 py-0.5 ${dow === 0 ? 'bg-rose-500' : dow === 6 ? 'bg-sky-500' : 'bg-slate-500'}">${TH_DOW[dow]}</span>
+          <span class="text-xs text-slate-400 flex-1">${pad(m)}.${y + 543}</span>
+          ${x.i ? `<span class="num text-sm font-semibold text-emerald-600">฿${n2(x.i)}</span>` : ''}
+          ${x.e ? `<span class="num text-sm font-semibold text-rose-600">฿${n2(x.e)}</span>` : ''}
+          ${x.v ? `<span class="num text-sm font-semibold text-sky-600">฿${n2(x.v)}</span>` : ''}
+        </div>` +
+        g[d].map(t => `<button data-edit="${t.id}" class="lg-row fade-in">
+            <span class="lg-cat">${iconOf(t.type, t.category)} ${esc(t.category)}</span>
+            <span class="flex-1 min-w-0"><span class="block break-words">${t.note ? esc(t.note) : ''}</span><span class="block text-xs text-slate-400">${TYPES[t.type].label}</span></span>
+            <span class="num font-semibold ${AMT[t.type]}">฿${n2(t.amount)}</span></button>`).join('');
     }).join('');
   }
   $('historyList').addEventListener('click', e => {
-    const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+    const ed = e.target.closest('[data-edit]'), day = e.target.closest('[data-day]'), mo = e.target.closest('[data-month]');
     if (ed) startEdit(ed.dataset.edit);
-    if (dl) deleteTx(dl.dataset.del);
+    if (day) {
+      const k = day.dataset.day;
+      if (!state.transactions.some(t => t.date === k)) { resetForm(); $('date').value = k; if (isMobile()) openSheet(); return; }
+      viewMode = 'day'; period = keyOf(k); renderViewTabs(); renderAll();
+      const el = document.getElementById('day-' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (mo) { period = mo.dataset.month; viewMode = 'day'; renderViewTabs(); renderAll(); }
   });
 
   // ---------- Export CSV ----------
@@ -736,10 +902,10 @@
       confirmText: 'ลบทั้งหมด', danger: true
     });
     if (!ok) return;
-    state = { transactions: [], goal: 0, customCats: state.customCats || { expense: [] } };
+    state = { transactions: [], goal: 0, customCats: state.customCats || { expense: [] }, recurring: state.recurring || [], settings: state.settings };
     save();
     resetForm();
-    period = monthKey(new Date());
+    period = curKey();
     renderAll();
     toast('🧹 ล้างข้อมูลทั้งหมดแล้ว');
   };
@@ -750,6 +916,7 @@
     renderDashboard();
     renderChart();
     renderHistory();
+    renderPlan();
   }
 
   // ---------- PWA ----------
@@ -794,11 +961,225 @@
   // ขอให้เบราว์เซอร์เก็บข้อมูลแบบถาวร (ลดโอกาสถูกลบอัตโนมัติ)
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+
+  // =====================================================================
+  //  รายการประจำ / ผ่อนเป็นงวด · งบรายเดือน · สำรอง-กู้คืน · PIN
+  // =====================================================================
+  const S_ = () => state.settings || (state.settings = { cycleDay: 1, budget: 0, remind: 3 });
+  const recs = () => state.recurring || (state.recurring = []);
+  const n2b = (n) => '฿' + Number(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function dayDiff(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); }
+  // งวดของรายการประจำที่ครบกำหนดในรอบเดือน key
+  function occOf(key) {
+    const r = cycleRange(key), out = [];
+    for (const rc of recs()) {
+      for (let i = -1; i <= 1; i++) {
+        const [y, m] = key.split('-').map(Number);
+        const d = clampDay(y, m - 1 + i, Number(rc.day) || 1), ds = ymdOf(d);
+        if (ds < r.s || ds > r.e) continue;
+        const ym = ds.slice(0, 7);
+        if (rc.start && ym < rc.start) continue;
+        let no = 0;
+        if (Number(rc.periods) > 0) {
+          const [sy, sm] = rc.start.split('-').map(Number); no = (d.getFullYear() - sy) * 12 + (d.getMonth() + 1 - sm) + 1;
+          if (no < 1 || no > Number(rc.periods)) continue;
+        }
+        const recKey = rc.id + '@' + ym;
+        out.push({ rc, date: ds, no, recKey, paid: state.transactions.some(t => t.recKey === recKey) });
+      }
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  const occNote = (o) => [o.rc.note, o.no ? `งวด ${o.no}/${o.rc.periods}` : ''].filter(Boolean).join(' ');
+  function payOcc(o, silent) {
+    state.transactions.push({ id: uid(), createdAt: Date.now(), type: o.rc.type, amount: Number(o.rc.amount), category: o.rc.category, date: o.date <= todayStr() ? o.date : todayStr(), note: occNote(o), recId: o.rc.id, recKey: o.recKey });
+    if (!silent) { save(); renderAll(); toast('✅ บันทึก ' + o.rc.name + ' แล้ว'); }
+  }
+
+  function renderPlan() {
+    const k = curKey(), r = cycleRange(k), today = todayStr();
+    const occ = occOf(k), unpaid = occ.filter(o => !o.paid);
+    const unpaidEx = unpaid.filter(o => o.rc.type !== 'income').reduce((s, o) => s + Number(o.rc.amount), 0);
+    // สรุปรายการประจำ
+    $('recSummary').innerHTML = !recs().length
+      ? '<p class="text-sm text-slate-400 mt-2">ตั้งรายการที่จ่ายทุกเดือน เช่น ค่าไฟ ค่าประกัน 10 งวด แล้วกดจดทั้งหมดได้ในครั้งเดียว</p>'
+      : `<p class="text-2xl font-bold mt-1">${occ.length - unpaid.length}<span class="text-base text-slate-400 font-normal">/${occ.length} รายการ</span></p>
+         <p class="text-xs text-slate-400 mt-1">${unpaid.length ? 'ยังไม่จด ' + n2b(unpaidEx) : 'จดครบแล้วในรอบนี้'}</p>`;
+    // แจ้งเตือนใกล้ครบกำหนด / เลยกำหนด
+    const remind = Number(S_().remind) || 0;
+    const due = unpaid.filter(o => dayDiff(today, o.date) <= remind);
+    $('alertBox').classList.toggle('hidden', !due.length);
+    $('alertBox').innerHTML = due.length ? '🔔 ' + due.map(o => { const d = dayDiff(today, o.date); return `<b>${esc(o.rc.name)}</b> ${d < 0 ? 'เลยกำหนด ' + (-d) + ' วัน' : d === 0 ? 'ครบกำหนดวันนี้' : 'อีก ' + d + ' วัน'}`; }).join(' · ') + ' <button id="alertGo" class="underline ml-1 min-h-0">ดู</button>' : '';
+    if (due.length) $('alertGo').onclick = openRecPanel;
+    // งบรายเดือน
+    $('cycleText').textContent = cycDay() > 1 ? monthLabel(k) : 'รอบ ' + monthLabel(k);
+    const bud = Number(S_().budget) || 0;
+    const spent = sum(state.transactions.filter(t => inKey(t, k)), 'expense');
+    const daysLeft = Math.max(1, dayDiff(today, r.e) + 1);
+    if (!bud) { $('budgetBody').innerHTML = '<p class="text-sm text-slate-400 mt-2">ยังไม่ได้ตั้งงบ — กด ⚙️ ด้านบนเพื่อตั้งงบต่อเดือน แอปจะบอกว่าใช้ได้วันละเท่าไหร่</p>'; return; }
+    const left = bud - spent, perDay = Math.max(0, (left - unpaidEx) / daysLeft), pct = Math.min(100, spent / bud * 100);
+    $('budgetBody').innerHTML = `<p class="text-sm mt-1">ใช้ได้วันละ <b class="text-2xl text-teal-600 num">${n2b(perDay)}</b></p>
+      <div class="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full ${spent > bud ? 'bg-rose-500' : 'bg-teal-500'}" style="width:${pct}%"></div></div>
+      <p class="text-xs text-slate-400 mt-1.5">ใช้ไป ${n2b(spent)} จาก ${n2b(bud)} · เหลือ ${n2b(left)}${unpaidEx ? ' · กันไว้ให้รายการประจำ ' + n2b(unpaidEx) : ''} · อีก ${daysLeft} วัน</p>`;
+  }
+
+  // ---------- แผ่น panel ----------
+  function openPanel(html, mount) { $('panel').innerHTML = html; $('panel').classList.add('open'); $('panelBack').classList.add('open'); $('panel').scrollTop = 0; $('panel').querySelectorAll('[data-close]').forEach(b => b.onclick = closePanel); if (mount) mount($('panel')); }
+  function closePanel() { $('panel').classList.remove('open'); $('panelBack').classList.remove('open'); }
+  $('panelBack').onclick = closePanel;
+  const XBTN = '<button data-close class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 text-xl shrink-0" aria-label="ปิด">×</button>';
+
+  function openRecPanel() {
+    const k = curKey(), occ = occOf(k), unpaid = occ.filter(o => !o.paid), today = todayStr();
+    openPanel(`<div class="flex items-center gap-2"><h3 class="text-lg font-semibold flex-1">🔁 รายการประจำ · ${monthLabel(k)}</h3>${XBTN}</div>
+      ${unpaid.length ? `<button id="payAll" class="w-full mt-4 py-3.5 rounded-2xl text-white font-semibold bg-gradient-to-r from-teal-500 to-emerald-500">⚡ จดรายการที่ยังไม่จดทั้งหมด (${unpaid.length} รายการ · ${n2b(unpaid.reduce((s, o) => s + (o.rc.type === 'income' ? 0 : Number(o.rc.amount)), 0))})</button>` : ''}
+      <div class="mt-3">${occ.map(o => { const d = dayDiff(today, o.date);
+        const tag = o.paid ? '<span class="text-emerald-600">✓ จดแล้ว</span>' : d < 0 ? `<span class="text-rose-600">เลยกำหนด ${-d} วัน</span>` : d === 0 ? '<span class="text-amber-600">วันนี้</span>' : `ครบวันที่ ${Number(o.date.slice(8))}`;
+        return `<div class="lg-row"><span class="flex-1 min-w-0"><span class="block">${iconOf(o.rc.type, o.rc.category)} ${esc(o.rc.name)}${o.no ? ` <span class="text-xs text-slate-400">งวด ${o.no}/${o.rc.periods}</span>` : ''}</span><span class="block text-xs text-slate-400">${tag}</span></span>
+          <span class="num font-semibold ${o.rc.type === 'income' ? 'text-emerald-600' : o.rc.type === 'saving' ? 'text-sky-600' : 'text-rose-600'}">${n2b(o.rc.amount)}</span>
+          ${o.paid ? '' : `<button data-pay="${o.recKey}" class="shrink-0 px-3 rounded-xl bg-teal-50 text-teal-700 text-sm font-medium">จด</button>`}</div>`; }).join('') || '<p class="text-sm text-slate-400 py-3">ไม่มีรายการที่ครบกำหนดในรอบนี้</p>'}</div>
+      <h4 class="font-semibold mt-6 mb-1">รายการทั้งหมด</h4>
+      <div>${recs().map(rc => { const paidN = state.transactions.filter(t => t.recId === rc.id).length;
+        return `<button data-recedit="${rc.id}" class="lg-row"><span class="flex-1 min-w-0"><span class="block">${iconOf(rc.type, rc.category)} ${esc(rc.name)}</span><span class="block text-xs text-slate-400">ทุกวันที่ ${rc.day}${Number(rc.periods) > 0 ? ` · ผ่อน ${paidN}/${rc.periods} งวด · เหลือ ${n2b(Math.max(0, rc.periods - paidN) * rc.amount)}` : ' · ไม่มีกำหนดสิ้นสุด'}</span></span><span class="num text-sm">${n2b(rc.amount)}</span><span class="text-slate-300">›</span></button>`; }).join('') || '<p class="text-sm text-slate-400 py-2">ยังไม่มีรายการประจำ</p>'}</div>
+      <button id="recAdd" class="w-full mt-4 py-3 rounded-2xl bg-slate-100 font-medium">➕ เพิ่มรายการประจำ</button>`, p => {
+        const pa = p.querySelector('#payAll');
+        if (pa) pa.onclick = async () => {
+          closePanel();
+          const ok = await openModal({ icon: '⚡', title: `จด ${unpaid.length} รายการ?`, text: unpaid.map(o => o.rc.name).join(', '), confirmText: 'จดทั้งหมด' });
+          if (!ok) { openRecPanel(); return; }
+          unpaid.forEach(o => payOcc(o, true)); save(); renderAll(); toast(`✅ จดรายการประจำ ${unpaid.length} รายการแล้ว`);
+        };
+        p.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
+          const o = occ.find(x => x.recKey === b.dataset.pay); if (!o) return;
+          // เปิดฟอร์มให้แก้ยอดก่อนบันทึกได้ (เช่น ค่าไฟเดือนนี้ไม่เท่าเดิม)
+          closePanel(); resetForm(); setType(o.rc.type); fillCategories(o.rc.type, o.rc.category);
+          $('amount').value = o.rc.amount; $('date').value = o.date <= todayStr() ? o.date : todayStr(); $('note').value = occNote(o);
+          pendingRec = { recId: o.rc.id, recKey: o.recKey }; $('formTitle').textContent = '🔁 จด ' + o.rc.name;
+          if (isMobile()) openSheet(); else $('formSection').scrollIntoView({ behavior: 'smooth' });
+        });
+        p.querySelectorAll('[data-recedit]').forEach(b => b.onclick = () => recForm(recs().find(x => x.id === b.dataset.recedit)));
+        p.querySelector('#recAdd').onclick = () => recForm(null);
+      });
+  }
+  $('recCard').onclick = openRecPanel;
+
+  function recForm(rc) {
+    const isNew = !rc; rc = Object.assign({ type: 'expense', name: '', amount: '', day: new Date().getDate(), category: '', periods: 0, start: todayStr().slice(0, 7), note: '' }, rc || {});
+    const opts = (t) => catsOf(t).map(([c, i]) => `<option value="${esc(c)}" ${c === rc.category ? 'selected' : ''}>${i} ${esc(c)}</option>`).join('');
+    openPanel(`<div class="flex items-center gap-2"><h3 class="text-lg font-semibold flex-1">${isNew ? '➕ รายการประจำใหม่' : '✏️ ' + esc(rc.name)}</h3>${XBTN}</div>
+      <label class="fld"><span>ประเภท</span><select id="r-type"><option value="expense">🧾 รายจ่าย</option><option value="income">💵 รายรับ</option><option value="saving">🐷 เงินออม</option></select></label>
+      <label class="fld"><span>ชื่อ</span><input id="r-name" maxlength="40" value="${esc(rc.name)}" placeholder="เช่น ค่าไฟ, ค่าประกัน, ให้แม่"></label>
+      <div class="grid grid-cols-2 gap-3"><label class="fld"><span>จำนวนเงิน</span><input id="r-amt" type="number" inputmode="decimal" step="0.01" value="${esc(rc.amount)}"></label>
+        <label class="fld"><span>ทุกวันที่</span><input id="r-day" type="number" min="1" max="31" value="${esc(rc.day)}"></label></div>
+      <label class="fld"><span>หมวดหมู่</span><select id="r-cat">${opts(rc.type)}</select></label>
+      <div class="grid grid-cols-2 gap-3"><label class="fld"><span>จำนวนงวด (0 = ไม่มีกำหนด)</span><input id="r-per" type="number" min="0" value="${esc(rc.periods || 0)}"></label>
+        <label class="fld"><span>งวดแรกเดือน</span><input id="r-start" type="month" value="${esc(rc.start)}"></label></div>
+      <label class="fld"><span>หมายเหตุ (ใส่ให้ทุกครั้งที่จด)</span><input id="r-note" maxlength="60" value="${esc(rc.note)}"></label>
+      <p class="text-xs text-slate-400 mt-2">ถ้าผ่อนมาแล้วบางงวด ให้ตั้ง "งวดแรกเดือน" เป็นเดือนที่ผ่อนงวดที่ 1 แอปจะนับงวดต่อให้ถูก</p>
+      <div class="grid grid-cols-${isNew ? 1 : 2} gap-3 mt-5">${isNew ? '' : '<button id="r-del" class="py-3 rounded-2xl bg-rose-50 text-rose-600 font-medium">ลบ</button>'}<button id="r-save" class="py-3 rounded-2xl text-white font-semibold bg-gradient-to-r from-teal-500 to-emerald-500">บันทึก</button></div>`, p => {
+        p.querySelector('#r-type').value = rc.type;
+        p.querySelector('#r-type').onchange = e => { p.querySelector('#r-cat').innerHTML = catsOf(e.target.value).map(([c, i]) => `<option value="${esc(c)}">${i} ${esc(c)}</option>`).join(''); };
+        const del = p.querySelector('#r-del');
+        if (del) del.onclick = async () => { closePanel(); if (await openModal({ icon: '🗑️', title: 'ลบรายการประจำนี้?', text: rc.name + ' (รายการที่จดไปแล้วยังอยู่)', confirmText: 'ลบ', danger: true })) { state.recurring = recs().filter(x => x.id !== rc.id); save(); renderAll(); } openRecPanel(); };
+        p.querySelector('#r-save').onclick = () => {
+          const name = p.querySelector('#r-name').value.trim(), amount = Math.round(parseFloat(p.querySelector('#r-amt').value) * 100) / 100;
+          if (!name || !(amount > 0)) { toast('⚠️ ใส่ชื่อและจำนวนเงิน'); return; }
+          const rec = { id: rc.id || uid(), type: p.querySelector('#r-type').value, name, amount, day: Math.min(31, Math.max(1, parseInt(p.querySelector('#r-day').value) || 1)),
+            category: p.querySelector('#r-cat').value, periods: Math.max(0, parseInt(p.querySelector('#r-per').value) || 0), start: p.querySelector('#r-start').value || todayStr().slice(0, 7), note: p.querySelector('#r-note').value.trim() };
+          const i = recs().findIndex(x => x.id === rec.id); if (i >= 0) state.recurring[i] = rec; else state.recurring.push(rec);
+          save(); renderAll(); openRecPanel(); toast('💾 บันทึกรายการประจำแล้ว');
+        };
+      });
+  }
+
+  // ---------- ตั้งค่า ----------
+  const PIN_KEY = 'savingsTracker.pin', BK_KEY = 'savingsTracker.lastBackup';
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  function openSettings() {
+    const st = S_(), last = lsGet(BK_KEY);
+    openPanel(`<div class="flex items-center gap-2"><h3 class="text-lg font-semibold flex-1">⚙️ ตั้งค่า</h3>${XBTN}</div>
+      <div class="grid grid-cols-2 gap-3"><label class="fld"><span>เริ่มรอบเดือนวันที่ (วันเงินเดือนออก)</span><select id="s-cd">${Array.from({ length: 28 }, (_, i) => `<option ${cycDay() === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>
+        <label class="fld"><span>งบรายจ่ายต่อเดือน</span><input id="s-bud" type="number" inputmode="decimal" min="0" value="${st.budget || ''}" placeholder="ไม่ตั้ง"></label></div>
+      <label class="fld"><span>เตือนรายการประจำล่วงหน้า (วัน)</span><input id="s-rem" type="number" min="0" max="15" value="${st.remind}"></label>
+      <button id="s-save" class="w-full mt-4 py-3 rounded-2xl text-white font-semibold bg-gradient-to-r from-teal-500 to-emerald-500">บันทึกการตั้งค่า</button>
+      <h4 class="font-semibold mt-6">💾 สำรอง / กู้คืนข้อมูล</h4>
+      <p class="text-xs text-slate-500 mt-1">ข้อมูลอยู่ในมือถือเครื่องนี้เท่านั้น ถ้าล้างข้อมูล Chrome หรือเปลี่ยนเครื่องจะหาย ควรสำรองทุกเดือน แล้วเก็บไฟล์ไว้ใน Google Drive หรือ LINE Keep · ${last ? 'สำรองล่าสุด ' + dateLabel(last) : '<b class="text-rose-600">ยังไม่เคยสำรอง</b>'}</p>
+      <div class="grid grid-cols-2 gap-3 mt-3"><button id="s-bk" class="py-3 rounded-2xl bg-emerald-50 text-emerald-700 font-medium">📤 สำรองข้อมูล</button><button id="s-rs" class="py-3 rounded-2xl bg-slate-100 font-medium">📥 กู้คืนจากไฟล์</button></div>
+      <h4 class="font-semibold mt-6">🔒 รหัสล็อกแอป</h4>
+      <p class="text-xs text-slate-500 mt-1">ใส่รหัส 4 หลักทุกครั้งที่เปิดแอป (ตั้งแยกในแต่ละเครื่อง)</p>
+      <button id="s-pin" class="w-full mt-3 py-3 rounded-2xl bg-slate-100 font-medium">${lsGet(PIN_KEY) ? 'เปลี่ยน / ปิดรหัส' : 'ตั้งรหัส PIN'}</button>`, p => {
+        p.querySelector('#s-save').onclick = () => {
+          st.cycleDay = parseInt(p.querySelector('#s-cd').value) || 1; st.budget = Math.max(0, parseFloat(p.querySelector('#s-bud').value) || 0); st.remind = Math.max(0, parseInt(p.querySelector('#s-rem').value) || 0);
+          save(); period = curKey(); closePanel(); renderAll(); toast('⚙️ บันทึกการตั้งค่าแล้ว');
+        };
+        p.querySelector('#s-bk').onclick = backup;
+        p.querySelector('#s-rs').onclick = () => $('restoreFile').click();
+        p.querySelector('#s-pin').onclick = () => { closePanel(); pinSetup(); };
+      });
+  }
+  $('settingsBtn').onclick = openSettings;
+
+  function backup() {
+    const blob = new Blob([JSON.stringify(Object.assign({ app: 'savingsTracker', version: 2, exportedAt: new Date().toISOString() }, state))], { type: 'application/json' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `ออมเงิน-สำรอง-${todayStr()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    lsSet(BK_KEY, todayStr()); toast('📤 ดาวน์โหลดไฟล์สำรองแล้ว'); closePanel();
+  }
+  $('restoreFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    let d; try { d = JSON.parse(await f.text()); if (!Array.isArray(d.transactions)) throw 0; } catch (err) { toast('⚠️ ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอป'); return; }
+    closePanel();
+    const ok = await openModal({ icon: '📥', title: 'กู้คืนข้อมูล?', text: `ข้อมูลในไฟล์มี ${d.transactions.length} รายการ จะใช้แทนข้อมูลในเครื่องนี้ (${state.transactions.length} รายการ)`, confirmText: 'กู้คืน', danger: true });
+    if (!ok) return;
+    lsSet(STORAGE_KEY, JSON.stringify(d)); state = load(); period = curKey(); resetForm(); renderAll(); toast('✅ กู้คืนข้อมูลแล้ว');
+  };
+  // เตือนให้สำรองถ้าไม่ได้สำรองเกิน 30 วัน
+  function backupNag() {
+    const last = lsGet(BK_KEY); if (state.transactions.length < 5) return;
+    if (!last || dayDiff(last, todayStr()) > 30) setTimeout(() => toast('💾 ไม่ได้สำรองข้อมูลมา' + (last ? ' ' + dayDiff(last, todayStr()) + ' วัน' : 'เลย') + ' — กด ⚙️ เพื่อสำรอง'), 1500);
+  }
+
+  // ---------- PIN ----------
+  async function hashPin(p) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ออมเงิน:' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let h = 0; for (const c of 'ออมเงิน:' + p) h = (h * 31 + c.charCodeAt(0)) | 0; return 'h' + h; } }
+  function pinPad(title, onDone) {
+    const L = $('lock'); let v = '';
+    L.innerHTML = `<div class="text-3xl">🐷</div><div class="text-lg font-medium">${esc(title)}</div><div class="dots">${'<i></i>'.repeat(4)}</div>
+      <div class="keys">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k ? `<button data-k="${k}">${k}</button>` : '<span></span>').join('')}</div><div id="lockMsg" class="h-6 text-sm"></div>`;
+    const dots = () => L.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('f', i < v.length));
+    L.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const k = b.dataset.k; if (k === '⌫') v = v.slice(0, -1); else if (v.length < 4) v += k; dots(); if (v.length === 4) { const r = await onDone(v); if (r === false) { v = ''; setTimeout(dots, 250); } } });
+    L.classList.add('on');
+  }
+  function lockNow() { if (!lsGet(PIN_KEY)) return; pinPad('ใส่รหัสเพื่อเปิดแอป', async p => { if (await hashPin(p) === lsGet(PIN_KEY)) { $('lock').classList.remove('on'); return true; } $('lockMsg').textContent = 'รหัสไม่ถูกต้อง'; return false; }); }
+  function pinSetup() {
+    if (lsGet(PIN_KEY)) {
+      pinPad('ใส่รหัสเดิม', async p => {
+        if (await hashPin(p) !== lsGet(PIN_KEY)) { $('lockMsg').textContent = 'รหัสไม่ถูกต้อง'; return false; }
+        $('lock').classList.remove('on');
+        const off = await openModal({ icon: '🔒', title: 'ปิดรหัส หรือ ตั้งรหัสใหม่?', text: 'กด "ปิดรหัส" เพื่อเลิกใช้รหัส หรือกด "ยกเลิก" เพื่อตั้งรหัสใหม่', confirmText: 'ปิดรหัส', danger: true });
+        if (off) { lsSet(PIN_KEY, null); toast('🔓 ปิดรหัสแล้ว'); } else { lsSet(PIN_KEY, null); pinSetup(); }
+        return true;
+      });
+      return;
+    }
+    let first = '';
+    pinPad('ตั้งรหัส 4 หลัก', async p => {
+      if (!first) { first = p; $('lockMsg').textContent = 'ใส่อีกครั้งเพื่อยืนยัน'; return false; }
+      if (p !== first) { first = ''; $('lockMsg').textContent = 'ไม่ตรงกัน เริ่มใหม่'; return false; }
+      lsSet(PIN_KEY, await hashPin(p)); $('lock').classList.remove('on'); toast('🔒 ตั้งรหัสแล้ว'); return true;
+    });
+  }
+  lockNow();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && lsGet(PIN_KEY)) lockNow(); });
+
   // ---------- Init ----------
   $('date').value = todayStr();
   setType(currentType);
+  period = curKey();
   renderFilterTabs();
+  renderViewTabs();
   renderAll();
+  backupNag();
   if (importedN > 0) setTimeout(() => toast('ย้ายข้อมูลมาแล้ว ' + importedN + ' รายการ'), 600);
   else if (importedN < 0) setTimeout(() => toast('ย้ายข้อมูลไม่สำเร็จ'), 600);
 })();
