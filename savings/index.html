@@ -298,6 +298,7 @@
 <div id="panel" role="dialog" aria-modal="true"></div>
 <div id="lock" role="dialog" aria-label="ล็อกแอป"></div>
 <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+<input type="file" id="mmFile" accept=".mmbak,application/octet-stream" class="hidden">
 <button id="fab" type="button" aria-label="บันทึกรายการใหม่">+</button>
 
 <!-- ===== Modal ===== -->
@@ -1106,6 +1107,9 @@
       <h4 class="font-semibold mt-6">💾 สำรอง / กู้คืนข้อมูล</h4>
       <p class="text-xs text-slate-500 mt-1">ข้อมูลอยู่ในมือถือเครื่องนี้เท่านั้น ถ้าล้างข้อมูล Chrome หรือเปลี่ยนเครื่องจะหาย ควรสำรองทุกเดือน แล้วเก็บไฟล์ไว้ใน Google Drive หรือ LINE Keep · ${last ? 'สำรองล่าสุด ' + dateLabel(last) : '<b class="text-rose-600">ยังไม่เคยสำรอง</b>'}</p>
       <div class="grid grid-cols-2 gap-3 mt-3"><button id="s-bk" class="py-3 rounded-2xl bg-emerald-50 text-emerald-700 font-medium">📤 สำรองข้อมูล</button><button id="s-rs" class="py-3 rounded-2xl bg-slate-100 font-medium">📥 กู้คืนจากไฟล์</button></div>
+      <h4 class="font-semibold mt-6">📲 ดึงข้อมูลจาก Money Manager</h4>
+      <p class="text-xs text-slate-500 mt-1">ใน Money Manager: ดูเพิ่ม → สำรองข้อมูล → ส่งออกไฟล์ .mmbak แล้วเลือกไฟล์นั้นที่นี่ รายการที่ดึงมาแล้วจะไม่ซ้ำแม้ดึงซ้ำ (ต้องต่อเน็ตตอนดึง)</p>
+      <button id="s-mm" class="w-full mt-3 py-3 rounded-2xl bg-sky-50 text-sky-700 font-medium">เลือกไฟล์ .mmbak</button>
       <h4 class="font-semibold mt-6">🔒 รหัสล็อกแอป</h4>
       <p class="text-xs text-slate-500 mt-1">ใส่รหัส 4 หลักทุกครั้งที่เปิดแอป (ตั้งแยกในแต่ละเครื่อง)</p>
       <button id="s-pin" class="w-full mt-3 py-3 rounded-2xl bg-slate-100 font-medium">${lsGet(PIN_KEY) ? 'เปลี่ยน / ปิดรหัส' : 'ตั้งรหัส PIN'}</button>`, p => {
@@ -1114,6 +1118,7 @@
           save(); period = curKey(); closePanel(); renderAll(); toast('⚙️ บันทึกการตั้งค่าแล้ว');
         };
         p.querySelector('#s-bk').onclick = backup;
+        p.querySelector('#s-mm').onclick = () => $('mmFile').click();
         p.querySelector('#s-rs').onclick = () => $('restoreFile').click();
         p.querySelector('#s-pin').onclick = () => { closePanel(); pinSetup(); };
       });
@@ -1134,6 +1139,56 @@
     if (!ok) return;
     lsSet(STORAGE_KEY, JSON.stringify(d)); state = load(); period = curKey(); resetForm(); renderAll(); toast('✅ กู้คืนข้อมูลแล้ว');
   };
+  // ---------- ดึงข้อมูลจาก Money Manager (.mmbak = ฐานข้อมูล SQLite) ----------
+  const SQLJS = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
+  function loadJs(src) { return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+  const cleanName = (n) => String(n || '').replace(/^[^\p{L}\p{N}]+/u, '').trim() || 'อื่นๆ';
+  $('mmFile').onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    closePanel(); toast('⏳ กำลังอ่านไฟล์ Money Manager…');
+    let rows, cats = {};
+    try {
+      if (!window.initSqlJs) await loadJs(SQLJS + 'sql-wasm.js');
+      const SQL = await window.initSqlJs({ locateFile: (x) => SQLJS + x });
+      const db = new SQL.Database(new Uint8Array(await f.arrayBuffer()));
+      const q = (sql) => { const r = db.exec(sql); if (!r.length) return []; const { columns, values } = r[0]; return values.map(v => Object.fromEntries(columns.map((c, i) => [c, v[i]]))); };
+      q('select uid, NAME from ZCATEGORY').forEach(r => { cats[r.uid] = r.NAME; });
+      rows = q("select uid, WDATE, cast(DO_TYPE as integer) as T, ZMONEY, ZCONTENT, ctgUid, ZDATE from INOUTCOME where IS_DEL = 0 and cast(DO_TYPE as integer) in (0, 1)");
+      db.close();
+    } catch (err) {
+      console.warn(err);
+      toast(navigator.onLine ? '⚠️ อ่านไฟล์ไม่ได้ — ต้องเป็นไฟล์ .mmbak จาก Money Manager' : '⚠️ ต้องต่ออินเทอร์เน็ตตอนดึงข้อมูล');
+      return;
+    }
+    const have = new Set(state.transactions.map(t => t.id));
+    const sameKey = (t) => [t.date, t.type, t.amount, t.category, t.note || ''].join('|');
+    const haveKey = new Set(state.transactions.map(sameKey));
+    const add = []; let skip = 0, zero = 0;
+    for (const r of rows) {
+      const type = Number(r.T) === 0 ? 'income' : 'expense';
+      const amount = Math.round(Number(r.ZMONEY) * 100) / 100;
+      if (!(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(String(r.WDATE))) { zero++; continue; }
+      const t = { id: 'mm-' + r.uid, createdAt: Number(r.ZDATE) || Date.now(), type, amount, category: cleanName(cats[r.ctgUid]), date: r.WDATE, note: String(r.ZCONTENT || '').trim() };
+      if (have.has(t.id) || haveKey.has(sameKey(t))) { skip++; continue; }
+      add.push(t);
+    }
+    if (!add.length) { toast(skip ? `ข้อมูลในไฟล์มีอยู่ในแอปแล้วทั้งหมด (${skip} รายการ)` : 'ไม่พบรายการในไฟล์'); return; }
+    const zeroTxt = zero ? ` · ข้ามรายการยอด 0 บาท ${zero} รายการ` : '';
+    const inc = add.filter(t => t.type === 'income'), exp = add.filter(t => t.type === 'expense');
+    const dates = add.map(t => t.date).sort();
+    const ok = await openModal({ icon: '📲', title: `ดึง ${add.length} รายการจาก Money Manager?`,
+      text: `${dateLabel(dates[0])} – ${dateLabel(dates[dates.length - 1])} · รายรับ ${inc.length} รายการ ${fmt(sum(inc, 'income'))} · รายจ่าย ${exp.length} รายการ ${fmt(sum(exp, 'expense'))}${skip ? ` · ข้าม ${skip} รายการที่มีอยู่แล้ว` : ''}${zeroTxt}`,
+      confirmText: 'ดึงข้อมูล' });
+    if (!ok) return;
+    // หมวดรายจ่ายที่ยังไม่มีในแอป → เพิ่มเป็นหมวดของผู้ใช้
+    state.customCats = state.customCats || { expense: [] };
+    const known = new Set(catsOf('expense').map(c => c[0]));
+    exp.forEach(t => { if (!known.has(t.category)) { state.customCats.expense.push(t.category); known.add(t.category); } });
+    state.transactions.push(...add);
+    save(); period = curKey(); renderAll();
+    toast(`✅ ดึงข้อมูลแล้ว ${add.length} รายการ`);
+  };
+
   // เตือนให้สำรองถ้าไม่ได้สำรองเกิน 30 วัน
   function backupNag() {
     const last = lsGet(BK_KEY); if (state.transactions.length < 5) return;
