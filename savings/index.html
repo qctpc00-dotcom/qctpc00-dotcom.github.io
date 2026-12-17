@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#14b8a6">
+<meta name="theme-color" content="#f4f1ea">
 <title>กระเป๋าออมเงิน — บันทึกรายรับ-รายจ่าย</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,7 +25,26 @@
   body { font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
   input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
-  .card-shadow { box-shadow: 0 10px 30px -12px rgba(15, 80, 70, .18); }
+  .card-shadow { box-shadow: 0 1px 2px rgba(60,50,30,.05), 0 8px 24px -14px rgba(60,50,30,.18); }
+  /* ===== ธีมสีนุ่ม (ครีม + เขียวหม่น) ===== */
+  html, body { overflow-x: hidden; }
+  body { background: #f4f1ea; }
+  .hdr { background: #f4f1ea; color: #2b2a27; }
+  .hdr select, .hdr .hbtn { background: #fff; border: 1px solid #e6e0d4; color: #2b2a27; }
+  .text-rose-600 { color: #b5532c !important; } .text-emerald-600 { color: #2f7a47 !important; } .text-sky-600 { color: #3d6c99 !important; }
+  .text-teal-600, .text-teal-700 { color: #2f6f62 !important; }
+  .bg-rose-500 { background-color: #c06b45 !important; } .bg-emerald-500 { background-color: #5a9167 !important; } .bg-sky-500 { background-color: #6688ad !important; }
+  .bg-teal-500, .bg-teal-600 { background-color: #2f6f62 !important; } .bg-teal-50 { background-color: #eef3ef !important; }
+  .bg-gradient-to-r.from-teal-500, .bg-gradient-to-br.from-teal-500 { background-image: none !important; background-color: #2f6f62 !important; }
+  .shadow-teal-200 { --tw-shadow-color: transparent !important; box-shadow: none !important; }
+  .ring-teal-400 { --tw-ring-color: #2f6f62 !important; }
+  .ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .ic-expense { background: #f8ebe2; } .ic-income { background: #e5f1e7; } .ic-saving { background: #e5edf5; } .ic-ev { background: #ece8f4; }
+  .amt-ev { color: #6d5fa0; }
+  .bg-emerald-100 { background-color: #e5f1e7 !important; } .bg-rose-100 { background-color: #f8ebe2 !important; } .bg-sky-100 { background-color: #e5edf5 !important; }
+  .bg-emerald-50 { background-color: #eef3ef !important; } .bg-rose-50 { background-color: #f8efe9 !important; } .bg-sky-50 { background-color: #edf2f7 !important; } .bg-amber-50 { background-color: #fbf4e4 !important; }
+  .text-emerald-700 { color: #2f6b45 !important; } .text-rose-500 { color: #b5532c !important; } .text-sky-700 { color: #3d6c99 !important; }
+  .border-rose-200 { border-color: #efd6c8 !important; } .border-teal-200 { border-color: #d7e3dc !important; }
   .fade-in { animation: fadeIn .25s ease-out; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .progress-bar { transition: width .6s cubic-bezier(.4,0,.2,1); }
@@ -57,8 +76,8 @@
       transform:translateY(110%); visibility:hidden; transition:transform .25s ease, visibility 0s .25s; padding-bottom:calc(1.25rem + env(safe-area-inset-bottom)); }
     #formSection.open { transform:none; visibility:visible; transition:transform .25s ease; }
     #sheetBack.open { display:block; position:fixed; inset:0; z-index:44; background:rgba(15,23,42,.45); }
-    #fab { display:flex; position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:30; width:62px; height:62px; border-radius:9999px;
-      align-items:center; justify-content:center; font-size:34px; line-height:1; color:#fff; background:linear-gradient(135deg,#14b8a6,#10b981); box-shadow:0 10px 24px -6px rgba(13,148,136,.6); }
+    #fab { display:flex; position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:30; width:60px; height:60px; border-radius:20px;
+      align-items:center; justify-content:center; font-size:32px; line-height:1; color:#fff; background:#2f6f62; box-shadow:0 10px 22px -8px rgba(30,60,50,.55); }
   }
   @media (prefers-reduced-motion: reduce) { #formSection { transition:none !important; } }
   /* แผ่นเลื่อนขึ้นสำหรับ ตั้งค่า / รายการประจำ */
@@ -69,7 +88,7 @@
   .fld { display:block; margin-top:.9rem; } .fld > span { display:block; font-size:.85rem; color:#64748b; margin-bottom:.3rem; }
   .fld input, .fld select { width:100%; padding:.7rem 1rem; border-radius:1rem; border:1px solid #e2e8f0; background:#fff; outline:none; }
   .fld input:focus, .fld select:focus { border-color:#14b8a6; box-shadow:0 0 0 4px #ccfbf1; }
-  #lock { position:fixed; inset:0; z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; color:#fff; background:linear-gradient(160deg,#10b981,#0d9488); padding:24px; }
+  #lock { position:fixed; inset:0; z-index:60; display:none; flex-direction:column; align-items:center; justify-content:center; gap:18px; color:#fff; background:#2f6f62; padding:24px; }
   #lock.on { display:flex; }
   body.hm .num, body.hm #netBalance, body.hm #totalSaving, body.hm #totalIncome, body.hm #totalExpense, body.hm #goalText { filter:blur(8px); }
   #lock .dots { display:flex; gap:14px; } #lock .dots i { width:16px; height:16px; border-radius:50%; border:2px solid #fff; } #lock .dots i.f { background:#fff; }
@@ -77,29 +96,23 @@
   #lock .keys button { height:64px; border-radius:20px; background:rgba(255,255,255,.18); font-size:26px; font-weight:500; color:#fff; }
 </style>
 </head>
-<body class="bg-[#eef7f3] text-slate-800 min-h-screen">
+<body class="text-slate-800 min-h-screen">
 
 <!-- ===== Header ===== -->
-<header class="bg-gradient-to-br from-emerald-400 via-teal-500 to-teal-600 text-white pb-24 pt-6 px-4">
-  <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-11 h-11 shrink-0 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">💰</div>
-      <div>
-        <h1 class="text-xl sm:text-2xl font-semibold leading-tight whitespace-nowrap">ออมเงิน</h1>
-        <p class="hidden sm:block text-white/75 text-xs sm:text-sm">บันทึกรายรับ-รายจ่าย และติดตามเงินออม</p>
-      </div>
-    </div>
+<header class="hdr pt-4 pb-3 px-4" style="padding-top:calc(1rem + env(safe-area-inset-top))">
+  <div class="max-w-6xl mx-auto">
     <div class="flex items-center gap-2">
-    <button id="installBtn" class="hidden shrink-0 bg-white text-teal-700 text-sm font-medium rounded-xl px-3 py-2 hover:bg-white/90 transition">📲 ติดตั้งแอป</button>
-    <button id="eyeBtn" class="shrink-0 w-11 bg-white/15 border border-white/30 rounded-xl text-lg" aria-label="ซ่อน/แสดงยอดเงิน">👁️</button>
-    <button id="settingsBtn" class="shrink-0 w-11 bg-white/15 border border-white/30 rounded-xl text-lg" aria-label="ตั้งค่า">⚙️</button>
-    <select id="periodSelect" class="min-w-0 max-w-[11rem] sm:max-w-none bg-white/15 border border-white/30 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-white/60 [&>option]:text-slate-800">
-    </select>
+      <img src="icons/icon-192.png" alt="" class="w-10 h-10 rounded-xl shrink-0">
+      <h1 class="text-xl font-semibold flex-1 min-w-0 truncate">ออมเงิน</h1>
+      <button id="installBtn" class="hidden shrink-0 hbtn text-sm font-medium rounded-xl px-3 py-2">📲 ติดตั้ง</button>
+      <button id="eyeBtn" class="hbtn shrink-0 w-11 h-11 rounded-xl text-lg" aria-label="ซ่อน/แสดงยอดเงิน">👁️</button>
+      <button id="settingsBtn" class="hbtn shrink-0 w-11 h-11 rounded-xl text-lg" aria-label="ตั้งค่า">⚙️</button>
     </div>
+    <select id="periodSelect" class="mt-3 w-full text-base rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#2f6f62]/30"></select>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 -mt-20 pb-28">
+<main class="max-w-6xl mx-auto px-4 mt-1 pb-28">
 
   <!-- ===== Dashboard Cards ===== -->
   <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -363,7 +376,7 @@
     saving:  [['ออมฉุกเฉิน','🛟'], ['ออมเพื่อเป้าหมาย','🎯'], ['ลงทุน','📊'], ['ออมเกษียณ','🏖️'], ['อื่นๆ','🐷']]
   };
 
-  const CHART_COLORS = ['#f43f5e','#f97316','#eab308','#22c55e','#06b6d4','#6366f1','#a855f7','#ec4899','#64748b','#14b8a6'];
+  const CHART_COLORS = ['#c8835c','#7fa58a','#d6b061','#6f93b6','#a58bc2','#cf8c98','#8aa39f','#b59c74','#7d8ea8','#c2a594'];
 
   // ---------- State ----------
   // รับข้อมูลที่ย้ายมาจากที่อยู่เดิม (zegalagos.github.io)
@@ -799,7 +812,7 @@
     document.querySelectorAll('.filter-btn').forEach(b => {
       const f = b.dataset.filter, active = f === filterType;
       b.className = 'filter-btn shrink-0 px-4 py-2 rounded-full text-base transition ' +
-        (active ? (f === 'all' ? 'bg-teal-600 text-white' : TYPES[f].pill) : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+        (active ? (f === 'all' ? 'bg-[#2f6f62] text-white' : TYPES[f].pill) : 'bg-[#f1ede4] text-slate-600');
     });
   }
   document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => {
@@ -888,21 +901,21 @@
     box.innerHTML = Object.keys(g).sort().reverse().map(d => {
       const [y, m, dd] = d.split('-').map(Number), dow = new Date(y, m - 1, dd).getDay(), x = totals(g[d]);
       return `<div id="day-${d}" class="flex items-center gap-2 pt-4 pb-2 border-b border-slate-200 scroll-mt-4">
-          <span class="text-3xl font-semibold leading-none">${pad(dd)}</span>
-          <span class="text-xs text-white rounded-md px-1.5 py-0.5 ${dow === 0 ? 'bg-rose-500' : dow === 6 ? 'bg-sky-500' : 'bg-slate-500'}">${TH_DOW[dow]}</span>
+          <span class="text-2xl font-semibold leading-none text-slate-800">${pad(dd)}</span>
+          <span class="text-xs text-white rounded-md px-1.5 py-0.5 ${dow === 0 ? 'bg-[#c06b45]' : dow === 6 ? 'bg-[#6688ad]' : 'bg-slate-400'}">${TH_DOW[dow]}</span>
           <span class="text-xs text-slate-400 flex-1">${pad(m)}.${y + 543}</span>
           ${x.i ? `<span class="num text-sm font-semibold text-emerald-600">฿${n2(x.i)}</span>` : ''}
           ${x.e ? `<span class="num text-sm font-semibold text-rose-600">฿${n2(x.e)}</span>` : ''}
           ${x.v ? `<span class="num text-sm font-semibold text-sky-600">฿${n2(x.v)}</span>` : ''}
         </div>` +
         g[d].map(t => `<button data-edit="${t.id}" class="lg-row fade-in">
-            <span class="lg-cat">${iconOf(t.type, t.category)} ${esc(t.category)}</span>
-            <span class="flex-1 min-w-0"><span class="block break-words">${t.note ? esc(t.note) : ''}</span><span class="block text-xs text-slate-400">${TYPES[t.type].label}</span></span>
-            <span class="num font-semibold ${AMT[t.type]}">฿${n2(t.amount)}</span></button>`).join('') +
+            <span class="ic ic-${t.type}">${iconOf(t.type, t.category)}</span>
+            <span class="flex-1 min-w-0"><span class="block font-medium text-slate-800 break-words leading-snug">${esc(t.note || t.category)}</span><span class="block text-sm text-slate-500 break-words leading-snug">${t.note ? esc(t.category) + ' · ' : ''}${esc(wName(t.wallet || defWallet()))}</span></span>
+            <span class="num font-semibold ${AMT[t.type]} text-right">${t.type === 'income' ? '+' : '−'}฿${n2(t.amount)}</span></button>`).join('') +
         (ev[d] || []).map(e => `<button data-ev="${e.k}:${esc(e.id)}" class="lg-row fade-in">
-            <span class="lg-cat">${e.left}</span>
-            <span class="flex-1 min-w-0"><span class="block break-words">${esc(e.mid)}</span><span class="block text-xs text-slate-400">${e.sub}</span></span>
-            <span class="num font-semibold text-slate-500">↔ ฿${n2(e.amt)}</span></button>`).join('');
+            <span class="ic ic-ev">${e.left.split(' ')[0]}</span>
+            <span class="flex-1 min-w-0"><span class="block font-medium text-slate-800 break-words leading-snug">${esc(e.left.split(' ').slice(1).join(' '))}${e.mid ? ' · ' + esc(e.mid) : ''}</span><span class="block text-sm text-slate-500 break-words leading-snug">${e.sub}</span></span>
+            <span class="num font-semibold amt-ev text-right">↔ ฿${n2(e.amt)}</span></button>`).join('');
     }).join('');
   }
   $('historyList').addEventListener('click', e => {
@@ -1242,7 +1255,7 @@
   async function hashPin(p) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ออมเงิน:' + p)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { let h = 0; for (const c of 'ออมเงิน:' + p) h = (h * 31 + c.charCodeAt(0)) | 0; return 'h' + h; } }
   function pinPad(title, onDone) {
     const L = $('lock'); let v = '';
-    L.innerHTML = `<div class="text-3xl">🐷</div><div class="text-lg font-medium">${esc(title)}</div><div class="dots">${'<i></i>'.repeat(4)}</div>
+    L.innerHTML = `<img src="icons/icon-192.png" alt="" class="w-16 h-16 rounded-2xl"><div class="text-lg font-medium">${esc(title)}</div><div class="dots">${'<i></i>'.repeat(4)}</div>
       <div class="keys">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k ? `<button data-k="${k}">${k}</button>` : '<span></span>').join('')}</div><div id="lockMsg" class="h-6 text-sm"></div>`;
     const dots = () => L.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('f', i < v.length));
     L.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const k = b.dataset.k; if (k === '⌫') v = v.slice(0, -1); else if (v.length < 4) v += k; dots(); if (v.length === 4) { const r = await onDone(v); if (r === false) { v = ''; setTimeout(dots, 250); } } });
