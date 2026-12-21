@@ -33,7 +33,12 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      # ใช้ Android SDK ที่ติดมากับเครื่อง build ของ GitHub แล้วยอมรับ license
+      # (Gradle จะดาวน์โหลด platform/build-tools ที่ขาดให้เอง)
+      - name: Android SDK licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - uses: gradle/actions/setup-gradle@v4
 
