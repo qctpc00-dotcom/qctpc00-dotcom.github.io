@@ -80,6 +80,7 @@ class TodayWidget : AppWidgetProvider() {
 
         private fun buildViews(context: Context): RemoteViews {
             val today = LocalDate.now()
+            com.thaicalendar.desk.month.TextNotes.init(context)
             val repo = HolidayRepository(storageDir = File(context.filesDir, "holidays").toPath())
             val engine = CalendarEngine.withAdditionalThaiYearTypes(repo.additionalThaiYearTypes()).engine
             val showChinese = runCatching {
@@ -103,6 +104,7 @@ class TodayWidget : AppWidgetProvider() {
                 cell.fullHolidayName?.trim(),
                 if (cell.isWanPhra && cell.fullHolidayName == null) "วันพระ" else null,
                 cell.stickers.firstOrNull()?.labelThai,
+                com.thaicalendar.desk.month.TextNotes.get(today)?.let { "✎ " + it.lineSequence().first() },
             ).joinToString(" · ")
             setOptional(v, R.id.widget_special, special.ifBlank { null })
             val lucky = cell.luckyNumbers

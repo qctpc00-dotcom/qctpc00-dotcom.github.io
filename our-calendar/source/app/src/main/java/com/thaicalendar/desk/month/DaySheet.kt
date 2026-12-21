@@ -240,74 +240,10 @@ fun DaySheet(
                 }
                 when (val panel = stickerPanel) {
                     DaySheetStickerPanelState.Closed -> {
-                        Column(
-                            modifier = restModifier,
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            DaySheetPageBar(
-                                currentPage = currentPage,
-                                pageCount = pageCount,
-                                isDrawingLocked = isDrawingLocked,
-                                isStylusBlockingFinger = isStylusBlockingFinger,
-                                onSelectPage = onSelectPage,
-                                onPreviousPage = onPreviousPage,
-                                onNextPage = onNextPage,
-                                onAddPage = onAddPage,
-                            )
-
-                            BoxWithConstraints(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth(),
-                                contentAlignment = if (isPortraitSheet) Alignment.TopCenter else Alignment.Center,
-                            ) {
-                                val stackReservePx = if (pageCount > 1) with(LocalDensity.current) { 5.dp.toPx() } else 0f
-                                val maxW = (constraints.maxWidth.toFloat() - stackReservePx).coerceAtLeast(1f)
-                                val maxH = (constraints.maxHeight.toFloat() - stackReservePx).coerceAtLeast(1f)
-                                val (padWPx, padHPx) = fitAspectRatio(maxW, maxH, aspectRatio)
-                                val padWDp = with(LocalDensity.current) { padWPx.toDp() }
-                                val padHDp = with(LocalDensity.current) { padHPx.toDp() }
-                                val cellWDp = with(LocalDensity.current) { validCellW.toDp() }
-                                val cellHDp = with(LocalDensity.current) { validCellH.toDp() }
-                                val zoomScale = (padWPx / validCellW).coerceAtLeast(0.01f)
-                                val hasInfoLine = LocalCalendarThemeVariant.current.hasCellInfoLine(cell)
-                                val stripTopRatio = writingStripTopRatio(
-                                    metrics = metrics,
-                                    rowCount = rowCount,
-                                    hasLunar = hasInfoLine,
-                                    cellHeightPx = validCellH,
-                                    density = density,
-                                    themeStyle = themeStyle,
-                                )
-
-                                DaySheetPad(
-                                    cell = cell,
-                                    rowCount = rowCount,
-                                    dayStrokes = pageStrokes,
-                                    currentPage = currentPage,
-                                    pageCount = pageCount,
-                                    padWidthPx = padWPx,
-                                    padHeightPx = padHPx,
-                                    padWidthDp = padWDp,
-                                    padHeightDp = padHDp,
-                                    cellWidthDp = cellWDp,
-                                    cellHeightDp = cellHDp,
-                                    zoomScale = zoomScale,
-                                    stripTopRatio = stripTopRatio,
-                                    renderPath = renderPath,
-                                    overlayReady = overlayReady,
-                                    epochMillisProvider = epochMillisProvider,
-                                    toolStateProvider = toolStateProvider,
-                                    onStrokeCommitted = onStrokeCommitted,
-                                    onEraseCommitted = onEraseCommitted,
-                                    onDrawingInProgressChanged = onDrawingInProgressChanged,
-                                    onUserInteraction = onUserInteraction,
-                                    onStylusBlockingProviderReady = onStylusBlockingProviderReady,
-                                )
-                            }
-                        }
-                    }
-                    is DaySheetStickerPanelState.Picker -> {
+                    // ปฏิทินของเรา: โน้ตตัวพิมพ์/พูดแทนการเขียนลายมือ
+                    DayTextNoteEditor(date = cell.date, modifier = restModifier)
+                }
+                is DaySheetStickerPanelState.Picker -> {
                         DaySheetStickerPickerPanel(
                             cell = cell,
                             recurrence = panel.recurrence,

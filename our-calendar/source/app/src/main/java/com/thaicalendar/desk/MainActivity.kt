@@ -83,6 +83,7 @@ class MainActivity : ComponentActivity() {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
         hideSystemBars()
+        com.thaicalendar.desk.month.TextNotes.init(applicationContext)
 
         val holidaysDir = File(filesDir, "holidays").toPath()
         val holidayRepository = HolidayRepository(storageDir = holidaysDir)

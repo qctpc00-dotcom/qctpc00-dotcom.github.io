@@ -121,6 +121,7 @@ internal fun buildMonthEventRows(state: MonthUiState): List<MonthEventRow> =
         cell.fullHolidayName?.let { lines += it.trim() to cell.isFullHolidayRed }
         if (cell.isWanPhra) lines += ("วันพระ" + (cell.lunarFullText?.let { " · $it" } ?: "")) to false
         cell.stickers.forEach { lines += it.labelThai to false }
+        TextNotes.get(cell.date)?.let { lines += ("✎ " + it.lineSequence().first()) to false }
         val lucky = cell.luckyNumbers
         if (lucky != null && (cell.date.dayOfMonth == 1 || cell.date.dayOfMonth == 16)) {
             lines += "งวดสลากฯ (ปกติออกวันที่ 1 และ 16 อาจเลื่อนตามประกาศ) · เลขมงคล ${lucky.twoDigit} / ${lucky.threeDigit}" to false
@@ -227,7 +228,7 @@ private fun EventRowItem(row: MonthEventRow, onClick: () -> Unit) {
     ) {
         Column(
             modifier = Modifier
-                .width(64.dp)
+                .width(72.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(accent.copy(alpha = 0.10f))
                 .border(1.5.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
@@ -243,7 +244,8 @@ private fun EventRowItem(row: MonthEventRow, onClick: () -> Unit) {
                 color = accent,
             )
             Text(
-                text = row.weekday.removePrefix("วัน"),
+                text = shortThaiWeekday(row.date),
+                softWrap = false,
                 fontFamily = CalendarFonts.Sarabun,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp,

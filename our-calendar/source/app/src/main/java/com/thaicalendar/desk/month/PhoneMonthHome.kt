@@ -205,7 +205,7 @@ internal fun PhoneMonthHome(
 }
 
 private fun hasSomething(cell: MonthCellUiModel.Day): Boolean =
-    cell.fullHolidayName != null || cell.isWanPhra || cell.stickers.isNotEmpty() || cell.strokeCount > 0
+    cell.fullHolidayName != null || cell.isWanPhra || cell.stickers.isNotEmpty() || TextNotes.get(cell.date) != null
 
 @Composable
 private fun RoundIconButton(label: String, glyph: String, onClick: () -> Unit) {
@@ -388,7 +388,7 @@ private fun DayDot(cell: MonthCellUiModel.Day, isSelected: Boolean, onClick: () 
         Row(modifier = Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             if (cell.fullHolidayName != null && cell.isFullHolidayRed) Dot(colors.red)
             if (cell.isWanPhra) Dot(PhraOrange)
-            if (cell.strokeCount > 0 || cell.stickers.isNotEmpty()) Dot(NoteBlue)
+            if (TextNotes.get(cell.date) != null || cell.stickers.isNotEmpty()) Dot(NoteBlue)
         }
     }
 }
@@ -437,8 +437,8 @@ private fun SelectedDayCard(
                 Text(third, fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 19.sp, color = Gold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(
-                text = if (cell.strokeCount > 0) "✎ มีโน้ต ${maxOf(cell.pageCount, 1)} แผ่น · แตะเพื่อเปิด" else "✎ แตะเพื่อเขียนโน้ต",
-                fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFBFE3DE), maxLines = 1,
+                text = TextNotes.get(cell.date)?.let { "✎ " + it.lineSequence().first() } ?: "✎ แตะเพื่อจดโน้ต (พิมพ์หรือพูด)",
+                fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 19.sp, color = Color(0xFFBFE3DE), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         if (lucky != null) {
@@ -471,9 +471,9 @@ private fun UpcomingRow(cell: MonthCellUiModel.Day, onClick: () -> Unit, modifie
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(modifier = Modifier.width(48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(modifier = Modifier.width(52.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(cell.dayNumberText, fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 24.sp, color = accent)
-            Text(cell.weekdayFullText.removePrefix("วัน"), fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp, lineHeight = 15.sp, color = accent, maxLines = 1)
+            Text(shortThaiWeekday(cell.date), fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 15.sp, color = accent, maxLines = 1, softWrap = false)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             cell.lunarFullText?.let {
@@ -484,7 +484,7 @@ private fun UpcomingRow(cell: MonthCellUiModel.Day, onClick: () -> Unit, modifie
                     Tag(it, if (cell.isFullHolidayRed) Color(0xFFFBE4DD) else Color(0xFFE3F1EF), if (cell.isFullHolidayRed) Color(0xFFB22F12) else colors.navy, Modifier.weight(1f, fill = false))
                 }
                 if (cell.isWanPhra) Tag("วันพระ", Color(0xFFFDEBD6), Color(0xFF9A5310))
-                if (cell.strokeCount > 0) Tag("✎ มีโน้ต", Color(0xFFE4EBFA), NoteBlue)
+                TextNotes.get(cell.date)?.let { Tag("✎ " + it.lineSequence().first(), Color(0xFFE4EBFA), NoteBlue, Modifier.weight(1f, fill = false)) }
                 if (cell.stickers.isNotEmpty()) Tag(cell.stickers.first().shortLabelThai, Color(0xFFE4EBFA), NoteBlue)
             }
         }
@@ -507,4 +507,16 @@ private fun Tag(text: String, bg: Color, fg: Color, modifier: Modifier = Modifie
             .background(bg)
             .padding(horizontal = 9.dp, vertical = 1.dp),
     )
+}
+
+
+/** ชื่อวันแบบสั้นที่ไม่ล้นกรอบเล็ก (พฤหัสบดี → พฤหัส) */
+internal fun shortThaiWeekday(date: LocalDate): String = when (date.dayOfWeek) {
+    java.time.DayOfWeek.SUNDAY -> "อาทิตย์"
+    java.time.DayOfWeek.MONDAY -> "จันทร์"
+    java.time.DayOfWeek.TUESDAY -> "อังคาร"
+    java.time.DayOfWeek.WEDNESDAY -> "พุธ"
+    java.time.DayOfWeek.THURSDAY -> "พฤหัส"
+    java.time.DayOfWeek.FRIDAY -> "ศุกร์"
+    java.time.DayOfWeek.SATURDAY -> "เสาร์"
 }

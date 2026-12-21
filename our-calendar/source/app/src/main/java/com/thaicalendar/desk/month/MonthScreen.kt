@@ -396,7 +396,8 @@ fun MonthScreenContent(
         val phoneMode = isPortrait && maxWidth < 600.dp
         val outerDensity = LocalDensity.current
         val phoneDensity = remember(outerDensity) { Density(outerDensity.density, fontScale = 1f) }
-        val railShown = if (phoneMode) isDaySheetVisible else railVisible
+        // ปฏิทินของเรา: ไม่มีการเขียนลายมือแล้ว จึงไม่แสดงแถบเครื่องมือเขียน
+        val railShown = false
 
         CalendarTheme(
             sizeClass = sizeClass,
@@ -601,7 +602,7 @@ fun MonthScreenContent(
                                                 )
 
                                                 // โหมดดู (แถบเครื่องมือพับ): ปัดเปลี่ยนเดือน แตะเปิดวัน — ทับชั้นเขียนไว้
-                                                if (railCollapsed && !isDaySheetVisible && !showHelp) {
+                                                if (!isDaySheetVisible && !showHelp) {
                                                     val cellGapPxForView = with(LocalDensity.current) { metrics.cellGap.toPx() }
                                                     val swipePx = with(LocalDensity.current) { metrics.swipeFlipThreshold.toPx() }
                                                     Box(
@@ -892,7 +893,7 @@ fun MonthScreenContent(
                     )
                 }
 
-                if (!phoneMode && !railShown && !showHelp) {
+                if (false) {
                     ExpandToolsFab(
                         onClick = {
                             onUserInteraction()

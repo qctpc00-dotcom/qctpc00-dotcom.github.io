@@ -71,6 +71,11 @@ class ScreenshotTest {
         viewMode: Boolean = false,
         events: Boolean = false,
     ) {
+        com.thaicalendar.desk.month.TextNotes.set(
+            androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+            LocalDate.of(2026, 12, 21),
+            "นัดหมอฟัน 10 โมง\nโอนค่าไฟ",
+        )
         val state = MonthPresenter.buildMonthState(
             displayedMonth = YearMonth.of(2026, 12),
             today = LocalDate.of(2026, 12, 21),

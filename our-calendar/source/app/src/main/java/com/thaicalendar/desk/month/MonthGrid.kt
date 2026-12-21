@@ -1,5 +1,13 @@
 package com.thaicalendar.desk.month
 
+import androidx.compose.ui.unit.sp
+
+import androidx.compose.ui.Alignment
+
+import androidx.compose.material3.Text
+
+import androidx.compose.foundation.layout.padding
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -132,12 +140,13 @@ internal fun MonthGrid(
                                 drawBottomBorder = drawBottom,
                                 modifier = cellModifier,
                             )
-                            is MonthCellUiModel.Day -> DayCell(
+                            is MonthCellUiModel.Day -> Box(modifier = cellModifier) {
+DayCell(
                                 cell = cell,
                                 rowCount = state.rowCount,
                                 drawRightBorder = drawRight,
                                 drawBottomBorder = drawBottom,
-                                modifier = cellModifier,
+                                modifier = Modifier.fillMaxSize(),
                                 multiPageBadgeText = badgeTextFor(
                                     dateIso = cell.date.toString(),
                                     nonEmptyPagesByDate = nonEmptyPagesByDate,
@@ -145,6 +154,22 @@ internal fun MonthGrid(
                                     reducedMotion = reducedMotion,
                                 ),
                             )
+                                TextNotes.get(cell.date)?.let { note ->
+                                    Text(
+                                        text = "✎ " + note,
+                                        fontFamily = com.thaicalendar.desk.ui.theme.CalendarFonts.Sarabun,
+                                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                                        fontSize = 15.sp,
+                                        lineHeight = 18.sp,
+                                        color = androidx.compose.ui.graphics.Color(0xFF1546B0),
+                                        maxLines = 2,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomStart)
+                                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
