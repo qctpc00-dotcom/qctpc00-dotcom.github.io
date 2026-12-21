@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.unit.dp
@@ -93,7 +94,8 @@ class ScreenshotTest {
             )
         }
         rule.waitForIdle()
-        val bitmap = rule.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
+        val node = if (events) rule.onNode(isDialog()) else rule.onAllNodes(isRoot()).onLast()
+        val bitmap = node.captureToImage().asAndroidBitmap()
         val dir = File(System.getProperty("user.dir"), "build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
