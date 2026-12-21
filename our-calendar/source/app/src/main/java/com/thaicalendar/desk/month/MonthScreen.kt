@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -391,6 +392,11 @@ fun MonthScreenContent(
         val sizeClass = CalendarSizeClass.fromFullHeightDp(effectiveHeightDp)
         val isPortrait = maxWidth < maxHeight
         val densityScale = calendarDensityScale(maxWidth, maxHeight)
+        // มือถือแนวตั้ง: ใช้หน้าแบบ B+C (ตารางเล็ก + การ์ดวัน + รายการ) แทนแผ่นปฏิทินตั้งโต๊ะ
+        val phoneMode = isPortrait && maxWidth < 600.dp
+        val outerDensity = LocalDensity.current
+        val phoneDensity = remember(outerDensity) { Density(outerDensity.density, fontScale = 1f) }
+        val railShown = if (phoneMode) isDaySheetVisible else railVisible
 
         CalendarTheme(
             sizeClass = sizeClass,
@@ -423,6 +429,21 @@ fun MonthScreenContent(
                                 .fillMaxSize()
                                 .then(monthA11yModifier)
                                 .then(themeVariant.monthContainerModifier(metrics, colors))
+                            if (phoneMode) {
+                                CompositionLocalProvider(LocalDensity provides phoneDensity) {
+                                    PhoneMonthHome(
+                                        state = state,
+                                        onPreviousMonth = onPreviousMonth,
+                                        onNextMonth = onNextMonth,
+                                        onReturnToday = onReturnToday,
+                                        onOpenDay = openDayFromMonth,
+                                        onOpenMonthYearPicker = { showMonthYearPicker = true },
+                                        onRequestSettings = onRequestSettings,
+                                        onUserInteraction = onUserInteraction,
+                                        modifier = Modifier.then(monthA11yModifier),
+                                    )
+                                }
+                            } else {
                             Box(
                                 modifier = monthContainerModifier,
                             ) {
@@ -672,6 +693,7 @@ fun MonthScreenContent(
                                     }
                                 }
                             }
+                            }
 
                             // หน้าขยายช่องวัน (`day-sheet`) ซ้อนทับพื้นที่ฝั่งซ้ายทั้งหมดพร้อมแอนิเมชัน 200ms จากตำแหน่งช่องจริง
                             if (isDaySheetVisible && activeDayCell != null) {
@@ -714,8 +736,8 @@ fun MonthScreenContent(
                                     cell = activeDayCell,
                                     rowCount = renderedRowCount,
                                     dayStrokes = dayStrokes,
-                                    cellWidthPx = cellW,
-                                    cellHeightPx = cellH,
+                                    cellWidthPx = if (phoneMode) 0f else cellW,
+                                    cellHeightPx = if (phoneMode) 0f else cellH,
                                     noticeBarText = state.noticeBarText,
                                     renderPath = effectiveRenderPath,
                                     overlayReady = overlayReady,
@@ -807,10 +829,10 @@ fun MonthScreenContent(
                                 }
                             },
                             horizontal = isPortrait,
-                            onCollapse = {
+                            onCollapse = if (phoneMode) null else ({
                                 onDismissBrushSizePopover()
                                 railCollapsed = true
-                            },
+                            }),
                         )
                     }
 
@@ -818,12 +840,12 @@ fun MonthScreenContent(
                     if (isPortrait) {
                         Column(modifier = Modifier.fillMaxSize()) {
                             leftPane(Modifier.weight(1f).fillMaxWidth())
-                            if (railVisible) toolRail()
+                            if (railShown) toolRail()
                         }
                     } else {
                         Row(modifier = Modifier.fillMaxSize()) {
                             leftPane(Modifier.weight(1f).fillMaxHeight())
-                            if (railVisible) toolRail()
+                            if (railShown) toolRail()
                         }
                     }
 
@@ -870,7 +892,7 @@ fun MonthScreenContent(
                     )
                 }
 
-                if (!railVisible && !showHelp) {
+                if (!phoneMode && !railShown && !showHelp) {
                     ExpandToolsFab(
                         onClick = {
                             onUserInteraction()

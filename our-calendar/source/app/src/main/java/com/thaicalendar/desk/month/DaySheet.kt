@@ -202,253 +202,267 @@ fun DaySheet(
                     }
                 },
         )
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(14.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // คอลัมน์ซ้าย: ข้อมูลวันเต็ม + รายการสติ๊กเกอร์ + "+ แปะสติ๊กเกอร์" + ปุ่ม "ย่อกลับ"
-            DaySheetInfoColumn(
-                cell = cell,
-                isLocked = isDrawingLocked,
-                isStylusBlockingFinger = isStylusBlockingFinger,
-                isPickerOpen = stickerPanel is DaySheetStickerPanelState.Picker ||
-                    stickerPanel is DaySheetStickerPanelState.CreateCustom,
-                managedStickerTypeId = (stickerPanel as? DaySheetStickerPanelState.Manage)?.stickerTypeId,
-                onToggleStickerPicker = {
-                    onUserInteraction()
-                    stickerPanel = if (stickerPanel is DaySheetStickerPanelState.Picker) {
-                        DaySheetStickerPanelState.Closed
-                    } else {
-                        DaySheetStickerPanelState.Picker()
-                    }
-                },
-                onManageSticker = { stickerTypeId ->
-                    onUserInteraction()
-                    stickerPanel = DaySheetStickerPanelState.Manage(stickerTypeId)
-                },
-                onCollapse = onCollapse,
-                modifier = Modifier
-                    .width(metrics.daySheetLeftColumnWidth)
-                    .fillMaxHeight(),
-            )
+            // จอแนวตั้ง (มือถือ): ข้อมูลวันอยู่ด้านบน แผ่นเขียนอยู่ด้านล่าง; จอแนวนอน: ข้อมูลวันซ้าย แผ่นเขียนขวา
+            val isPortraitSheet = maxWidth < maxHeight
+            val sheetContent: @Composable (Modifier, Modifier) -> Unit = { infoModifier, restModifier ->
+                // คอลัมน์ซ้าย: ข้อมูลวันเต็ม + รายการสติ๊กเกอร์ + "+ แปะสติ๊กเกอร์" + ปุ่ม "ย่อกลับ"
+                DaySheetInfoColumn(
+                    cell = cell,
+                    isLocked = isDrawingLocked,
+                    isStylusBlockingFinger = isStylusBlockingFinger,
+                    isPickerOpen = stickerPanel is DaySheetStickerPanelState.Picker ||
+                        stickerPanel is DaySheetStickerPanelState.CreateCustom,
+                    managedStickerTypeId = (stickerPanel as? DaySheetStickerPanelState.Manage)?.stickerTypeId,
+                    onToggleStickerPicker = {
+                        onUserInteraction()
+                        stickerPanel = if (stickerPanel is DaySheetStickerPanelState.Picker) {
+                            DaySheetStickerPanelState.Closed
+                        } else {
+                            DaySheetStickerPanelState.Picker()
+                        }
+                    },
+                    onManageSticker = { stickerTypeId ->
+                        onUserInteraction()
+                        stickerPanel = DaySheetStickerPanelState.Manage(stickerTypeId)
+                    },
+                    onCollapse = onCollapse,
+                    modifier = infoModifier,
+                )
 
-            // ฝั่งขวา: แสดงแผงสติ๊กเกอร์เมื่อเปิดอยู่ (ไม่ซ้อนกับ SurfaceView ของหมึกสด) หรือแสดงแถบสลับแผ่น + แผ่นเขียน
-            val pageStrokes = remember(dayStrokes, currentPage) {
-                dayStrokes.filter { it.page == currentPage }
-            }
-            when (val panel = stickerPanel) {
-                DaySheetStickerPanelState.Closed -> {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        DaySheetPageBar(
-                            currentPage = currentPage,
-                            pageCount = pageCount,
-                            isDrawingLocked = isDrawingLocked,
-                            isStylusBlockingFinger = isStylusBlockingFinger,
-                            onSelectPage = onSelectPage,
-                            onPreviousPage = onPreviousPage,
-                            onNextPage = onNextPage,
-                            onAddPage = onAddPage,
-                        )
-
-                        BoxWithConstraints(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.Center,
+                // ฝั่งขวา: แสดงแผงสติ๊กเกอร์เมื่อเปิดอยู่ (ไม่ซ้อนกับ SurfaceView ของหมึกสด) หรือแสดงแถบสลับแผ่น + แผ่นเขียน
+                val pageStrokes = remember(dayStrokes, currentPage) {
+                    dayStrokes.filter { it.page == currentPage }
+                }
+                when (val panel = stickerPanel) {
+                    DaySheetStickerPanelState.Closed -> {
+                        Column(
+                            modifier = restModifier,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            val stackReservePx = if (pageCount > 1) with(LocalDensity.current) { 5.dp.toPx() } else 0f
-                            val maxW = (constraints.maxWidth.toFloat() - stackReservePx).coerceAtLeast(1f)
-                            val maxH = (constraints.maxHeight.toFloat() - stackReservePx).coerceAtLeast(1f)
-                            val (padWPx, padHPx) = fitAspectRatio(maxW, maxH, aspectRatio)
-                            val padWDp = with(LocalDensity.current) { padWPx.toDp() }
-                            val padHDp = with(LocalDensity.current) { padHPx.toDp() }
-                            val cellWDp = with(LocalDensity.current) { validCellW.toDp() }
-                            val cellHDp = with(LocalDensity.current) { validCellH.toDp() }
-                            val zoomScale = (padWPx / validCellW).coerceAtLeast(0.01f)
-                            val hasInfoLine = LocalCalendarThemeVariant.current.hasCellInfoLine(cell)
-                            val stripTopRatio = writingStripTopRatio(
-                                metrics = metrics,
-                                rowCount = rowCount,
-                                hasLunar = hasInfoLine,
-                                cellHeightPx = validCellH,
-                                density = density,
-                                themeStyle = themeStyle,
-                            )
-
-                            DaySheetPad(
-                                cell = cell,
-                                rowCount = rowCount,
-                                dayStrokes = pageStrokes,
+                            DaySheetPageBar(
                                 currentPage = currentPage,
                                 pageCount = pageCount,
-                                padWidthPx = padWPx,
-                                padHeightPx = padHPx,
-                                padWidthDp = padWDp,
-                                padHeightDp = padHDp,
-                                cellWidthDp = cellWDp,
-                                cellHeightDp = cellHDp,
-                                zoomScale = zoomScale,
-                                stripTopRatio = stripTopRatio,
-                                renderPath = renderPath,
-                                overlayReady = overlayReady,
-                                epochMillisProvider = epochMillisProvider,
-                                toolStateProvider = toolStateProvider,
-                                onStrokeCommitted = onStrokeCommitted,
-                                onEraseCommitted = onEraseCommitted,
-                                onDrawingInProgressChanged = onDrawingInProgressChanged,
-                                onUserInteraction = onUserInteraction,
-                                onStylusBlockingProviderReady = onStylusBlockingProviderReady,
+                                isDrawingLocked = isDrawingLocked,
+                                isStylusBlockingFinger = isStylusBlockingFinger,
+                                onSelectPage = onSelectPage,
+                                onPreviousPage = onPreviousPage,
+                                onNextPage = onNextPage,
+                                onAddPage = onAddPage,
                             )
+
+                            BoxWithConstraints(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                val stackReservePx = if (pageCount > 1) with(LocalDensity.current) { 5.dp.toPx() } else 0f
+                                val maxW = (constraints.maxWidth.toFloat() - stackReservePx).coerceAtLeast(1f)
+                                val maxH = (constraints.maxHeight.toFloat() - stackReservePx).coerceAtLeast(1f)
+                                val (padWPx, padHPx) = fitAspectRatio(maxW, maxH, aspectRatio)
+                                val padWDp = with(LocalDensity.current) { padWPx.toDp() }
+                                val padHDp = with(LocalDensity.current) { padHPx.toDp() }
+                                val cellWDp = with(LocalDensity.current) { validCellW.toDp() }
+                                val cellHDp = with(LocalDensity.current) { validCellH.toDp() }
+                                val zoomScale = (padWPx / validCellW).coerceAtLeast(0.01f)
+                                val hasInfoLine = LocalCalendarThemeVariant.current.hasCellInfoLine(cell)
+                                val stripTopRatio = writingStripTopRatio(
+                                    metrics = metrics,
+                                    rowCount = rowCount,
+                                    hasLunar = hasInfoLine,
+                                    cellHeightPx = validCellH,
+                                    density = density,
+                                    themeStyle = themeStyle,
+                                )
+
+                                DaySheetPad(
+                                    cell = cell,
+                                    rowCount = rowCount,
+                                    dayStrokes = pageStrokes,
+                                    currentPage = currentPage,
+                                    pageCount = pageCount,
+                                    padWidthPx = padWPx,
+                                    padHeightPx = padHPx,
+                                    padWidthDp = padWDp,
+                                    padHeightDp = padHDp,
+                                    cellWidthDp = cellWDp,
+                                    cellHeightDp = cellHDp,
+                                    zoomScale = zoomScale,
+                                    stripTopRatio = stripTopRatio,
+                                    renderPath = renderPath,
+                                    overlayReady = overlayReady,
+                                    epochMillisProvider = epochMillisProvider,
+                                    toolStateProvider = toolStateProvider,
+                                    onStrokeCommitted = onStrokeCommitted,
+                                    onEraseCommitted = onEraseCommitted,
+                                    onDrawingInProgressChanged = onDrawingInProgressChanged,
+                                    onUserInteraction = onUserInteraction,
+                                    onStylusBlockingProviderReady = onStylusBlockingProviderReady,
+                                )
+                            }
                         }
                     }
-                }
-                is DaySheetStickerPanelState.Picker -> {
-                    DaySheetStickerPickerPanel(
-                        cell = cell,
-                        recurrence = panel.recurrence,
-                        remindEnabled = panel.remindEnabled,
-                        selectedTab = panel.selectedTab,
-                        frequentStickerTypes = frequentStickerTypes,
-                        customStickers = customStickers,
-                        isDrawingLocked = isDrawingLocked,
-                        isStylusBlockingFinger = isStylusBlockingFinger,
-                        onSelectTab = { tabId ->
-                            onUserInteraction()
-                            stickerPanel = panel.copy(selectedTab = tabId)
-                        },
-                        onSelectRecurrence = { rec ->
-                            onUserInteraction()
-                            stickerPanel = panel.copy(recurrence = rec)
-                        },
-                        onToggleRemind = {
-                            onUserInteraction()
-                            stickerPanel = panel.copy(remindEnabled = !panel.remindEnabled)
-                        },
-                        onPickStickerType = { type ->
-                            onUserInteraction()
-                            val existing = cell.stickers.firstOrNull { it.stickerTypeId == type.id }
-                            if (existing != null) {
-                                stickerPanel = DaySheetStickerPanelState.Manage(type.id)
-                            } else {
-                                onAddSticker(cell.date, type, panel.recurrence, panel.remindEnabled)
-                                stickerPanel = DaySheetStickerPanelState.Closed
-                            }
-                        },
-                        onPickCustomSticker = { custom ->
-                            onUserInteraction()
-                            val typeId = customStickerTypeId(custom.id)
-                            val existing = cell.stickers.firstOrNull { it.stickerTypeId == typeId }
-                            if (existing != null) {
-                                stickerPanel = DaySheetStickerPanelState.Manage(typeId)
-                            } else {
-                                onAddCustomStickerPlacement(
-                                    custom.id,
-                                    cell.date,
-                                    panel.recurrence,
-                                    panel.remindEnabled,
-                                )
-                                stickerPanel = DaySheetStickerPanelState.Closed
-                            }
-                        },
-                        onOpenCreateCustom = {
-                            onUserInteraction()
-                            stickerPanel = DaySheetStickerPanelState.CreateCustom(
-                                returnRecurrence = panel.recurrence,
-                                returnRemindEnabled = panel.remindEnabled,
-                            )
-                        },
-                        onBackToPad = {
-                            onUserInteraction()
-                            stickerPanel = DaySheetStickerPanelState.Closed
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    )
-                }
-                is DaySheetStickerPanelState.CreateCustom -> {
-                    DaySheetStickerCreatePanel(
-                        state = panel,
-                        isDrawingLocked = isDrawingLocked,
-                        isStylusBlockingFinger = isStylusBlockingFinger,
-                        onStateChange = { updated ->
-                            onUserInteraction()
-                            stickerPanel = updated
-                        },
-                        onSave = {
-                            val trimmed = panel.label.trim()
-                            if (trimmed.isNotEmpty()) {
-                                onUserInteraction()
-                                onCreateCustomSticker(trimmed, panel.iconKey, panel.colorKey)
-                                stickerPanel = DaySheetStickerPanelState.Picker(
-                                    recurrence = panel.returnRecurrence,
-                                    remindEnabled = panel.returnRemindEnabled,
-                                    selectedTab = STICKER_TAB_CUSTOM,
-                                )
-                            }
-                        },
-                        onCancel = {
-                            onUserInteraction()
-                            stickerPanel = DaySheetStickerPanelState.Picker(
-                                recurrence = panel.returnRecurrence,
-                                remindEnabled = panel.returnRemindEnabled,
-                                selectedTab = STICKER_TAB_CUSTOM,
-                            )
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    )
-                }
-                is DaySheetStickerPanelState.Manage -> {
-                    if (managedSticker != null) {
-                        DaySheetStickerManagePanel(
+                    is DaySheetStickerPanelState.Picker -> {
+                        DaySheetStickerPickerPanel(
                             cell = cell,
-                            sticker = managedSticker,
+                            recurrence = panel.recurrence,
+                            remindEnabled = panel.remindEnabled,
+                            selectedTab = panel.selectedTab,
+                            frequentStickerTypes = frequentStickerTypes,
+                            customStickers = customStickers,
                             isDrawingLocked = isDrawingLocked,
                             isStylusBlockingFinger = isStylusBlockingFinger,
+                            onSelectTab = { tabId ->
+                                onUserInteraction()
+                                stickerPanel = panel.copy(selectedTab = tabId)
+                            },
+                            onSelectRecurrence = { rec ->
+                                onUserInteraction()
+                                stickerPanel = panel.copy(recurrence = rec)
+                            },
                             onToggleRemind = {
                                 onUserInteraction()
-                                onSetStickerRemind(
-                                    managedSticker.backingRuleIds,
-                                    !managedSticker.isRemindEnabled,
-                                )
+                                stickerPanel = panel.copy(remindEnabled = !panel.remindEnabled)
                             },
-                            onSkipToday = {
+                            onPickStickerType = { type ->
                                 onUserInteraction()
-                                onSkipStickerDate(managedSticker.backingRuleIds, cell.date)
-                                stickerPanel = DaySheetStickerPanelState.Closed
-                            },
-                            onStopFromToday = {
-                                onUserInteraction()
-                                onStopStickerFromDate(managedSticker.backingRuleIds, cell.date)
-                                stickerPanel = DaySheetStickerPanelState.Closed
-                            },
-                            onDeleteCustomDefinition = managedSticker.customStickerId?.let { customId ->
-                                {
-                                    onUserInteraction()
-                                    onDeleteCustomSticker(customId)
+                                val existing = cell.stickers.firstOrNull { it.stickerTypeId == type.id }
+                                if (existing != null) {
+                                    stickerPanel = DaySheetStickerPanelState.Manage(type.id)
+                                } else {
+                                    onAddSticker(cell.date, type, panel.recurrence, panel.remindEnabled)
+                                    stickerPanel = DaySheetStickerPanelState.Closed
                                 }
+                            },
+                            onPickCustomSticker = { custom ->
+                                onUserInteraction()
+                                val typeId = customStickerTypeId(custom.id)
+                                val existing = cell.stickers.firstOrNull { it.stickerTypeId == typeId }
+                                if (existing != null) {
+                                    stickerPanel = DaySheetStickerPanelState.Manage(typeId)
+                                } else {
+                                    onAddCustomStickerPlacement(
+                                        custom.id,
+                                        cell.date,
+                                        panel.recurrence,
+                                        panel.remindEnabled,
+                                    )
+                                    stickerPanel = DaySheetStickerPanelState.Closed
+                                }
+                            },
+                            onOpenCreateCustom = {
+                                onUserInteraction()
+                                stickerPanel = DaySheetStickerPanelState.CreateCustom(
+                                    returnRecurrence = panel.recurrence,
+                                    returnRemindEnabled = panel.remindEnabled,
+                                )
                             },
                             onBackToPad = {
                                 onUserInteraction()
                                 stickerPanel = DaySheetStickerPanelState.Closed
                             },
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
+                            modifier = restModifier,
                         )
-                    } else {
-                        Spacer(modifier = Modifier.weight(1f))
                     }
+                    is DaySheetStickerPanelState.CreateCustom -> {
+                        DaySheetStickerCreatePanel(
+                            state = panel,
+                            isDrawingLocked = isDrawingLocked,
+                            isStylusBlockingFinger = isStylusBlockingFinger,
+                            onStateChange = { updated ->
+                                onUserInteraction()
+                                stickerPanel = updated
+                            },
+                            onSave = {
+                                val trimmed = panel.label.trim()
+                                if (trimmed.isNotEmpty()) {
+                                    onUserInteraction()
+                                    onCreateCustomSticker(trimmed, panel.iconKey, panel.colorKey)
+                                    stickerPanel = DaySheetStickerPanelState.Picker(
+                                        recurrence = panel.returnRecurrence,
+                                        remindEnabled = panel.returnRemindEnabled,
+                                        selectedTab = STICKER_TAB_CUSTOM,
+                                    )
+                                }
+                            },
+                            onCancel = {
+                                onUserInteraction()
+                                stickerPanel = DaySheetStickerPanelState.Picker(
+                                    recurrence = panel.returnRecurrence,
+                                    remindEnabled = panel.returnRemindEnabled,
+                                    selectedTab = STICKER_TAB_CUSTOM,
+                                )
+                            },
+                            modifier = restModifier,
+                        )
+                    }
+                    is DaySheetStickerPanelState.Manage -> {
+                        if (managedSticker != null) {
+                            DaySheetStickerManagePanel(
+                                cell = cell,
+                                sticker = managedSticker,
+                                isDrawingLocked = isDrawingLocked,
+                                isStylusBlockingFinger = isStylusBlockingFinger,
+                                onToggleRemind = {
+                                    onUserInteraction()
+                                    onSetStickerRemind(
+                                        managedSticker.backingRuleIds,
+                                        !managedSticker.isRemindEnabled,
+                                    )
+                                },
+                                onSkipToday = {
+                                    onUserInteraction()
+                                    onSkipStickerDate(managedSticker.backingRuleIds, cell.date)
+                                    stickerPanel = DaySheetStickerPanelState.Closed
+                                },
+                                onStopFromToday = {
+                                    onUserInteraction()
+                                    onStopStickerFromDate(managedSticker.backingRuleIds, cell.date)
+                                    stickerPanel = DaySheetStickerPanelState.Closed
+                                },
+                                onDeleteCustomDefinition = managedSticker.customStickerId?.let { customId ->
+                                    {
+                                        onUserInteraction()
+                                        onDeleteCustomSticker(customId)
+                                    }
+                                },
+                                onBackToPad = {
+                                    onUserInteraction()
+                                    stickerPanel = DaySheetStickerPanelState.Closed
+                                },
+                                modifier = restModifier,
+                            )
+                        } else {
+                            Spacer(modifier = restModifier)
+                        }
+                    }
+                }
+            }
+            if (isPortraitSheet) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    sheetContent(
+                        Modifier.fillMaxWidth().fillMaxHeight(0.40f),
+                        Modifier.weight(1f).fillMaxWidth(),
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    sheetContent(
+                        Modifier.width(metrics.daySheetLeftColumnWidth).fillMaxHeight(),
+                        Modifier.weight(1f).fillMaxHeight(),
+                    )
                 }
             }
         }
