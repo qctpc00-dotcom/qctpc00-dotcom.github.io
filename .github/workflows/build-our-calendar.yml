@@ -64,5 +64,5 @@ jobs:
           git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
           git add -f ourcalendar.apk version.json
           git commit -m "ปฏิทินของเรา: อัปเดต APK $VER" || exit 0
-          git pull --rebase origin main
+          git pull --rebase --autostash origin main
           git push origin HEAD:main
