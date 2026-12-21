@@ -287,8 +287,10 @@ fun AppRoot(
 
     // Back บนหน้าเดือน (เมื่อไม่มี day-sheet) ไม่ทำอะไร (กันออกแอป)
     val monthUiState by monthViewModel.uiState.collectAsState()
+    val backActivity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
     BackHandler(enabled = route == AppRoute.Month && monthUiState.openedDayDate == null) {
-        // คงอยู่หน้าเดือน
+        // ปฏิทินของเรา: ปุ่มย้อนกลับที่หน้าเดือน = ออกจากแอป (ยกเว้นตอนตั้งเป็นหน้าหลักของเครื่อง)
+        if (!kioskController.isDefaultHomeLauncher()) backActivity?.finish()
     }
     BackHandler(enabled = route == AppRoute.FirstRun) {
         // ไม่ข้ามหน้าตั้งครั้งแรกด้วยปุ่ม Back

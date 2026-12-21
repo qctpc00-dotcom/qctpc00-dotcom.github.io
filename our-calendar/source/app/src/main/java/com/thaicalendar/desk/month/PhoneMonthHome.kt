@@ -265,9 +265,11 @@ private fun PhoneHeader(
                 },
                 fontFamily = CalendarFonts.Kanit,
                 fontWeight = FontWeight.Bold,
-                fontSize = 27.sp,
-                lineHeight = 31.sp,
+                fontSize = 25.sp,
+                lineHeight = 29.sp,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
             )
             val sub = listOfNotNull(state.thaiZodiac, state.chineseSolarMonth, state.chineseZodiac).joinToString(" · ")
             Text(sub, fontFamily = CalendarFonts.Sarabun, fontSize = 13.sp, lineHeight = 17.sp, color = Muted, maxLines = 1)
@@ -285,7 +287,9 @@ private fun PhoneHeader(
                 Text("วันนี้", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.paper)
             }
         }
-        if (openEvents != null) RoundIconButton("วันสำคัญของเดือนนี้", "☰", openEvents)
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        RoundIconButton("ออกจากแอป", "✕") { exitApp(ctx) }
+        if (openEvents != null) RoundIconButton("เมนู: วันสำคัญ วิดเจ็ต ออกจากแอป", "☰", openEvents)
         RoundIconButton(state.prevMonthTalkBack, "‹", onPrev)
         RoundIconButton(state.nextMonthTalkBack, "›", onNext)
     }

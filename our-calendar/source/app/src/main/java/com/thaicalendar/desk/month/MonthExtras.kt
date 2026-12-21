@@ -193,6 +193,7 @@ internal fun MonthEventsDialog(
                 }
             }
             WidgetPinButton()
+            ExitAppButton()
             if (rows.isEmpty()) {
                 Text(
                     text = "เดือนนี้ไม่มีวันหยุด วันพระ หรือสติ๊กเกอร์",
@@ -505,4 +506,38 @@ internal fun WidgetPinButton() {
             )
         }
     }
+}
+
+
+/** ปุ่ม "ออกจากแอป" (ปิดหน้าปฏิทิน กลับไปหน้าจอหลักของเครื่อง) */
+@Composable
+internal fun ExitAppButton() {
+    val colors = LocalCalendarColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp)
+            .padding(bottom = 6.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .border(2.dp, colors.red, RoundedCornerShape(14.dp))
+            .clickable { exitApp(context) }
+            .semantics {
+                contentDescription = "ออกจากแอป"
+                role = Role.Button
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("✕", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = colors.red)
+        Text("ออกจากแอป", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = colors.red)
+    }
+}
+
+/** ออกจากแอป: ปิด activity (ถ้าแอปเป็นหน้าหลักของเครื่อง ระบบจะเปิดกลับมาเอง) */
+internal fun exitApp(context: android.content.Context) {
+    var c = context
+    while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+    (c as? android.app.Activity)?.finish()
 }

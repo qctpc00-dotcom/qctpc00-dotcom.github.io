@@ -1207,7 +1207,7 @@ private fun Modifier.guardedPageBarTouch(
         }
 }
 
-internal const val DAY_SHEET_COLLAPSE_LABEL: String = "ย่อกลับ"
+internal const val DAY_SHEET_COLLAPSE_LABEL: String = "‹ กลับหน้าปฏิทิน"
 internal const val DAY_SHEET_ADD_STICKER_LABEL: String = "+ แปะสติ๊กเกอร์"
 internal const val DAY_SHEET_STICKER_BACK_LABEL: String = "กลับแผ่นเขียน"
 internal const val STICKER_TAB_FREQUENT: String = "frequent"
