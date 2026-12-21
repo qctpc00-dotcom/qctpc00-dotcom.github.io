@@ -259,7 +259,7 @@ fun DaySheet(
                                 modifier = Modifier
                                     .weight(1f)
                                     .fillMaxWidth(),
-                                contentAlignment = Alignment.Center,
+                                contentAlignment = if (isPortraitSheet) Alignment.TopCenter else Alignment.Center,
                             ) {
                                 val stackReservePx = if (pageCount > 1) with(LocalDensity.current) { 5.dp.toPx() } else 0f
                                 val maxW = (constraints.maxWidth.toFloat() - stackReservePx).coerceAtLeast(1f)
@@ -449,7 +449,7 @@ fun DaySheet(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     sheetContent(
-                        Modifier.fillMaxWidth().fillMaxHeight(0.40f),
+                        Modifier.fillMaxWidth().fillMaxHeight(0.36f),
                         Modifier.weight(1f).fillMaxWidth(),
                     )
                 }
