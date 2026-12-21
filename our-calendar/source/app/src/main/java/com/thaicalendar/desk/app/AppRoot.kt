@@ -310,11 +310,8 @@ fun AppRoot(
             .background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
-        val frameModifier = if (maxHeight > maxWidth) {
-            Modifier.fillMaxWidth().aspectRatio(16f / 10f)
-        } else {
-            Modifier.fillMaxSize()
-        }
+        // ปฏิทินของเรา: ใช้เต็มจอทั้งแนวตั้งและแนวนอน (ต้นฉบับบังคับกรอบ 16:10 + ขอบดำเมื่อจอแนวตั้ง)
+        val frameModifier = Modifier.fillMaxSize()
         Box(
             modifier = frameModifier
                 .semantics { testTagsAsResourceId = true }
