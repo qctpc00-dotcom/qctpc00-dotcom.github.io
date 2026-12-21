@@ -1,0 +1,30 @@
+{
+  "formatVersion": 1,
+  "description": "Shared golden binary vectors for PointsCodec v1 (version byte 0x01 + delta zigzag LEB128 varint of x,y,p,t).",
+  "cases": [
+    {
+      "name": "single_tap",
+      "points": [
+        { "x": 813, "y": 7347, "p": 500, "t": 0 }
+      ],
+      "hex": "01da0ce672e80700"
+    },
+    {
+      "name": "multi_point_with_negative_and_overshoot",
+      "points": [
+        { "x": -50, "y": 0, "p": 0, "t": 0 },
+        { "x": 813, "y": 7347, "p": 500, "t": 12 },
+        { "x": 35017, "y": 4898, "p": 1000, "t": 250 },
+        { "x": 35016, "y": 4898, "p": 250, "t": 250 }
+      ],
+      "hex": "0163000000be0de672e80718b89604a126e807dc030100db0b00"
+    },
+    {
+      "name": "origin_max_pressure",
+      "points": [
+        { "x": 0, "y": 0, "p": 1000, "t": 0 }
+      ],
+      "hex": "010000d00f00"
+    }
+  ]
+}

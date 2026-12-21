@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <service
+            android:name="com.thaicalendar.inkstore.WriterService"
+            android:exported="false"
+            android:process=":writer" />
+
+        <activity
+            android:name="com.thaicalendar.inkstore.WriterTouchActivity"
+            android:exported="true"
+            android:process=":writer"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    </application>
+</manifest>

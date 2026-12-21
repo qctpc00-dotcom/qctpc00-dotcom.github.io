@@ -1,0 +1,105 @@
+# Story 8 E2E smoke (Flow 4 / 1.8-E2E-001 + R-006 Stress 20 รอบ):
+# 1. แตะเลขวันที่ 15 → เปิด day-sheet (ไม่เกิดจุดหมึก) → คง tool-rail ด้านขวา
+# 2. เขียนใน day_sheet_pad → แตะ "ย่อกลับ" → ลายมือปรากฏในช่องวันเดิม
+# 3. force-stop เปิดใหม่ → ลายมือยังอยู่ครบ (CAP-4)
+# 4. Stress test 20 รอบ (R-006): สลับเปิด-เขียน-ย่อกลับ day-sheet + พลิกเดือน 20 รอบบน tc-api28 และ tc-api35 (crash 0/20)
+# รัน: powershell -ExecutionPolicy Bypass -File tools\run-emulator-tests.ps1 -Serial <emulator-serial> -Mode maestro -MaestroTarget .maestro/day-sheet-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+
+# 1. แตะเลขวันที่ 15 → เปิด day-sheet (ไม่เกิดจุดหมึก)
+- tapOn:
+    id: "day_number_.*-15"
+- extendedWaitUntil:
+    visible:
+      id: "day_sheet_root"
+    timeout: 8000
+- assertVisible:
+    id: "day_sheet_pad"
+- assertVisible:
+    id: "day_sheet_collapse_btn"
+- assertVisible:
+    id: "tool_rail"
+
+# 2. เขียน 1 เส้นในแผ่นเขียนแล้วแตะ "ย่อกลับ"
+- swipe:
+    start: 50%, 72%
+    end: 72%, 75%
+    duration: 200
+- tapOn:
+    id: "day_sheet_collapse_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "day_sheet_root"
+    timeout: 8000
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 8000
+
+# 3. force-stop แล้วเปิดใหม่ → ลายมือจาก day-sheet ยังอยู่ครบ
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 8000
+
+# 4. Stress test 20 รอบ (R-006): สลับเปิด-เขียน-ย่อกลับ day-sheet + พลิกเดือน 20 รอบ
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          id: "day_number_.*-15"
+      - extendedWaitUntil:
+          visible:
+            id: "day_sheet_pad"
+          timeout: 8000
+      - swipe:
+          start: 52%, 70%
+          end: 68%, 73%
+          duration: 150
+      - tapOn:
+          id: "day_sheet_collapse_btn"
+      - extendedWaitUntil:
+          notVisible:
+            id: "day_sheet_root"
+          timeout: 8000
+      - tapOn:
+          id: "month_next_btn"
+      - extendedWaitUntil:
+          visible:
+            id: "month_grid"
+          timeout: 8000
+      - tapOn:
+          id: "day_number_.*-15"
+      - extendedWaitUntil:
+          visible:
+            id: "day_sheet_pad"
+          timeout: 8000
+      - swipe:
+          start: 52%, 70%
+          end: 68%, 73%
+          duration: 150
+      - tapOn:
+          id: "day_sheet_collapse_btn"
+      - extendedWaitUntil:
+          notVisible:
+            id: "day_sheet_root"
+          timeout: 8000
+      - tapOn:
+          id: "month_prev_btn"
+      - extendedWaitUntil:
+          visible:
+            id: "month_grid"
+          timeout: 8000

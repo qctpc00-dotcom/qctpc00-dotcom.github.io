@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug-only Activity สำหรับ regression tests ของ Story 1 (SpikeScreenTest + .maestro/spike-smoke.yaml) -->
+        <activity
+            android:name=".spike.SpikeActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:screenOrientation="fullUser">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="thaicalendar-debug"
+                    android:host="spike" />
+            </intent-filter>
+        </activity>
+
+        <!-- Debug-only Activity สำหรับ seed เส้นหมึกจำลองทดสอบความลื่น 3,000 เส้นบน Kindle (1.6-DEV-001) -->
+        <activity
+            android:name=".debug.DebugStrokeSeederActivity"
+            android:exported="true"
+            android:screenOrientation="sensorLandscape">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="thaicalendar-debug"
+                    android:host="seed-strokes" />
+            </intent-filter>
+        </activity>
+
+        <!-- Debug-only Activity ลองฟังเสียงสัญญาณเตือนและดูข้อความเตือนทุกวันสำคัญ (Story 12) -->
+        <activity
+            android:name=".reminder.ReminderPreviewActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:screenOrientation="fullUser">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="thaicalendar-debug"
+                    android:host="reminder-preview" />
+            </intent-filter>
+        </activity>
+
+        <!-- Debug-only: ตั้งเตือนจริงให้ยิงใน N วินาที thaicalendar-debug://reminder-fire?in=5 (Story 13, ใช้กับ Maestro/adb) -->
+        <activity
+            android:name=".reminder.ReminderFireDebugActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <!-- ไม่ใส่ BROWSABLE: หน้าเว็บสั่งตั้งเตือนไม่ได้ ใช้ adb/Maestro เท่านั้น -->
+                <data
+                    android:scheme="thaicalendar-debug"
+                    android:host="reminder-fire" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

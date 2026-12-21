@@ -1,0 +1,61 @@
+# Subflow สำหรับผ่านหน้าตั้งครั้งแรก (Story 9) ใน Maestro smoke tests:
+# ตรวจวันที่ ("ถูกแล้ว") → ตั้ง PIN 1234 สองรอบ → จดรหัสกู้ → ข้ามหน้าจอหลัก → ลองฟังเสียงเตือน (Story 14) → ปิดคำแนะนำครั้งเดียว
+appId: com.thaicalendar.desk
+---
+- extendedWaitUntil:
+    visible:
+      id: "first_run_date_ok_btn"
+    timeout: 60000
+- tapOn:
+    id: "first_run_date_ok_btn"
+- extendedWaitUntil:
+    visible:
+      id: "pin_digit_1"
+    timeout: 5000
+# รอบที่ 1: 1234
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+# รอบที่ 2: 1234
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "first_run_recovery_done_btn"
+    timeout: 5000
+- tapOn:
+    id: "first_run_recovery_done_btn"
+- extendedWaitUntil:
+    visible:
+      id: "first_run_next_btn"
+    timeout: 5000
+- tapOn:
+    id: "first_run_next_btn"
+# Story 14: ขั้นลองฟังเสียงเตือน → เริ่มใช้งานปฏิทิน
+- extendedWaitUntil:
+    visible:
+      id: "first_run_try_chime_root"
+    timeout: 5000
+- tapOn:
+    id: "reminder_try_chime_btn"
+- tapOn:
+    id: "first_run_finish_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+# แตะเพื่อปิดคำแนะนำครั้งเดียว ("เข้าการตั้งค่า: แตะค้างชื่อเดือน 3 วินาที")
+- tapOn:
+    id: "settings_once_hint"
+    optional: true

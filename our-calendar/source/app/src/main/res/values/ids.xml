@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ค่า clearRequest ล่าสุดที่ view วาดเส้นจัดการแล้ว (SpikeScreen) -->
+    <item name="spike_clear_request" type="id" />
+</resources>

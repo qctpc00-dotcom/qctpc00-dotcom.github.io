@@ -1,0 +1,88 @@
+{
+  "formatVersion": 1,
+  "description": "Shared golden vectors for CellFrame coordinate and stroke-width math (Android + PWA).",
+  "coordinateCases": [
+    {
+      "name": "cross_device_5_rows",
+      "date": "2026-12-10",
+      "expectedRows": 5,
+      "sourceCell": { "name": "Kindle", "widthDp": 122.57142857142857, "heightDp": 98.0 },
+      "sourcePointDp": { "x": 10.0, "y": 90.0 },
+      "expectedU": { "x": 813, "y": 7347 },
+      "targetCell": { "name": "Huawei", "widthDp": 137.14285714285714, "heightDp": 109.2 },
+      "expectedTargetDp": { "x": 11.4, "y": 100.3 },
+      "targetToleranceDp": 0.1
+    },
+    {
+      "name": "cross_device_6_rows",
+      "date": "2027-01-15",
+      "expectedRows": 6,
+      "sourceCell": { "name": "Kindle", "widthDp": 122.57142857142857, "heightDp": 81.66666666666667 },
+      "sourcePointDp": { "x": 10.0, "y": 75.0 },
+      "expectedU": { "x": 813, "y": 6122 },
+      "targetCell": { "name": "Huawei", "widthDp": 137.14285714285714, "heightDp": 91.0 },
+      "expectedTargetDp": { "x": 11.4, "y": 83.6 },
+      "targetToleranceDp": 0.1
+    },
+    {
+      "name": "cross_device_4_rows_bottom_right",
+      "date": "2026-02-14",
+      "expectedRows": 4,
+      "sourceCell": { "name": "Kindle", "widthDp": 122.57142857142857, "heightDp": 122.5 },
+      "sourcePointDp": { "x": 122.57, "y": 122.5 },
+      "expectedU": { "x": 10003, "y": 10000 },
+      "targetCell": { "name": "Huawei", "widthDp": 137.14285714285714, "heightDp": 136.5 },
+      "expectedTargetDp": { "x": 136.9, "y": 136.5 },
+      "targetToleranceDp": 0.1
+    },
+    {
+      "name": "overshoot_3_5_cells_5_rows",
+      "date": "2026-12-10",
+      "expectedRows": 5,
+      "sourceCell": { "name": "Kindle", "widthDp": 122.57142857142857, "heightDp": 98.0 },
+      "sourcePointDp": { "x": 429.0, "y": 60.0 },
+      "expectedU": { "x": 35017, "y": 4898 },
+      "targetCell": { "name": "Huawei", "widthDp": 137.14285714285714, "heightDp": 109.2 },
+      "expectedTargetDp": { "x": 478.3, "y": 66.9 },
+      "targetToleranceDp": 0.1
+    }
+  ],
+  "widthCases": [
+    {
+      "name": "day_sheet_3dp_kindle_5_rows",
+      "date": "2026-12-10",
+      "expectedRows": 5,
+      "writeCell": { "widthDp": 650.0, "heightDp": 519.6969696969697 },
+      "writeWidthDp": 3.0,
+      "expectedWidthU": 46,
+      "monthCell": { "widthDp": 122.57142857142857, "heightDp": 98.0 },
+      "expectedMonthDisplayDp": 1.25,
+      "expectedDaySheetDisplayDp": 3.0,
+      "toleranceDp": 0.05
+    },
+    {
+      "name": "day_sheet_4_5dp_kindle_5_rows",
+      "date": "2026-12-10",
+      "expectedRows": 5,
+      "writeCell": { "widthDp": 650.0, "heightDp": 519.6969696969697 },
+      "writeWidthDp": 4.5,
+      "expectedWidthU": 69,
+      "monthCell": { "widthDp": 122.57142857142857, "heightDp": 98.0 },
+      "expectedMonthDisplayDp": 1.25,
+      "expectedDaySheetDisplayDp": 4.48,
+      "toleranceDp": 0.05
+    },
+    {
+      "name": "month_view_3dp_kindle_5_rows",
+      "date": "2026-12-10",
+      "expectedRows": 5,
+      "writeCell": { "widthDp": 122.57142857142857, "heightDp": 98.0 },
+      "writeWidthDp": 3.0,
+      "expectedWidthU": 245,
+      "monthCell": { "widthDp": 122.57142857142857, "heightDp": 98.0 },
+      "expectedMonthDisplayDp": 3.0,
+      "expectedDaySheetDisplayDp": 3.0,
+      "toleranceDp": 0.05
+    }
+  ]
+}

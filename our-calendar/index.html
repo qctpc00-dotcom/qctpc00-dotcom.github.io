@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ปฏิทินของเรา — ดาวน์โหลดแอป</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f1ea;color:#1d1626;font:16px/1.6 Anuphan,system-ui,sans-serif;padding:24px;box-sizing:border-box}
+main{width:min(440px,100%);text-align:center}
+img{width:120px;height:120px;border-radius:28px;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+h1{font-size:28px;margin:16px 0 4px}
+.sub{color:#6c6478;margin:0 0 20px}
+.btn{display:block;background:#0D756E;color:#fff;text-decoration:none;font-weight:700;font-size:19px;padding:16px;border-radius:16px;box-shadow:0 4px 14px rgba(13,117,110,.35)}
+.btn.off{background:#9a9a9a;pointer-events:none;box-shadow:none}
+#ver{font-size:14px;color:#6c6478;margin:10px 0 22px}
+.card{background:#fff;border-radius:18px;padding:16px 18px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.08);margin-bottom:14px}
+.card b{display:block;margin-bottom:6px}
+ul,ol{margin:0;padding-left:22px}
+.small{font-size:13px;color:#6c6478;margin-top:18px}
+a.back{color:#0D756E}
+</style>
+</head>
+<body>
+<main>
+<img src="icon-192.png" alt="">
+<h1>ปฏิทินของเรา</h1>
+<p class="sub">ปฏิทินไทยตั้งโต๊ะ · เขียนลายมือลงช่องวันได้</p>
+<a id="dl" class="btn off" href="ourcalendar.apk" download>กำลังเตรียมไฟล์…</a>
+<div id="ver"></div>
+
+<div class="card"><b>มีอะไรบ้าง</b>
+<ul>
+<li>วันที่ไทย ข้างขึ้น-ข้างแรม วันพระ</li>
+<li>วันหยุดราชการ/ธนาคาร และปฏิทินจีน (เปิด-ปิดได้)</li>
+<li>เขียนลายมือ/โน้ตลงช่องวัน ปากกา 3 สี ยางลบ</li>
+<li>ใช้ได้ offline · Android 9 ขึ้นไป</li>
+</ul></div>
+
+<div class="card"><b>วิธีติดตั้ง (Android)</b>
+<ol>
+<li>กดปุ่มดาวน์โหลดด้านบน</li>
+<li>เปิดไฟล์ <i>ourcalendar.apk</i> ที่ดาวน์โหลดมา</li>
+<li>ถ้าเครื่องถาม ให้อนุญาต “ติดตั้งจากแหล่งที่ไม่รู้จัก” ให้ Chrome/ตัวจัดการไฟล์</li>
+<li>กด “ติดตั้ง” — รุ่นใหม่ติดตั้งทับรุ่นเก่าได้ ลายมือไม่หาย</li>
+</ol></div>
+
+<p class="small">ดัดแปลงจากโอเพนซอร์ส <a href="https://github.com/somboonsrs/thai-calendar">somboonsrs/thai-calendar</a> (Apache-2.0)<br><a class="back" href="../">← แอปของฉันทั้งหมด</a></p>
+</main>
+<script>
+fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(v=>{
+  const a=document.getElementById('dl');a.classList.remove('off');a.textContent='ดาวน์โหลด APK';
+  document.getElementById('ver').textContent='เวอร์ชัน '+v.version+' · build '+v.built;
+}).catch(()=>{document.getElementById('dl').textContent='กำลัง build… ลองใหม่อีกสักครู่';});
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+# ===== SECRETS — ห้ามเอาออก (ดู docs/secrets-policy.md) =====
+*.jks
+*.keystore
+# กุญแจเซ็น debug ของแอปเรา — ตั้งใจเก็บใน repo เพื่อให้ build ทุกครั้งติดตั้งทับกันได้
+!app/our-debug.keystore
+keystore.properties
+signing.properties
+local.properties
+.env
+.env.*
+!.env.example
+*service-account*.json
+play-*.json
+google-services.json
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+*.tcbackup
+real-data/
+.claude/settings.local.json
+
+# ===== Android / Gradle =====
+.gradle/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.kotlin/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Logs / test outputs =====
+*.log
+.maestro/screenshots/
+
+# ===== Python =====
+__pycache__/

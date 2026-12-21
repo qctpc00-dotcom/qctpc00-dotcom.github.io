@@ -1,0 +1,317 @@
+# Story 9 E2E smoke (Flow 5 / 1.9-E2E-001):
+# 1. เปิดแอปครั้งแรก → ตั้ง PIN 1234 สองรอบ → เห็นรหัสกู้ → จบตั้งครั้งแรก → เห็นคำแนะนำครั้งเดียว → แตะหาย
+# 2. แตะค้างชื่อเดือน 3+ วิ → เปิด pin-pad → ใส่ PIN ผิดเห็นข้อความ → ใส่ PIN ถูกเปิดการตั้งค่า
+# 3. ปิดสวิตช์ "แสดงวันจีน" → เปิดหน้าย่อย "วันหยุด" / "หน้าจอหลักของเครื่อง" → กลับหน้าเดือน
+# 4. stopApp + launchApp (ไม่ล้างข้อมูล) → เข้าหน้าเดือนตรงทันที (ไม่วนหน้าตั้งครั้งแรก)
+# 5. (Story 9 improve) เข้าวันหยุด → เพิ่มวันหยุดวันนี้ (ชื่อ ASCII เพราะ Maestro inputText พิมพ์ไทยไม่ได้) → กลับหน้าเดือนเห็นชื่อในช่องวัน → ลบทิ้ง
+# รัน: powershell -ExecutionPolicy Bypass -File tools\run-emulator-tests.ps1 -Serial <emulator-serial> -Mode maestro -MaestroTarget .maestro/settings-pin-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "first_run_date_ok_btn"
+    timeout: 60000
+- tapOn:
+    id: "first_run_date_ok_btn"
+- extendedWaitUntil:
+    visible:
+      id: "pin_digit_1"
+    timeout: 5000
+
+# ตั้ง PIN 1234 สองรอบ
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+
+# เห็นรหัสกู้ 8 หลัก
+- extendedWaitUntil:
+    visible:
+      id: "first_run_recovery_code"
+    timeout: 5000
+- tapOn:
+    id: "first_run_recovery_done_btn"
+- extendedWaitUntil:
+    visible:
+      id: "first_run_next_btn"
+    timeout: 5000
+- tapOn:
+    id: "first_run_next_btn"
+# Story 14: ขั้นลองฟังเสียงเตือน → เริ่มใช้งานปฏิทิน
+- extendedWaitUntil:
+    visible:
+      id: "first_run_try_chime_root"
+    timeout: 5000
+- tapOn:
+    id: "reminder_try_chime_btn"
+- tapOn:
+    id: "first_run_finish_btn"
+
+# เข้าหน้าเดือนพร้อมคำแนะนำครั้งเดียว → แตะแล้วหาย
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+- assertVisible:
+    id: "settings_once_hint"
+- tapOn:
+    id: "settings_once_hint"
+- assertNotVisible:
+    id: "settings_once_hint"
+
+# แตะค้างชื่อเดือน > 3 วิ (ใช้ swipe อยู่ที่จุดเดิมกลาง month_title duration 3600ms เพื่อกดค้างจริง) → เปิด pin-pad
+- swipe:
+    start: 40%, 5%
+    end: 40%, 5%
+    duration: 3600
+- extendedWaitUntil:
+    visible:
+      id: "pin_pad_root"
+    timeout: 8000
+
+# ใส่ PIN ผิด → เห็นข้อความ "PIN ไม่ถูก ลองอีกครั้ง"
+- tapOn:
+    id: "pin_digit_9"
+- tapOn:
+    id: "pin_digit_9"
+- tapOn:
+    id: "pin_digit_9"
+- tapOn:
+    id: "pin_digit_9"
+- extendedWaitUntil:
+    visible: "PIN ไม่ถูก ลองอีกครั้ง"
+    timeout: 5000
+
+# ใส่ PIN ถูก (1234) → เปิดหน้าการตั้งค่า
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "settings_root"
+    timeout: 8000
+
+# ปิดสวิตช์ "แสดงวันจีน"
+- tapOn:
+    id: "settings_switch_chinese"
+
+# ตรวจหน้าย่อย "หน้าจอหลักของเครื่อง" และ "วันหยุด"
+- tapOn:
+    id: "settings_row_kiosk"
+- extendedWaitUntil:
+    visible:
+      id: "kiosk_status_text"
+    timeout: 5000
+- assertVisible:
+    id: "kiosk_exit_mode_btn"
+- tapOn:
+    id: "settings_back_btn"
+
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_holidays"
+    timeout: 5000
+- tapOn:
+    id: "settings_row_holidays"
+- extendedWaitUntil:
+    visible:
+      id: "holidays_add_btn"
+    timeout: 5000
+# ปุ่มดึงข้อมูลอยู่ท้ายรายการวันหยุด (Story 9 improve) → เลื่อนลงไปหา
+- scrollUntilVisible:
+    element:
+      id: "holidays_refresh_btn"
+    direction: DOWN
+- tapOn:
+    id: "settings_back_btn"
+
+# กลับหน้าปฏิทิน
+- extendedWaitUntil:
+    visible:
+      id: "settings_back_btn"
+    timeout: 5000
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 8000
+
+# รีสตาร์ทแอปโดยไม่ล้างข้อมูล → เข้าหน้าเดือนทันที (ไม่กลับหน้าตั้งครั้งแรก)
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 60000
+- assertNotVisible:
+    id: "first_run_root"
+
+# ---- Story 9 improve: เพิ่มวันหยุดในเดือนปัจจุบัน → เห็นบนหน้าเดือน → ลบทิ้ง ----
+- swipe:
+    start: 40%, 5%
+    end: 40%, 5%
+    duration: 3600
+- extendedWaitUntil:
+    visible:
+      id: "pin_pad_root"
+    timeout: 8000
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_holidays"
+    timeout: 8000
+- tapOn:
+    id: "settings_row_holidays"
+- extendedWaitUntil:
+    visible:
+      id: "holidays_add_btn"
+    timeout: 5000
+- tapOn:
+    id: "holidays_add_btn"
+- scrollUntilVisible:
+    element:
+      id: "holiday_date_picker_today"
+    direction: DOWN
+- tapOn:
+    id: "holiday_date_picker_today"
+- extendedWaitUntil:
+    visible:
+      id: "holiday_form_name"
+    timeout: 5000
+- tapOn:
+    id: "holiday_form_name"
+- eraseText: 60
+- inputText: "MaestroHoliday"
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: "holiday_form_ok"
+    direction: DOWN
+- tapOn:
+    id: "holiday_form_ok"
+- extendedWaitUntil:
+    visible:
+      id: "holidays_add_btn"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "MaestroHoliday"
+    direction: DOWN
+
+# กลับหน้าเดือน → ช่องวันนี้มีชื่อวันหยุด (อ่านจาก TalkBack ของช่องวัน)
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_holidays"
+    timeout: 5000
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 8000
+- assertVisible: ".*MaestroHoliday.*"
+
+# เข้าการตั้งค่าอีกครั้งแล้วลบวันทดสอบออก
+- swipe:
+    start: 40%, 5%
+    end: 40%, 5%
+    duration: 3600
+- extendedWaitUntil:
+    visible:
+      id: "pin_pad_root"
+    timeout: 8000
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_holidays"
+    timeout: 8000
+- tapOn:
+    id: "settings_row_holidays"
+- extendedWaitUntil:
+    visible:
+      id: "holidays_add_btn"
+    timeout: 5000
+- scrollUntilVisible:
+    element:
+      text: "MaestroHoliday"
+    direction: DOWN
+- tapOn: "MaestroHoliday"
+- extendedWaitUntil:
+    visible:
+      id: "holiday_form"
+    timeout: 5000
+# วันนี้เป็นวันหยุดกลางอยู่แล้ว → แถวเป็น "แก้เอง" ใช้ "ใช้ค่าเดิม"; ไม่ใช่ → "ลบวันหยุดนี้" + ยืนยัน
+- runFlow:
+    when:
+      visible:
+        id: "holiday_form_delete"
+    commands:
+      - tapOn:
+          id: "holiday_form_delete"
+      # ปุ่มใน AlertDialog ไม่ส่ง id ให้ Maestro → แตะด้วยข้อความ (ตรงทั้งคำ ไม่ชน "ลบวันหยุดนี้")
+      - extendedWaitUntil:
+          visible: "ลบวันหยุดนี้ไหม"
+          timeout: 5000
+      - tapOn: "ลบ"
+- runFlow:
+    when:
+      visible:
+        id: "holiday_form_reset"
+    commands:
+      - tapOn:
+          id: "holiday_form_reset"
+- extendedWaitUntil:
+    visible:
+      id: "holidays_add_btn"
+    timeout: 5000
+- assertNotVisible: "MaestroHoliday"
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_holidays"
+    timeout: 5000
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 8000
+- assertNotVisible: ".*MaestroHoliday.*"

@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "dataVersion": 2026120401,
+  "updatedAt": "2026-12-04",
+  "years": {
+    "2569": {
+      "status": "complete"
+    },
+    "2570": {
+      "status": "partial",
+      "note": "ประกาศ ธปท. ที่ 37/2569 ครบ 18 วันแล้ว รอประกาศ ครม."
+    }
+  },
+  "holidays": [
+    {
+      "date": "2026-01-01",
+      "name": "วันขึ้นปีใหม่",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-01-02",
+      "name": "วันหยุดเพิ่มเป็นกรณีพิเศษ",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-03-03",
+      "name": "วันมาฆบูชา",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-04-06",
+      "name": "วันจักรี",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-04-13",
+      "name": "วันสงกรานต์",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-04-14",
+      "name": "วันสงกรานต์",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-04-15",
+      "name": "วันสงกรานต์",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-05-01",
+      "name": "วันแรงงานแห่งชาติ",
+      "gov": false,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-05-04",
+      "name": "วันฉัตรมงคล",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-05-13",
+      "name": "วันพืชมงคล",
+      "gov": true,
+      "bank": false,
+      "substitute": false
+    },
+    {
+      "date": "2026-05-31",
+      "name": "วันวิสาขบูชา",
+      "gov": true,
+      "bank": false,
+      "substitute": false
+    },
+    {
+      "date": "2026-06-01",
+      "name": "ชดเชยวันวิสาขบูชา",
+      "gov": true,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2026-06-03",
+      "name": "วันเฉลิมพระชนมพรรษาพระราชินี",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-07-28",
+      "name": "วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-07-29",
+      "name": "วันอาสาฬหบูชา",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-07-30",
+      "name": "วันเข้าพรรษา",
+      "gov": true,
+      "bank": false,
+      "substitute": false
+    },
+    {
+      "date": "2026-08-12",
+      "name": "วันแม่แห่งชาติ",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-10-13",
+      "name": "วันนวมินทรมหาราช",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-10-23",
+      "name": "วันปิยมหาราช",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-12-05",
+      "name": "วันพ่อแห่งชาติ",
+      "gov": true,
+      "bank": false,
+      "substitute": false
+    },
+    {
+      "date": "2026-12-07",
+      "name": "ชดเชยวันพ่อแห่งชาติ",
+      "gov": true,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2026-12-10",
+      "name": "วันรัฐธรรมนูญ",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-12-16",
+      "name": "วันหยุดพิเศษ พระราชพิธีถวายพระเพลิงพระบรมศพ",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2026-12-31",
+      "name": "วันสิ้นปี",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-01-01",
+      "name": "วันขึ้นปีใหม่",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-02-22",
+      "name": "ชดเชยวันมาฆบูชา",
+      "gov": true,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2027-04-06",
+      "name": "วันจักรี",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-04-13",
+      "name": "วันสงกรานต์",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-04-14",
+      "name": "วันสงกรานต์",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-04-15",
+      "name": "วันสงกรานต์",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-05-03",
+      "name": "ชดเชยวันแรงงานแห่งชาติ",
+      "gov": false,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2027-05-04",
+      "name": "วันฉัตรมงคล",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-05-20",
+      "name": "วันวิสาขบูชา",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-06-03",
+      "name": "วันเฉลิมพระชนมพรรษาพระราชินี",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-07-19",
+      "name": "ชดเชยวันอาสาฬหบูชา",
+      "gov": false,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2027-07-28",
+      "name": "วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-08-12",
+      "name": "วันแม่แห่งชาติ",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-10-13",
+      "name": "วันนวมินทรมหาราช",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-10-25",
+      "name": "ชดเชยวันปิยมหาราช",
+      "gov": true,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2027-12-06",
+      "name": "ชดเชยวันพ่อแห่งชาติ",
+      "gov": true,
+      "bank": true,
+      "substitute": true
+    },
+    {
+      "date": "2027-12-10",
+      "name": "วันรัฐธรรมนูญ",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    },
+    {
+      "date": "2027-12-31",
+      "name": "วันสิ้นปี",
+      "gov": true,
+      "bank": true,
+      "substitute": false
+    }
+  ],
+  "thaiLunarYearTypes": [
+    {
+      "beYear": 2571,
+      "type": "NORMAL",
+      "status": "PROJECTED"
+    },
+    {
+      "beYear": 2572,
+      "type": "ATHIKAMAT",
+      "status": "PROJECTED"
+    }
+  ]
+}

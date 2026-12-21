@@ -1,0 +1,13 @@
+date,be_year,year_type,observance,lunar_month,is_second_month_8,phase,lunar_day,source
+2020-02-08,2563,ATHIKAWAN,MAKHA_BUCHA,3,false,WAXING,15,BOT 2020 (Internet Archive https://web.archive.org/web/20220131/https://www.bot.or.th/Thai/FinancialInstitutions/FIholiday/Pages/2020.aspx)
+2020-05-06,2563,ATHIKAWAN,VISAKHA_BUCHA,6,false,WAXING,15,BOT 2020 (Internet Archive https://web.archive.org/web/20220131/https://www.bot.or.th/Thai/FinancialInstitutions/FIholiday/Pages/2020.aspx)
+2020-07-05,2563,ATHIKAWAN,ASALHA_BUCHA,8,false,WAXING,15,BOT 2020 (Internet Archive https://web.archive.org/web/20220131/https://www.bot.or.th/Thai/FinancialInstitutions/FIholiday/Pages/2020.aspx)
+2021-02-26,2564,ATHIKAMAT,MAKHA_BUCHA,4,false,WAXING,15,มติมหาเถรสมาคม 548/2563 (https://mahathera.onab.go.th/index.php?id=9913&url=mati)
+2021-05-26,2564,ATHIKAMAT,VISAKHA_BUCHA,7,false,WAXING,15,มติมหาเถรสมาคม 548/2563 (https://mahathera.onab.go.th/index.php?id=9913&url=mati)
+2021-07-24,2564,ATHIKAMAT,ASALHA_BUCHA,8,true,WAXING,15,มติมหาเถรสมาคม 548/2563 (https://mahathera.onab.go.th/index.php?id=9913&url=mati)
+2026-03-03,2569,ATHIKAMAT,MAKHA_BUCHA,4,false,WAXING,15,ประกาศ ธปท. 31/2568 (https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2568/ThaiPDF/25680162.pdf)
+2026-05-31,2569,ATHIKAMAT,VISAKHA_BUCHA,7,false,WAXING,15,ประกาศ ธปท. 31/2568 (https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2568/ThaiPDF/25680162.pdf)
+2026-07-29,2569,ATHIKAMAT,ASALHA_BUCHA,8,true,WAXING,15,ประกาศ ธปท. 31/2568 (https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2568/ThaiPDF/25680162.pdf)
+2027-02-21,2570,NORMAL,MAKHA_BUCHA,3,false,WAXING,15,ประกาศ ธปท. 37/2569 (https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2569/ThaiPDF/25690175.pdf)
+2027-05-20,2570,NORMAL,VISAKHA_BUCHA,6,false,WAXING,15,ประกาศ ธปท. 37/2569 (https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2569/ThaiPDF/25690175.pdf)
+2027-07-18,2570,NORMAL,ASALHA_BUCHA,8,false,WAXING,15,ประกาศ ธปท. 37/2569 (https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2569/ThaiPDF/25690175.pdf)

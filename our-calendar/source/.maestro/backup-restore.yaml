@@ -1,0 +1,159 @@
+# Story 10 E2E smoke (Flow 6 / 1.10-E2E-001):
+# 1. เปิดแอป → ตั้งครั้งแรก → เขียน 2 เส้น + ลบ 1 เส้น
+# 2. เข้าการตั้งค่า (PIN 1234) → สำรองข้อมูล → ส่งออกไฟล์ (SAF) → เห็น "ส่งออกลายมือ 1 เส้นแล้ว"
+# 3. clearState → ตั้งครั้งแรก → เข้าการตั้งค่า → สำรองข้อมูล → นำเข้าไฟล์ที่เพิ่งส่งออก
+# 4. กล่องยืนยันขึ้น "จำนวนลายมือในไฟล์: 1 เส้น" (ตรงกับตอนส่งออก) → กด "นำเข้า" → เห็น "เพิ่มลายมือ 1 เส้น ของเดิมยังอยู่ครบ"
+#    (Story 10b: นับเฉพาะเส้นที่ก่อนนำเข้าไม่แสดงแต่หลังนำเข้าแสดง; เครื่องถูก clearState จึงว่าง ได้ 1 ไม่ใช่ 0
+#     ไฟล์ยังมีเส้นที่ลบแล้ว + เหตุการณ์ลบครบ เพื่อกันฟื้น แต่ไม่นับรวม)
+# 5. นำเข้าซ้ำไฟล์เดิม → เห็น "เพิ่มลายมือ 0 เส้น ของเดิมยังอยู่ครบ"
+# 6. กลับหน้าเดือน → เห็นลายมือที่ยังอยู่ 1 เส้น (เส้นที่ลบไม่กลับมา)
+# รัน: powershell -ExecutionPolicy Bypass -File tools\run-emulator-tests.ps1 -Serial <emulator-serial> -Mode maestro -MaestroTarget .maestro/backup-restore.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+
+# 1. เขียน 2 เส้น (เส้นแรกในช่องกลาง, เส้นที่สองในช่องถัดไปแล้วลบออก)
+- swipe:
+    start: 42%, 56%
+    end: 58%, 60%
+    duration: 250
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000
+- swipe:
+    start: 62%, 56%
+    end: 74%, 60%
+    duration: 250
+- tapOn:
+    id: "tool_eraser"
+- swipe:
+    start: 62%, 56%
+    end: 74%, 60%
+    duration: 250
+- tapOn:
+    id: "tool_pen_blue"
+
+# 2. เข้าการตั้งค่า → สำรองข้อมูล → ส่งออกไฟล์
+- swipe:
+    start: 40%, 5%
+    end: 40%, 5%
+    duration: 3600
+- extendedWaitUntil:
+    visible:
+      id: "pin_pad_root"
+    timeout: 8000
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "settings_root"
+    timeout: 5000
+- tapOn:
+    id: "settings_row_backup"
+- extendedWaitUntil:
+    visible:
+      id: "backup_root"
+    timeout: 5000
+- tapOn:
+    id: "backup_export_btn"
+- extendedWaitUntil:
+    visible: "(?i)save|บันทึก"
+    timeout: 10000
+- tapOn: "(?i)save|บันทึก"
+- extendedWaitUntil:
+    visible: ".*ส่งออกลายมือ 1 เส้นแล้ว.*"
+    timeout: 15000
+
+# 3. ล้างข้อมูลแอป (จำลองเครื่องใหม่) → ตั้งครั้งแรก → นำเข้าไฟล์
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- swipe:
+    start: 40%, 5%
+    end: 40%, 5%
+    duration: 3600
+- extendedWaitUntil:
+    visible:
+      id: "pin_pad_root"
+    timeout: 8000
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "settings_root"
+    timeout: 5000
+- tapOn:
+    id: "settings_row_backup"
+- extendedWaitUntil:
+    visible:
+      id: "backup_root"
+    timeout: 5000
+
+- tapOn:
+    id: "backup_import_btn"
+- extendedWaitUntil:
+    visible: "thaicalendar-backup-.*\\.json"
+    timeout: 10000
+- tapOn: "thaicalendar-backup-.*\\.json"
+- extendedWaitUntil:
+    visible:
+      id: "backup_import_dialog"
+    timeout: 10000
+- assertVisible: ".*จำนวนลายมือในไฟล์: 1 เส้น.*"
+- tapOn:
+    id: "backup_import_confirm_btn"
+- extendedWaitUntil:
+    visible: ".*เพิ่มลายมือ 1 เส้น ของเดิมยังอยู่ครบ.*"
+    timeout: 15000
+
+# 4. นำเข้าซ้ำไฟล์เดิม → ต้องได้ 0 เส้น
+- tapOn:
+    id: "backup_import_btn"
+- extendedWaitUntil:
+    visible: "thaicalendar-backup-.*\\.json"
+    timeout: 10000
+- tapOn: "thaicalendar-backup-.*\\.json"
+- extendedWaitUntil:
+    visible:
+      id: "backup_import_dialog"
+    timeout: 10000
+- tapOn:
+    id: "backup_import_confirm_btn"
+- extendedWaitUntil:
+    visible: ".*เพิ่มลายมือ 0 เส้น ของเดิมยังอยู่ครบ.*"
+    timeout: 15000
+
+# 5. กลับหน้าเดือน → เห็นลายมือที่ยังอยู่ 1 เส้น (เส้นที่ลบไม่กลับมา)
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "settings_root"
+    timeout: 5000
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000

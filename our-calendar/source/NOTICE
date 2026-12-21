@@ -1,0 +1,145 @@
+ThaiCalendar (public edition) — Third-Party Notices and Data Attributions
+Copyright 2026 suksmile
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project incorporates or was verified against the following third-party
+projects and open data sources.
+
+This NOTICE accompanies the public edition APK and the public source release.
+
+1. hyper-calendar (Thai lunar year type compilation, BE 2535–2570)
+   Copyright: kitsuyui (https://github.com/kitsuyui/hyper-calendar)
+   Source: https://github.com/kitsuyui/hyper-calendar/blob/main/docs/systems/thai-lunar.md
+   SPDX-License-Identifier: BSD-3-Clause
+   License file: https://github.com/kitsuyui/hyper-calendar/blob/main/LICENSE
+   Usage: Reference compilation of Bank of Thailand holiday announcements used
+   to populate the Thai lunar year-type table (2535–2570 BE) in
+   calendar/src/main/kotlin/com/thaicalendar/calendar/ThaiYearTypes.kt.
+   Provided as-is without warranty; upstream copyright attribution retained.
+
+2. PyEphem (ephem 4.2.1)
+   Copyright: Brandon Rhodes (https://rhodesmill.org/pyephem/)
+   Source: https://pypi.org/project/ephem/
+   SPDX-License-Identifier: MIT
+   License file: https://github.com/brandon-rhodes/pyephem/blob/master/COPYING
+   Usage: Used offline by tools/chinese-table/generate.py to precompute the
+   Chinese lunar calendar new-moon and 24 solar-term tables (1992–2100, UTC+8)
+   embedded in calendar/src/main/kotlin/com/thaicalendar/calendar/ChineseCalendarData.kt.
+   Provided as-is without warranty; upstream copyright attribution retained.
+
+3. Hong Kong Observatory (HKO) / DATA.GOV.HK — Gregorian-Lunar Calendar Conversion Table
+   Copyright: Hong Kong Observatory, Government of the Hong Kong Special Administrative Region
+   Source: https://data.gov.hk/en-data/dataset/hk-hko-rss-gregorian-lunar-calendar-conversion-table
+   Terms: DATA.GOV.HK Terms and Conditions of Use (https://data.gov.hk/en/terms-and-conditions)
+   Usage: CSV files for 2023–2028 bundled as test fixtures in
+   calendar/src/test/resources/golden/hko-csv/ for automated golden verification.
+
+4. thailand-open-data (Thailand Public & Bank Holidays, BE 2569 / 2026)
+   Copyright (c) ppraserts (https://github.com/ppraserts/thailand-open-data)
+   Source: https://github.com/ppraserts/thailand-open-data
+   SPDX-License-Identifier: MIT
+   Usage: Reference dataset used to seed BE 2569 (2026) government and bank
+   holidays in holidays/src/main/resources/com/thaicalendar/holidays/calendar-data-bundled.json,
+   supplemented with the 16 December 2026 special holiday (Cabinet resolution
+   10 November 2026 and Bank of Thailand announcement).
+
+   MIT License:
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+5. Bank of Thailand (BOT) Announcement No. 37/2569 (BE 2570 / 2027)
+   Source: Bank of Thailand / Royal Thai Government Gazette (25 August 2026)
+   Usage: Reference for the 18 financial-institution holidays of BE 2570 (2027)
+   in holidays/src/main/resources/com/thaicalendar/holidays/calendar-data-bundled.json
+   (marked status="partial" pending full Cabinet resolution).
+
+6. Sarabun (Regular, Medium, SemiBold, Bold, ExtraBold, ExtraBold Italic)
+   Copyright: Cadson Demak (https://github.com/cadsondemak/Sarabun)
+   Source: https://github.com/google/fonts/tree/main/ofl/sarabun
+   SPDX-License-Identifier: OFL-1.1
+   Usage: Static TTFs embedded in app/src/main/res/font/ for Thai body and
+   small typography.
+
+7. Kanit (SemiBold, Bold)
+   Copyright: Cadson Demak (https://github.com/cadsondemak/Kanit)
+   Source: https://github.com/google/fonts/tree/main/ofl/kanit
+   SPDX-License-Identifier: OFL-1.1
+   Usage: Static TTFs embedded in app/src/main/res/font/ for modern theme
+   day numbers, month title/year, neighbor-month buttons, weekday headers, help button,
+   PIN pad digits and recovery codes.
+
+8. Noto Sans TC (static Medium wght=500 and Bold wght=700 subsets)
+   Copyright: Adobe Systems Incorporated and Google LLC (https://github.com/notofonts/noto-cjk)
+   Source: https://github.com/google/fonts/tree/main/ofl/notosanstc
+   SPDX-License-Identifier: OFL-1.1
+   Usage: Static subset TTFs embedded in app/src/main/res/font/ (noto_sans_tc_medium.ttf,
+   noto_sans_tc_bold.ttf) covering Traditional Chinese characters used in the modern theme.
+
+   SIL Open Font License, Version 1.1 (OFL-1.1):
+   https://openfontlicense.org/open-font-license-official-text/
+   These fonts are distributed under the SIL Open Font License 1.1. The fonts and
+   derivative subsets are embedded in this application without any reserved font name
+   violations and may not be sold by themselves. THE FONT SOFTWARE IS PROVIDED "AS IS",
+   WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+9. AndroidX (Jetpack Compose, Activity, Core, Ink, Input and their transitive
+   AndroidX libraries)
+   Copyright: The Android Open Source Project
+   Source: https://developer.android.com/jetpack/androidx
+   SPDX-License-Identifier: Apache-2.0
+   License file: https://www.apache.org/licenses/LICENSE-2.0
+   Usage: Runtime libraries bundled in the app APK (UI, activity, ink strokes).
+
+10. Kotlin standard library, kotlinx.coroutines, kotlinx.serialization
+    Copyright: JetBrains s.r.o. and Kotlin Programming Language contributors
+    Source: https://github.com/JetBrains/kotlin,
+            https://github.com/Kotlin/kotlinx.coroutines,
+            https://github.com/Kotlin/kotlinx.serialization
+    SPDX-License-Identifier: Apache-2.0
+    License file: https://www.apache.org/licenses/LICENSE-2.0
+    Usage: Language runtime and libraries bundled in the app APK.
+
+11. Thai reminder voice clips — Gemini TTS (Google LLC)
+    Source: https://ai.google.dev/gemini-api/docs/speech-generation
+    Terms: Gemini API Additional Terms of Service (https://ai.google.dev/gemini-api/terms) —
+           Google claims no ownership over generated audio output.
+    Usage: 159 Thai speech clips in app/src/main/res/raw/voice_*.wav,
+    generated offline at development time from tools/reminder/clips.json with Gemini TTS
+    (gemini-3.8-flash-tts, raw PCM 24 kHz mono 16-bit wrapped as standard WAV).
+    The app never calls the Gemini API directly, stores no API key, and uses no Google Play Services
+    or on-device TTS.
+    Restrictions: the clips must not be used to train or improve ML/speech models, must not be used
+    to build a competing service, and must not be reverse engineered. Under the Gemini API Terms,
+    apps must not target or be likely to be accessed by users under 18 (ThaiCalendar is a household
+    desk calendar intended for adults and seniors and embeds static pre-generated WAV files only).
+    No Google logo or endorsement claim may be made.
+
+The full list of components bundled in the APK, including transitive and
+native components (Abseil, Protocol Buffers, SQLite, Guava, Gson, JSpecify,
+Error Prone annotations), with complete license texts, is in
+app/src/public/assets/THIRD_PARTY_NOTICES.md
+(shown in-app under Settings > ใบอนุญาตโอเพนซอร์ส).
+
+----------------------------------------------------------------------------
+Modifications
+"ปฏิทินของเรา" (OurCalendar) is a modified version of ThaiCalendar
+(https://github.com/somboonsrs/thai-calendar), Copyright 2026 suksmile,
+licensed under the Apache License 2.0. Changes made by qctpc00 (2026-12):
+application ID (com.qctpc00.ourcalendar), app name, launcher icon,
+own debug signing key, and a GitHub Actions workflow to build the APK.
+All original copyright and third-party notices above are retained.

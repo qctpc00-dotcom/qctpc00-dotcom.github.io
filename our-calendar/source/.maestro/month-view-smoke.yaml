@@ -1,0 +1,140 @@
+# Story 4 / Theme Redesign E2E smoke (Flow 3 / 1.4-E2E-001):
+# เปิดแอป (ธีมใหม่เป็นค่าเริ่มต้น ไม่มีเดือนอังกฤษ) → ปัดซ้าย/ขวาแถบหัวเดือน → แตะเดือนก่อนหน้า →
+# ลากบนตารางไม่พลิกเดือน → ปุ่ม "กลับวันนี้" → พลิกไปปี 2571 (จำกัด ≤ 36 ครั้ง) เห็น notice-bar เลขไทย →
+# กลับเดือนปัจจุบัน → เปิดตัวเลือกเดือน/ปี
+# รัน: maestro --device <emulator-serial> test .maestro/month-view-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_header"
+    timeout: 15000
+- assertVisible:
+    id: "month_title"
+- assertVisible:
+    id: "month_grid"
+- assertVisible:
+    id: "tool_rail"
+- assertVisible:
+    id: "month_prev_btn"
+- assertVisible:
+    id: "month_next_btn"
+- assertNotVisible:
+    id: "month_english"
+- assertNotVisible:
+    id: "month_return_today_btn"
+
+# 1. ปัดซ้ายแถบหัวเดือน (> 64dp) จากเดือนปัจจุบัน → ไปเดือนถัดไป เห็น "กลับวันนี้"
+- swipe:
+    start: 70%, 8%
+    end: 25%, 8%
+    duration: 300
+- extendedWaitUntil:
+    visible:
+      id: "month_return_today_btn"
+    timeout: 5000
+
+# 2. ปัดขวาแถบหัวเดือน (> 64dp) → กลับมาเดือนปัจจุบัน (ปุ่มกลับวันนี้หายไป)
+- swipe:
+    start: 25%, 8%
+    end: 70%, 8%
+    duration: 300
+- extendedWaitUntil:
+    notVisible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- assertVisible:
+    id: "month_title"
+
+# 3. แตะเดือนก่อนหน้า (month_prev_btn) → ไปเดือนก่อนหน้า เห็นปุ่ม "กลับวันนี้"
+- tapOn:
+    id: "month_prev_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_return_today_btn"
+    timeout: 5000
+
+# 4. ลากนิ้วไปทางซ้ายบนตารางช่องวัน (ทิศที่จะพลิกกลับมาเดือนปัจจุบันถ้าตารางรับการปัด) → ต้องไม่พลิกเดือน (CAP-5)
+- swipe:
+    start: 80%, 55%
+    end: 20%, 55%
+    duration: 350
+- assertVisible:
+    id: "month_return_today_btn"
+
+# 5. แตะ "กลับวันนี้" → กลับเดือนปัจจุบันทันที
+- tapOn:
+    id: "month_return_today_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- assertVisible:
+    id: "month_title"
+
+# 6. พลิกไปข้างหน้าจนถึงปีที่ยังไม่มีข้อมูลวันหยุด (พ.ศ. 2571+, จำกัดไม่เกิน 36 ครั้ง) → ต้องเห็น notice-bar เลขไทย
+- evalScript: ${output.steps = 0}
+- repeat:
+    while:
+      notVisible:
+        id: "notice_bar"
+      true: ${output.steps < 36}
+    commands:
+      - tapOn:
+          id: "month_next_btn"
+      - evalScript: ${output.steps = output.steps + 1}
+- assertVisible:
+    id: "notice_bar"
+- assertVisible: "ยังไม่มีข้อมูลวันหยุดของปี [๐-๙]{4}"
+
+# 7. แตะ "กลับวันนี้" → กลับเดือนปัจจุบัน และ notice-bar หายไป
+- tapOn:
+    id: "month_return_today_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- assertNotVisible:
+    id: "notice_bar"
+
+# 8. แตะชื่อเดือน-ปีเปิดหน้าต่างเลือกปี/เดือนโดยตรง → เลือกปี 2020 เดือนพฤษภาคม → กลับวันนี้
+- tapOn:
+    id: "month_title"
+- extendedWaitUntil:
+    visible:
+      id: "month_year_picker_dialog"
+    timeout: 5000
+- tapOn:
+    id: "picker_year_toggle_btn"
+- extendedWaitUntil:
+    visible:
+      id: "picker_year_2020"
+    timeout: 5000
+- tapOn:
+    id: "picker_year_2020"
+- extendedWaitUntil:
+    visible:
+      id: "picker_month_5"
+    timeout: 5000
+- tapOn:
+    id: "picker_month_5"
+- extendedWaitUntil:
+    visible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- assertNotVisible:
+    id: "month_year_picker_dialog"
+- assertVisible:
+    id: "notice_bar"
+- assertVisible: "ยังไม่มีข้อมูลวันหยุดของปี ๒๕๖๓"
+- tapOn:
+    id: "month_return_today_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- assertNotVisible:
+    id: "notice_bar"

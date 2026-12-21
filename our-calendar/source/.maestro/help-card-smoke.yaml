@@ -1,0 +1,45 @@
+# Story help-card E2E smoke (Flow 7 / A17):
+# เปิดแอป → แตะปุ่ม "?" ("วิธีใช้") → เห็นการ์ดวิธีใช้ ("เขียนบนช่องวันได้เลย") →
+# แตะกลางจอ → การ์ดหาย → หน้าเดือนยังอยู่
+# รัน: maestro --device <emulator-serial> test .maestro/help-card-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_header"
+    timeout: 15000
+- assertVisible:
+    id: "help_button"
+- assertNotVisible:
+    id: "help_card"
+
+# 1. แตะปุ่ม "?" ("วิธีใช้") → การ์ดวิธีใช้เปิดขึ้นพร้อมหัวและ 5 บรรทัด
+- tapOn:
+    id: "help_button"
+- extendedWaitUntil:
+    visible:
+      id: "help_card"
+    timeout: 5000
+- assertVisible: "เขียนบนช่องวันได้เลย"
+- assertVisible: "แตะที่ไหนก็ได้เพื่อปิด"
+- assertVisible:
+    id: "month_header"
+- assertVisible:
+    id: "tool_rail"
+
+# 2. แตะกลางจอ → การ์ดหาย หน้าเดือนยังอยู่ครบ
+- tapOn:
+    point: "50%,50%"
+- extendedWaitUntil:
+    notVisible:
+      id: "help_card"
+    timeout: 5000
+- assertVisible:
+    id: "month_header"
+- assertVisible:
+    id: "month_grid"
+- assertVisible:
+    id: "tool_rail"

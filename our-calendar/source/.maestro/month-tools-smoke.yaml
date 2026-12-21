@@ -1,0 +1,131 @@
+# Story 7 E2E smoke (Flow 2 / 1.7-E2E-001): ปากกา 3 สี ยางลบ ย้อนกลับ
+# เขียน 10 เส้น 3 สีลงช่องเดียว → แตะย้อนกลับ 10 ครั้ง → ช่องกลับเป็นไม่มีลายมือและปุ่มย้อนกลับจาง →
+# เขียน 2 เส้น (บน/ล่าง) ในช่องเดียว → ยางลบลากผ่านเส้นบน → เหลือ 1 เส้น → ย้อนกลับคืนเป็น 2 เส้น
+# → (Story 7 improve) ย้อน → ปุ่มทำซ้ำโผล่ → ทำซ้ำ → เส้นกลับมา → เขียนใหม่ → ปุ่มทำซ้ำหาย
+# ตรวจผ่าน TalkBack ของช่องวัน "มีลายมือ N เส้น"
+# รัน: powershell -ExecutionPolicy Bypass -File tools\run-emulator-tests.ps1 -Serial <emulator-serial> -Mode maestro -MaestroTarget .maestro/month-tools-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+- assertVisible:
+    id: "tool_undo"
+    enabled: false
+- assertNotVisible:
+    id: "tool_redo"
+
+# 1. เขียน 10 เส้น 3 สีลงช่องเดียว (น้ำเงิน 4, แดง 3, ดำ 3)
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          start: 43%, 56%
+          end: 47%, 58%
+          duration: 200
+- tapOn:
+    id: "tool_pen_red"
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: 43%, 57%
+          end: 47%, 59%
+          duration: 200
+- tapOn:
+    id: "tool_pen_black"
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: 43%, 58%
+          end: 47%, 60%
+          duration: 200
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 10 เส้น.*"
+    timeout: 8000
+- assertVisible:
+    id: "tool_undo"
+    enabled: true
+
+# 2. ย้อนกลับ 10 ครั้ง → กลับสู่สภาพเดิม (CAP-3) และปุ่มย้อนกลับจาง
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          id: "tool_undo"
+- extendedWaitUntil:
+    notVisible: ".*มีลายมือ.*"
+    timeout: 8000
+- assertVisible:
+    id: "tool_undo"
+    enabled: false
+
+# 3. หลังปิด/เปิดแอปยังว่าง (การย้อนอยู่ใน DB) และปากกาดำยังเลือกอยู่ (จำสีล่าสุด)
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+- assertNotVisible: ".*มีลายมือ.*"
+- assertVisible: "ปากกาดำ เลือกอยู่"
+
+# 4. เขียน 2 เส้น (บน/ล่าง) ในช่องเดียว แล้วลบเส้นบนด้วยยางลบ → เหลือ 1 เส้น
+- swipe:
+    start: 43%, 55%
+    end: 47%, 55%
+    duration: 200
+- swipe:
+    start: 43%, 61%
+    end: 47%, 61%
+    duration: 200
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 2 เส้น.*"
+    timeout: 8000
+- tapOn:
+    id: "tool_eraser"
+- assertVisible: "ยางลบ เลือกอยู่"
+- swipe:
+    start: 45%, 51%
+    end: 45%, 55%
+    duration: 300
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 8000
+
+# 5. ย้อนกลับครั้งเดียวคืนเส้นที่ลบ
+- tapOn:
+    id: "tool_undo"
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 2 เส้น.*"
+    timeout: 8000
+
+# 6. ทำซ้ำ (redo): ย้อนการเขียนเส้นล่าง → ปุ่มทำซ้ำโผล่ → ทำซ้ำ → เส้นกลับมา → เขียนใหม่ → ปุ่มทำซ้ำหาย
+- tapOn:
+    id: "tool_pen_blue"
+- tapOn:
+    id: "tool_undo"
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 8000
+- assertVisible: "ทำซ้ำ"
+- tapOn:
+    id: "tool_redo"
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 2 เส้น.*"
+    timeout: 8000
+- swipe:
+    start: 43%, 58%
+    end: 47%, 58%
+    duration: 200
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 3 เส้น.*"
+    timeout: 8000
+- assertNotVisible:
+    id: "tool_redo"

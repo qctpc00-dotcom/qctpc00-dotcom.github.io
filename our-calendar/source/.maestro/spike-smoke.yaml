@@ -1,0 +1,91 @@
+# Story 1 smoke: เปิดแอป → วาดหลายเส้น → สลับทางวาด → วาด → ล้างจอ → แอปยังอยู่
+# รัน: maestro test .maestro/spike-smoke.yaml  (ติดตั้ง debug APK ก่อน)
+appId: com.thaicalendar.desk
+---
+- clearState: com.thaicalendar.desk
+- openLink: "thaicalendar-debug://spike"
+- extendedWaitUntil:
+    visible:
+      id: "renderPathLabel"
+    timeout: 15000
+- assertVisible:
+    id: "deviceLabel"
+- assertVisible:
+    id: "rateLabel"
+- swipe:
+    start: 20%, 55%
+    end: 80%, 60%
+    duration: 500
+- swipe:
+    start: 25%, 70%
+    end: 70%, 80%
+    duration: 400
+- swipe:
+    start: 60%, 50%
+    end: 30%, 85%
+    duration: 300
+- extendedWaitUntil:
+    visible: "เส้น: 3"
+    timeout: 5000
+- tapOn:
+    id: "toggleRenderPathButton"
+- assertVisible:
+    id: "renderPathLabel"
+- swipe:
+    start: 20%, 60%
+    end: 80%, 70%
+    duration: 400
+- swipe:
+    start: 30%, 80%
+    end: 75%, 55%
+    duration: 300
+- extendedWaitUntil:
+    visible: "เส้น: 2"
+    timeout: 5000
+- tapOn:
+    id: "clearButton"
+- extendedWaitUntil:
+    visible: "เส้น: 0"
+    timeout: 5000
+# แอปยังอยู่ (ไม่ crash) และวาดต่อได้หลังล้าง
+- assertVisible:
+    id: "renderPathLabel"
+- swipe:
+    start: 20%, 65%
+    end: 70%, 75%
+    duration: 400
+- extendedWaitUntil:
+    visible: "เส้น: 1"
+    timeout: 5000
+# หมุนจอแล้ววาดต่อ (ทางปัจจุบัน) แล้วสลับกลับไปอีกทางแล้วหมุน/วาดอีกครั้ง → ครอบคลุมทั้ง Ink และ Canvas
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 20%, 60%
+    end: 75%, 70%
+    duration: 400
+- extendedWaitUntil:
+    visible: "เส้น: 2"
+    timeout: 5000
+- tapOn:
+    id: "toggleRenderPathButton"
+- swipe:
+    start: 20%, 60%
+    end: 75%, 70%
+    duration: 400
+- extendedWaitUntil:
+    visible: "เส้น: 1"
+    timeout: 5000
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 20%, 60%
+    end: 75%, 70%
+    duration: 400
+- extendedWaitUntil:
+    visible: "เส้น: 2"
+    timeout: 5000
+- assertVisible:
+    id: "clearButton"

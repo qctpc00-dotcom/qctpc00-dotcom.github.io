@@ -1,0 +1,41 @@
+# Story 13 E2E smoke (reminder-card / Flow 8):
+# เปิดแอป → ผ่านตั้งครั้งแรก → deep link debug ตั้ง alarm จริงให้ยิงใน 5 วิ →
+# การ์ดเตือนขึ้น ("แตะที่ไหนก็ได้เพื่อปิด") → แตะกลางจอ → การ์ดหาย หน้าเดือนยังอยู่
+# รัน (emulator เท่านั้น): tools/run-emulator-tests.ps1 -Serial emulator-5554 -Mode maestro -MaestroTarget .maestro/reminder-card-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_header"
+    timeout: 15000
+- assertNotVisible:
+    id: "reminder_card"
+
+# 1. ตั้งเตือนจริงผ่าน scheduler ให้ยิงใน 5 วินาที (debug build)
+- openLink: "thaicalendar-debug://reminder-fire?in=5"
+- extendedWaitUntil:
+    visible:
+      id: "month_header"
+    timeout: 15000
+
+# 2. ถึงเวลา → การ์ดเตือนขึ้นทับหน้าเดือน
+- extendedWaitUntil:
+    visible: "แตะที่ไหนก็ได้เพื่อปิด"
+    timeout: 30000
+- assertVisible:
+    id: "reminder_card"
+
+# 3. แตะกลางจอ → การ์ดหาย หน้าเดือนยังอยู่
+- tapOn:
+    point: "50%,50%"
+- extendedWaitUntil:
+    notVisible:
+      id: "reminder_card"
+    timeout: 5000
+- assertVisible:
+    id: "month_header"
+- assertVisible:
+    id: "month_grid"

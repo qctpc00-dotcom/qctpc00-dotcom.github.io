@@ -1,0 +1,104 @@
+# Story 6 E2E smoke (Flow 1 / 1.6-E2E-001 + R-006 20x flip stress):
+# เปิดแอปเขียนลงช่องวันทันที (ไม่กดปุ่มโหมด) → stopApp + launchApp (ไม่ล้างข้อมูล) ยืนยันเส้นยังอยู่ →
+# พลิกไป 3 เดือนก่อนเขียน → กลับวันนี้ยืนยันเส้นเดือนปัจจุบันยังอยู่ → พลิกย้อนไป 3 เดือนก่อนยืนยันเส้นอยู่ →
+# สลับเดือน 20 รอบบนทาง Ink front-buffer จริง (API 35) และทาง Canvas (API 28) crash 0/20
+# รัน: powershell -ExecutionPolicy Bypass -File tools\run-emulator-tests.ps1 -Serial <emulator-serial> -Mode maestro -MaestroTarget .maestro/month-ink-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+- assertVisible:
+    id: "tool_pen_blue"
+
+# 1. เขียนลงช่องวันกลางเดือนปัจจุบันทันทีโดยไม่กดปุ่มใดก่อน (CAP-1)
+- swipe:
+    start: 42%, 56%
+    end: 58%, 60%
+    duration: 250
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000
+
+# 2. Force-stop แล้วเปิดแอปใหม่โดยไม่ล้างข้อมูล → เส้นต้องยังอยู่ครบ (CAP-4)
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000
+
+# 3. พลิกย้อนไป 3 เดือนก่อนแล้วเขียนเส้นลงเดือนนั้น (CAP-5)
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "month_prev_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- assertNotVisible: ".*มีลายมือ 1 เส้น.*"
+- swipe:
+    start: 35%, 56%
+    end: 52%, 60%
+    duration: 250
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000
+
+# 4. แตะ "กลับวันนี้" → ยืนยันลายมือเดือนปัจจุบันยังอยู่
+- tapOn:
+    id: "month_return_today_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "month_return_today_btn"
+    timeout: 5000
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000
+
+# 5. พลิกย้อนกลับไป 3 เดือนก่อนอีกครั้ง → ยืนยันลายมือเมื่อ 3 เดือนก่อนยังอยู่ตรงเดิม (CAP-5)
+- repeat:
+    times: 3
+    commands:
+      - tapOn:
+          id: "month_prev_btn"
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 1 เส้น.*"
+    timeout: 5000
+- tapOn:
+    id: "month_return_today_btn"
+- extendedWaitUntil:
+    notVisible:
+      id: "month_return_today_btn"
+    timeout: 5000
+
+# 6. Ink front-buffer stress: พลิกเดือนไป-กลับ 20 รอบ + เขียนต่อ → crash 0/20 (R-006)
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          id: "month_next_btn"
+- repeat:
+    times: 10
+    commands:
+      - tapOn:
+          id: "month_prev_btn"
+- assertVisible:
+    id: "month_grid"
+- swipe:
+    start: 42%, 56%
+    end: 58%, 60%
+    duration: 250
+- extendedWaitUntil:
+    visible: ".*มีลายมือ 2 เส้น.*"
+    timeout: 5000

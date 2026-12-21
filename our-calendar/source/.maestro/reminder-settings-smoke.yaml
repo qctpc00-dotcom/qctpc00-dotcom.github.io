@@ -1,0 +1,125 @@
+# Story 14 E2E smoke (หน้าการตั้งค่า → การเตือน):
+# เปิดแอป → ผ่านตั้งครั้งแรก (รวมขั้นลองฟัง) → แตะค้างชื่อเดือนเข้า PIN → การตั้งค่า → การเตือน →
+# ปิด/เปิดสวิตช์ "เตือนวันพระ" → เห็นแถวความพร้อม → เปิดหน้าคำแนะนำ → กลับหน้าการเตือน → กลับหน้าหลัก → หน้าเดือน
+# รัน (emulator เท่านั้น): tools/run-emulator-tests.ps1 -Serial emulator-5554 -Mode maestro -MaestroTarget .maestro/reminder-settings-smoke.yaml
+appId: com.thaicalendar.desk
+---
+- launchApp:
+    clearState: true
+- runFlow: helpers/complete-first-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 15000
+
+# แตะค้างชื่อเดือน > 3 วิ → pin-pad → PIN 1234
+- swipe:
+    start: 40%, 5%
+    end: 40%, 5%
+    duration: 3600
+- extendedWaitUntil:
+    visible:
+      id: "pin_pad_root"
+    timeout: 8000
+- tapOn:
+    id: "pin_digit_1"
+- tapOn:
+    id: "pin_digit_2"
+- tapOn:
+    id: "pin_digit_3"
+- tapOn:
+    id: "pin_digit_4"
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_reminders"
+    timeout: 8000
+
+# การตั้งค่า → การเตือน (ค่าเริ่มต้น 18:00 / 07:00)
+- tapOn:
+    id: "settings_row_reminders"
+- extendedWaitUntil:
+    visible:
+      id: "reminders_root"
+    timeout: 5000
+- assertVisible: "18:00"
+- assertVisible: "07:00"
+
+# ปิด แล้วเปิดสวิตช์ "เตือนวันพระ"
+- assertVisible:
+    id: "reminder_switch_wan_phra"
+    checked: true
+- tapOn:
+    id: "reminder_switch_wan_phra"
+- assertVisible:
+    id: "reminder_switch_wan_phra"
+    checked: false
+- tapOn:
+    id: "reminder_switch_wan_phra"
+- assertVisible:
+    id: "reminder_switch_wan_phra"
+    checked: true
+
+# แถวความพร้อม → หน้าคำแนะนำ → กลับ
+# Story 15b: แถว "เสียงเตือน" ใต้แถวความดัง — ค่าเริ่มต้นเสียงพูด สลับเป็นเสียงสัญญาณแล้วกลับ
+- scrollUntilVisible:
+    element:
+      id: "reminder_row_sound"
+    direction: DOWN
+- assertVisible: "เสียงพูด (AI)"
+- tapOn:
+    id: "reminder_row_sound"
+# กล่อง AlertDialog อยู่ในหน้าต่างแยก — Maestro เห็นเฉพาะข้อความในกล่อง ไม่เห็น testTag ของกล่อง
+- extendedWaitUntil:
+    visible: "เลือกเสียงเตือน"
+    timeout: 5000
+- tapOn:
+    text: "เสียงสัญญาณ"
+- extendedWaitUntil:
+    visible: "เสียงสัญญาณ"
+    timeout: 5000
+- tapOn:
+    id: "reminder_row_sound"
+- extendedWaitUntil:
+    visible: "เลือกเสียงเตือน"
+    timeout: 5000
+- tapOn:
+    text: "เสียงพูด \\(AI\\)"
+- extendedWaitUntil:
+    visible: "เสียงพูด (AI)"
+    timeout: 5000
+
+- scrollUntilVisible:
+    element:
+      id: "reminder_readiness_row"
+    direction: DOWN
+# ข้อความอยู่ในแถวที่กดได้ (node ถูกรวม) → ตรวจด้วยคำแทน id ลูก
+- assertVisible:
+    text: ".*(พร้อมเตือน|แตะเพื่อดูวิธีแก้).*"
+- tapOn:
+    id: "reminder_readiness_row"
+- extendedWaitUntil:
+    visible:
+      id: "readiness_root"
+    timeout: 5000
+- assertVisible:
+    id: "readiness_summary"
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "reminders_root"
+    timeout: 5000
+
+# กลับหน้าหลักการตั้งค่า → หน้าเดือน
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "settings_row_reminders"
+    timeout: 5000
+- tapOn:
+    id: "settings_back_btn"
+- extendedWaitUntil:
+    visible:
+      id: "month_grid"
+    timeout: 8000
