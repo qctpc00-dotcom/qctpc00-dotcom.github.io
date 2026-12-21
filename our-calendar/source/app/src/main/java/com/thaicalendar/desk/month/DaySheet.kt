@@ -588,6 +588,11 @@ private fun DaySheetInfoColumn(
                 )
             }
 
+            // เลขมงคลประจำวัน (โหราศาสตร์ไทย เพื่อความบันเทิง)
+            cell.luckyNumbers?.let { lucky ->
+                LuckyNumbersCard(lucky = lucky, modifier = Modifier.padding(top = 10.dp))
+            }
+
             // ชื่อวันหยุดเต็ม (ป้ายแดง #C4101A มุมมน 4dp ขึ้นบรรทัดใหม่ได้ไม่ตัดคำ; หรือเทศกาล/วันสำคัญเมื่อไม่มีวันหยุดราชการ)
             if (cell.fullHolidayName != null) {
                 val badgeModifier = if (cell.isFullHolidayRed) {

@@ -86,6 +86,8 @@ sealed interface MonthCellUiModel {
         val fullHolidayName: String? = null,
         /** true = วันหยุดราชการ/ธนาคาร แสดงบนป้ายแดง `#C4101A` */
         val isFullHolidayRed: Boolean = false,
+        /** เลขมงคลประจำวัน (โหราศาสตร์ไทย เพื่อความบันเทิง) */
+        val luckyNumbers: LuckyNumbers? = null,
     ) : MonthCellUiModel
 }
 

@@ -120,6 +120,10 @@ internal fun buildMonthEventRows(state: MonthUiState): List<MonthEventRow> =
         cell.fullHolidayName?.let { lines += it.trim() to cell.isFullHolidayRed }
         if (cell.isWanPhra) lines += ("วันพระ" + (cell.lunarFullText?.let { " · $it" } ?: "")) to false
         cell.stickers.forEach { lines += it.labelThai to false }
+        val lucky = cell.luckyNumbers
+        if (lucky != null && (cell.date.dayOfMonth == 1 || cell.date.dayOfMonth == 16)) {
+            lines += "งวดสลากฯ (ปกติออกวันที่ 1 และ 16 อาจเลื่อนตามประกาศ) · เลขมงคล ${lucky.twoDigit} / ${lucky.threeDigit}" to false
+        }
         if (lines.isEmpty()) {
             null
         } else {
@@ -374,6 +378,76 @@ internal fun ExpandToolsFab(onClick: () -> Unit, modifier: Modifier = Modifier) 
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
             color = colors.paper,
+        )
+    }
+}
+
+
+/** การ์ดเลขมงคลประจำวันในหน้าขยายวัน (พื้นเข้ม ตัวเลขสีทอง) */
+@Composable
+internal fun LuckyNumbersCard(lucky: LuckyNumbers, modifier: Modifier = Modifier) {
+    val colors = LocalCalendarColors.current
+    val gold = Color(0xFFFFCB47)
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.10f))
+            .border(1.5.dp, gold.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = "เลขมงคลวันนี้ ${lucky.twoDigit} และ ${lucky.threeDigit} เพื่อความบันเทิง"
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "✦ เลขมงคลวันนี้",
+            fontFamily = CalendarFonts.Sarabun,
+            fontWeight = FontWeight.Bold,
+            fontSize = 15.sp,
+            lineHeight = 18.sp,
+            color = gold,
+            maxLines = 1,
+        )
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = lucky.twoDigit,
+                fontFamily = CalendarFonts.Kanit,
+                fontWeight = FontWeight.Bold,
+                fontSize = 34.sp,
+                lineHeight = 38.sp,
+                color = gold,
+            )
+            Text(
+                text = lucky.threeDigit,
+                fontFamily = CalendarFonts.Kanit,
+                fontWeight = FontWeight.Bold,
+                fontSize = 26.sp,
+                lineHeight = 34.sp,
+                color = colors.paper,
+            )
+        }
+        if (lucky.extras.isNotEmpty()) {
+            Text(
+                text = "เลขรอง " + lucky.extras.joinToString(" · "),
+                fontFamily = CalendarFonts.Sarabun,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                color = colors.paper,
+                maxLines = 1,
+            )
+        }
+        Text(
+            text = "ดาว${lucky.planetName} (${lucky.planetNumber}) · เพื่อความบันเทิง",
+            fontFamily = CalendarFonts.Sarabun,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            color = colors.paper.copy(alpha = 0.75f),
+            maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }

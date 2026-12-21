@@ -498,6 +498,7 @@ object MonthPresenter {
             chineseFullText = chineseFullText,
             fullHolidayName = fullHolidayName,
             isFullHolidayRed = isFullHolidayRed,
+            luckyNumbers = ThaiLuckyNumbers.forDate(date, dayInfo.thaiLunar),
         )
     }
 
