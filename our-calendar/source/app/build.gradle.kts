@@ -19,8 +19,8 @@ android {
         minSdk = 28
         targetSdk = 37
         // applicationId ของเราเอง — ติดตั้งแยกจากแอปต้นฉบับได้ ไม่ทับกัน
-        versionCode = 14
-        versionName = "1.7.0"
+        versionCode = 15
+        versionName = "1.7.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // orchestrator: แยก process + ล้างข้อมูลต่อเทสต์ ให้แต่ละเทสต์เริ่มสะอาด
         testInstrumentationRunnerArguments["clearPackageData"] = "true"

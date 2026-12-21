@@ -190,7 +190,7 @@ internal fun PhoneMonthHome(
                 .background(colors.red)
                 .clickable { currentInteract(); onOpenDay(selected) }
                 .semantics {
-                    contentDescription = "เขียนโน้ตวันที่ ${selected.dayOfMonth}"
+                    contentDescription = "จดโน้ตวันที่ ${selected.dayOfMonth}"
                     role = Role.Button
                 }
                 .height(56.dp)
@@ -199,7 +199,7 @@ internal fun PhoneMonthHome(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PenToolIcon(inkColor = colors.paper, modifier = Modifier.size(22.dp))
-            Text("เขียน", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = colors.paper)
+            Text("จดโน้ต", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = colors.paper)
         }
     }
 }
