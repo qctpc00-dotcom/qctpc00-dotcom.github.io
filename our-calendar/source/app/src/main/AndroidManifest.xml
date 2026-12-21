@@ -71,6 +71,23 @@
             </intent-filter>
         </activity>
 
+        <!-- วิดเจ็ต "วันนี้" บนหน้าจอหลัก -->
+        <receiver
+            android:name=".widget.TodayWidget"
+            android:exported="true"
+            android:label="ปฏิทินของเรา · วันนี้">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_info" />
+        </receiver>
+
         <receiver
             android:name=".kiosk.BootReceiver"
             android:enabled="true"

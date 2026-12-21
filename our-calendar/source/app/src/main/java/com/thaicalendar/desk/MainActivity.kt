@@ -210,6 +210,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        // วิดเจ็ต "วันนี้" แสดงสติ๊กเกอร์/วันหยุดล่าสุดหลังออกจากแอป
+        runCatching { com.thaicalendar.desk.widget.TodayWidget.updateAll(applicationContext) }
         if (dateTimeReceiverRegistered) {
             unregisterReceiver(dateTimeReceiver)
             dateTimeReceiverRegistered = false
