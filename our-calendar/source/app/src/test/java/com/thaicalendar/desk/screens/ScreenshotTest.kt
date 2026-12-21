@@ -90,26 +90,26 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(sdk = [35], qualifiers = "w915dp-h412dp-land-xxhdpi")
+    @Config(sdk = [29], qualifiers = "w915dp-h412dp-land-xxhdpi")
     fun phoneLandscape() = shoot("phone-landscape", 412)
 
     @Test
-    @Config(sdk = [35], qualifiers = "w412dp-h915dp-port-xxhdpi")
+    @Config(sdk = [29], qualifiers = "w412dp-h915dp-port-xxhdpi")
     fun phonePortrait() = shoot("phone-portrait", 412)
 
     @Test
-    @Config(sdk = [35], qualifiers = "w412dp-h915dp-port-xxhdpi")
+    @Config(sdk = [29], qualifiers = "w412dp-h915dp-port-xxhdpi")
     fun phonePortraitDaySheet() = shoot("phone-portrait-daysheet", 412, openDay = true)
 
     @Test
-    @Config(sdk = [35], qualifiers = "w915dp-h412dp-land-xxhdpi")
+    @Config(sdk = [29], qualifiers = "w915dp-h412dp-land-xxhdpi")
     fun phoneLandscapeDaySheet() = shoot("phone-landscape-daysheet", 412, openDay = true)
 
     @Test
-    @Config(sdk = [35], qualifiers = "w960dp-h600dp-land-mdpi")
+    @Config(sdk = [29], qualifiers = "w960dp-h600dp-land-mdpi")
     fun tabletLandscape() = shoot("tablet-landscape", 600)
 
     @Test
-    @Config(sdk = [35], qualifiers = "w600dp-h960dp-port-mdpi")
+    @Config(sdk = [29], qualifiers = "w600dp-h960dp-port-mdpi")
     fun tabletPortrait() = shoot("tablet-portrait", 600)
 }
