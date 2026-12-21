@@ -449,7 +449,7 @@ fun DaySheet(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     sheetContent(
-                        Modifier.fillMaxWidth().fillMaxHeight(0.36f),
+                        Modifier.fillMaxWidth().fillMaxHeight(0.44f),
                         Modifier.weight(1f).fillMaxWidth(),
                     )
                 }
