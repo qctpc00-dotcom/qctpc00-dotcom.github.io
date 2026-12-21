@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -190,6 +191,7 @@ internal fun MonthEventsDialog(
                     Text("✕", fontSize = 24.sp, color = colors.paper, fontWeight = FontWeight.Bold)
                 }
             }
+            WidgetPinButton()
             if (rows.isEmpty()) {
                 Text(
                     text = "เดือนนี้ไม่มีวันหยุด วันพระ หรือสติ๊กเกอร์",
@@ -449,5 +451,56 @@ internal fun LuckyNumbersCard(lucky: LuckyNumbers, modifier: Modifier = Modifier
             maxLines = 2,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
+    }
+}
+
+
+/** ปุ่ม "เพิ่มวิดเจ็ตวันนี้บนหน้าจอหลัก" — ให้ระบบเด้งถามวางวิดเจ็ตเลย (Xiaomi บางรุ่นหาในรายการวิดเจ็ตยาก) */
+@Composable
+internal fun WidgetPinButton() {
+    val colors = LocalCalendarColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var message by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFFFFF3CF))
+                .clickable {
+                    val ok = com.thaicalendar.desk.widget.TodayWidget.requestPin(context)
+                    message = if (ok) {
+                        "กด \"เพิ่ม\" ที่หน้าต่างที่เด้งขึ้นมา (ถ้าไม่เด้ง ให้เปิดสิทธิ์ \"สร้างทางลัดบนหน้าจอหลัก\" ของแอปในการตั้งค่า)"
+                    } else {
+                        "หน้าจอหลักนี้ไม่รองรับการวางให้อัตโนมัติ: กดค้างที่ว่างบนหน้าจอหลัก > วิดเจ็ต > ปฏิทินของเรา"
+                    }
+                }
+                .semantics {
+                    contentDescription = "เพิ่มวิดเจ็ตวันนี้บนหน้าจอหลัก"
+                    role = Role.Button
+                }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("＋", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A5600))
+            Text(
+                text = "เพิ่มวิดเจ็ต \"วันนี้\" บนหน้าจอหลัก",
+                fontFamily = CalendarFonts.Sarabun,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                color = Color(0xFF7A5600),
+            )
+        }
+        message?.let {
+            Text(
+                text = it,
+                fontFamily = CalendarFonts.Sarabun,
+                fontSize = 14.sp,
+                lineHeight = 19.sp,
+                color = colors.printInk,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
     }
 }

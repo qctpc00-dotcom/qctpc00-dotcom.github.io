@@ -56,6 +56,18 @@ class TodayWidget : AppWidgetProvider() {
     companion object {
         const val ACTION_MIDNIGHT = "com.thaicalendar.desk.widget.MIDNIGHT"
 
+        /**
+         * ขอให้ตัวเรียกแอป (launcher) วางวิดเจ็ตบนหน้าจอหลักให้ — ระบบจะเด้งถามยืนยัน
+         * คืน false ถ้าตัวเรียกแอปนี้ไม่รองรับ (ต้องไปเพิ่มจากรายการวิดเจ็ตเอง)
+         */
+        fun requestPin(context: Context): Boolean {
+            val manager = AppWidgetManager.getInstance(context)
+            if (!manager.isRequestPinAppWidgetSupported) return false
+            return runCatching {
+                manager.requestPinAppWidget(ComponentName(context, TodayWidget::class.java), null, null)
+            }.getOrDefault(false)
+        }
+
         /** อัปเดตวิดเจ็ตทุกตัว (เรียกจากแอปได้ เช่น ตอนเขียนโน้ตหรือแก้วันหยุด) */
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
