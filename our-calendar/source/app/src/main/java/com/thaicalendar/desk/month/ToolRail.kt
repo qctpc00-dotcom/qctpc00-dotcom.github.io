@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -98,6 +99,8 @@ fun ToolRail(
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
     onPenCenterYInRoot: (PenColor, Float) -> Unit = { _, _ -> },
+    /** true = แถบแนวนอนด้านล่าง (จอแนวตั้ง), false = แถบแนวตั้งด้านขวา (จอแนวนอน) */
+    horizontal: Boolean = false,
 ) {
     val metrics = LocalCalendarMetrics.current
     val colors = LocalCalendarColors.current
@@ -126,17 +129,7 @@ fun ToolRail(
         }
         .toolRailGuardFilter(touchGuard)
 
-    Column(
-        modifier = modifier
-            .width(metrics.railWidth)
-            .fillMaxHeight()
-            .background(colors.paper)
-            .then(lockModifier)
-            .padding(vertical = 14.dp)
-            .testTag(MonthTags.TOOL_RAIL),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
+    val railButtons: @Composable () -> Unit = {
         for (color in PenColor.entries) {
             val selected = toolState.mode == ToolMode.PEN && toolState.penColor == color
             val brushSize = toolState.brushSizeFor(color)
@@ -182,7 +175,7 @@ fun ToolRail(
         )
 
         // ช่องว่างก่อนปุ่มย้อนกลับกว้างกว่าช่องอื่นตาม DESIGN.md
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.size(16.dp))
 
         ToolButton(
             label = "ย้อนกลับ",
@@ -211,6 +204,36 @@ fun ToolRail(
                     icon = { RedoToolIcon(modifier = Modifier.size(metrics.toolIconSize)) },
                 )
             }
+        }
+    }
+
+    if (horizontal) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(metrics.railWidth)
+                .background(colors.paper)
+                .then(lockModifier)
+                .padding(horizontal = 14.dp)
+                .testTag(MonthTags.TOOL_RAIL),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            railButtons()
+        }
+    } else {
+        Column(
+            modifier = modifier
+                .width(metrics.railWidth)
+                .fillMaxHeight()
+                .background(colors.paper)
+                .then(lockModifier)
+                .padding(vertical = 14.dp)
+                .testTag(MonthTags.TOOL_RAIL),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            railButtons()
         }
     }
 }

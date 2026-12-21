@@ -59,6 +59,7 @@ fun CalendarTheme(
     sizeClass: CalendarSizeClass = CalendarSizeClass.COMPACT,
     themeStyle: CalendarThemeStyle = CalendarThemeStyle.DEFAULT,
     lockFontScale: Boolean = true,
+    densityScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val variant = remember(themeStyle) { CalendarThemes.variantFor(themeStyle) }
@@ -80,9 +81,12 @@ fun CalendarTheme(
         )
     }
     val currentDensity = LocalDensity.current
-    val effectiveDensity = remember(currentDensity, lockFontScale) {
+    // densityScale < 1: ย่อทั้งหน้าตามสัดส่วน (ใช้บนมือถือที่จอเล็กกว่าแบบแท็บเล็ต) — dp และ sp ย่อเท่ากันทุกจุด
+    val effectiveDensity = remember(currentDensity, lockFontScale, densityScale) {
         if (lockFontScale) {
-            Density(density = currentDensity.density, fontScale = 1f)
+            Density(density = currentDensity.density * densityScale, fontScale = 1f)
+        } else if (densityScale != 1f) {
+            Density(density = currentDensity.density * densityScale, fontScale = currentDensity.fontScale)
         } else {
             currentDensity
         }

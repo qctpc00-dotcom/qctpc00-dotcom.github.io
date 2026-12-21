@@ -59,6 +59,8 @@ android {
 
     testOptions {
         execution = "ANDROIDX_TEST_ORCHESTRATOR"
+        // Robolectric (ภาพหน้าจอ ScreenshotTest) ต้องใช้ resource/ฟอนต์ของแอป
+        unitTests.isIncludeAndroidResources = true
     }
 
     buildFeatures {
@@ -86,6 +88,11 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // ภาพหน้าจอเลย์เอาต์บน JVM (ScreenshotTest)
+    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

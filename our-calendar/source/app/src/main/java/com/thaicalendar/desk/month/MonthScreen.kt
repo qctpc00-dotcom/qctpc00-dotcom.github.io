@@ -365,397 +365,417 @@ fun MonthScreenContent(
     ) {
         val effectiveHeightDp = fullScreenHeightDp ?: maxHeight
         val sizeClass = CalendarSizeClass.fromFullHeightDp(effectiveHeightDp)
+        val isPortrait = maxWidth < maxHeight
+        val densityScale = calendarDensityScale(maxWidth, maxHeight)
 
-        CalendarTheme(sizeClass = sizeClass, themeStyle = themeStyle, lockFontScale = true) {
+        CalendarTheme(
+            sizeClass = sizeClass,
+            themeStyle = themeStyle,
+            lockFontScale = true,
+            densityScale = densityScale,
+        ) {
             val metrics = LocalCalendarMetrics.current
             val colors = LocalCalendarColors.current
             val themeVariant = LocalCalendarThemeVariant.current
 
             Box(modifier = Modifier.fillMaxSize()) {
-                Row(modifier = Modifier.fillMaxSize()) {
-                    // พื้นที่ฝั่งซ้าย: แผ่นปฏิทินกรอบแดง + `day-sheet` ซ้อนทับเต็มพื้นที่ฝั่งซ้าย (คง `ToolRail` ด้านขวาไว้ร่วมกัน)
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .onGloballyPositioned { coords ->
-                                leftPaneOriginInRoot = coords.positionInRoot()
-                                leftPaneSize = coords.size
-                            },
-                    ) {
-                        // แผ่นปฏิทินกรอบแดงด้านซ้าย (หัวเดือน + หัววัน + ตารางวัน) — ซ่อนจาก TalkBack ระหว่างที่ day-sheet เปิดทับอยู่
-                        val monthA11yModifier = if (isDaySheetVisible) {
-                            Modifier.clearAndSetSemantics { hideFromAccessibility() }
-                        } else {
-                            Modifier
-                        }
-                        // กรอบ/ขอบของแผ่นหน้าเดือนตามธีม (ธีมใหม่: ไม่มีกรอบนอก ขอบซ้าย 8dp ขวา 6dp บน 4dp ล่าง 6dp)
-                        val monthContainerModifier = Modifier
-                            .fillMaxSize()
-                            .then(monthA11yModifier)
-                            .then(themeVariant.monthContainerModifier(metrics, colors))
+                    val leftPane: @Composable (Modifier) -> Unit = { paneModifier ->
                         Box(
-                            modifier = monthContainerModifier,
+                            modifier = paneModifier
+                                .onGloballyPositioned { coords ->
+                                    leftPaneOriginInRoot = coords.positionInRoot()
+                                    leftPaneSize = coords.size
+                                },
                         ) {
-                            Column(modifier = Modifier.fillMaxSize()) {
-                                MonthHeader(
-                                    state = state,
-                                    onPreviousMonth = if (showHelp) dismissHelpByUser else onPreviousMonth,
-                                    onNextMonth = if (showHelp) dismissHelpByUser else onNextMonth,
-                                    onReturnToday = if (showHelp) dismissHelpByUser else onReturnToday,
-                                    onOpenMonthYearPicker = if (showHelp) {
-                                        dismissHelpByUser
-                                    } else {
-                                        { showMonthYearPicker = true }
-                                    },
-                                    onUserInteraction = onUserInteraction,
-                                    reducedMotion = reducedMotion,
-                                    clock = clock,
-                                    onRequestSettings = if (showHelp) dismissHelpByUser else onRequestSettings,
-                                    onSettingsHoldProgressChanged = { progress ->
-                                        settingsHoldProgress = if (showHelp) null else progress
-                                    },
-                                    onOpenHelp = if (showHelp) dismissHelpByUser else { { showHelp = true } },
-                                    showHelpButton = !isDaySheetVisible && !showMonthYearPicker,
-                                    isDrawingLocked = railLocked,
-                                    isStylusBlockingFinger = monthStylusBlockingProvider,
-                                )
+                            // แผ่นปฏิทินกรอบแดงด้านซ้าย (หัวเดือน + หัววัน + ตารางวัน) — ซ่อนจาก TalkBack ระหว่างที่ day-sheet เปิดทับอยู่
+                            val monthA11yModifier = if (isDaySheetVisible) {
+                                Modifier.clearAndSetSemantics { hideFromAccessibility() }
+                            } else {
+                                Modifier
+                            }
+                            // กรอบ/ขอบของแผ่นหน้าเดือนตามธีม (ธีมใหม่: ไม่มีกรอบนอก ขอบซ้าย 8dp ขวา 6dp บน 4dp ล่าง 6dp)
+                            val monthContainerModifier = Modifier
+                                .fillMaxSize()
+                                .then(monthA11yModifier)
+                                .then(themeVariant.monthContainerModifier(metrics, colors))
+                            Box(
+                                modifier = monthContainerModifier,
+                            ) {
+                                Column(modifier = Modifier.fillMaxSize()) {
+                                    MonthHeader(
+                                        state = state,
+                                        onPreviousMonth = if (showHelp) dismissHelpByUser else onPreviousMonth,
+                                        onNextMonth = if (showHelp) dismissHelpByUser else onNextMonth,
+                                        onReturnToday = if (showHelp) dismissHelpByUser else onReturnToday,
+                                        onOpenMonthYearPicker = if (showHelp) {
+                                            dismissHelpByUser
+                                        } else {
+                                            { showMonthYearPicker = true }
+                                        },
+                                        onUserInteraction = onUserInteraction,
+                                        reducedMotion = reducedMotion,
+                                        clock = clock,
+                                        onRequestSettings = if (showHelp) dismissHelpByUser else onRequestSettings,
+                                        onSettingsHoldProgressChanged = { progress ->
+                                            settingsHoldProgress = if (showHelp) null else progress
+                                        },
+                                        onOpenHelp = if (showHelp) dismissHelpByUser else { { showHelp = true } },
+                                        showHelpButton = !isDaySheetVisible && !showMonthYearPicker,
+                                        isDrawingLocked = railLocked,
+                                        isStylusBlockingFinger = monthStylusBlockingProvider,
+                                    )
 
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth(),
-                                ) {
-                                    // ซ่อนแถวชื่อวันและตารางจาก TalkBack ระหว่างที่การ์ดวิธีใช้เปิดทับอยู่
-                                    val gridA11yModifier = if (showHelp) {
-                                        Modifier.clearAndSetSemantics { hideFromAccessibility() }
-                                    } else {
-                                        Modifier
-                                    }
-                                    Column(
+                                    Box(
                                         modifier = Modifier
-                                            .fillMaxSize()
-                                            .then(gridA11yModifier),
+                                            .weight(1f)
+                                            .fillMaxWidth(),
                                     ) {
-                                        WeekdayRow(weekdays = state.weekdays)
-
-                                        if (themeVariant.style == CalendarThemeStyle.MODERN) {
-                                            Spacer(modifier = Modifier.height(metrics.cellGap))
+                                        // ซ่อนแถวชื่อวันและตารางจาก TalkBack ระหว่างที่การ์ดวิธีใช้เปิดทับอยู่
+                                        val gridA11yModifier = if (showHelp) {
+                                            Modifier.clearAndSetSemantics { hideFromAccessibility() }
+                                        } else {
+                                            Modifier
                                         }
-
-                                        Box(
+                                        Column(
                                             modifier = Modifier
-                                                .weight(1f)
-                                                .fillMaxWidth()
-                                                .onGloballyPositioned { coords ->
-                                                    gridOriginInRoot = coords.positionInRoot()
-                                                    gridSize = coords.size
-                                                },
+                                                .fillMaxSize()
+                                                .then(gridA11yModifier),
                                         ) {
-                                            if (reducedMotion) {
-                                                MonthGrid(
-                                                    state = state,
-                                                    bitmapCache = committedBitmapCache,
-                                                    nonEmptyPagesByDate = nonEmptyPagesByDate,
-                                                    cycleTick = cycleTick,
-                                                    reducedMotion = reducedMotion,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                )
-                                            } else {
-                                                AnimatedContent(
-                                                    targetState = state,
-                                                    contentKey = { it.displayedMonth },
-                                                    transitionSpec = {
-                                                        if (targetState.navigationDirection == MonthNavigationDirection.NONE) {
-                                                            EnterTransition.None togetherWith ExitTransition.None
-                                                        } else if (targetState.navigationDirection == MonthNavigationDirection.NEXT) {
-                                                            slideInHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> width } togetherWith
-                                                                slideOutHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> -width }
-                                                        } else {
-                                                            slideInHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> -width } togetherWith
-                                                                slideOutHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> width }
-                                                        }
+                                            WeekdayRow(weekdays = state.weekdays)
+
+                                            if (themeVariant.style == CalendarThemeStyle.MODERN) {
+                                                Spacer(modifier = Modifier.height(metrics.cellGap))
+                                            }
+
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .fillMaxWidth()
+                                                    .onGloballyPositioned { coords ->
+                                                        gridOriginInRoot = coords.positionInRoot()
+                                                        gridSize = coords.size
                                                     },
-                                                    label = "month_grid_flip",
-                                                    modifier = Modifier.fillMaxSize(),
-                                                ) { target ->
-                                                    val targetPages = if (target === state) {
-                                                        nonEmptyPagesByDate
-                                                    } else {
-                                                        nonEmptyPagesByDate(target.strokes)
-                                                    }
+                                            ) {
+                                                if (reducedMotion) {
                                                     MonthGrid(
-                                                        state = target,
+                                                        state = state,
                                                         bitmapCache = committedBitmapCache,
-                                                        nonEmptyPagesByDate = targetPages,
+                                                        nonEmptyPagesByDate = nonEmptyPagesByDate,
+                                                        cycleTick = cycleTick,
+                                                        reducedMotion = reducedMotion,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    )
+                                                } else {
+                                                    AnimatedContent(
+                                                        targetState = state,
+                                                        contentKey = { it.displayedMonth },
+                                                        transitionSpec = {
+                                                            if (targetState.navigationDirection == MonthNavigationDirection.NONE) {
+                                                                EnterTransition.None togetherWith ExitTransition.None
+                                                            } else if (targetState.navigationDirection == MonthNavigationDirection.NEXT) {
+                                                                slideInHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> width } togetherWith
+                                                                    slideOutHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> -width }
+                                                            } else {
+                                                                slideInHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> -width } togetherWith
+                                                                    slideOutHorizontally(tween(MONTH_FLIP_DURATION_MS)) { width -> width }
+                                                            }
+                                                        },
+                                                        label = "month_grid_flip",
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    ) { target ->
+                                                        val targetPages = if (target === state) {
+                                                            nonEmptyPagesByDate
+                                                        } else {
+                                                            nonEmptyPagesByDate(target.strokes)
+                                                        }
+                                                        MonthGrid(
+                                                            state = target,
+                                                            bitmapCache = committedBitmapCache,
+                                                            nonEmptyPagesByDate = targetPages,
+                                                            cycleTick = cycleTick,
+                                                            reducedMotion = reducedMotion,
+                                                        )
+                                                    }
+                                                }
+
+                                                val visibleStrokesForMonth = remember(
+                                                    state.strokes,
+                                                    nonEmptyPagesByDate,
+                                                    cycleTick,
+                                                    reducedMotion,
+                                                ) {
+                                                    visibleMonthStrokes(
+                                                        strokes = state.strokes,
+                                                        nonEmptyPagesByDate = nonEmptyPagesByDate,
                                                         cycleTick = cycleTick,
                                                         reducedMotion = reducedMotion,
                                                     )
                                                 }
-                                            }
 
-                                            val visibleStrokesForMonth = remember(
-                                                state.strokes,
-                                                nonEmptyPagesByDate,
-                                                cycleTick,
-                                                reducedMotion,
-                                            ) {
-                                                visibleMonthStrokes(
-                                                    strokes = state.strokes,
-                                                    nonEmptyPagesByDate = nonEmptyPagesByDate,
-                                                    cycleTick = cycleTick,
-                                                    reducedMotion = reducedMotion,
+                                                // ชั้นเส้นกำลังลากเพียง 1 instance นอก AnimatedContent (R-006)
+                                                MonthInkOverlay(
+                                                    state = state,
+                                                    renderPath = effectiveRenderPath,
+                                                    epochMillisProvider = epochMillisProvider,
+                                                    onStrokeCommitted = onStrokeCommitted,
+                                                    onDrawingInProgressChanged = { inProgress ->
+                                                        localDrawingInProgress = inProgress
+                                                        onDrawingInProgressChanged(inProgress)
+                                                    },
+                                                    onUserInteraction = onUserInteraction,
+                                                    onStylusBlockingProviderReady = { provider ->
+                                                        monthStylusBlockingProvider = provider
+                                                    },
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    toolStateProvider = { currentToolState },
+                                                    onEraseCommitted = onEraseCommitted,
+                                                    onOpenDaySheet = { date ->
+                                                        val page = displayedPageFor(
+                                                            dateIso = date.toString(),
+                                                            nonEmptyPagesByDate = nonEmptyPagesByDate,
+                                                            cycleTick = cycleTick,
+                                                            reducedMotion = reducedMotion,
+                                                        )
+                                                        if (onOpenDaySheetWithPage != null) {
+                                                            onOpenDaySheetWithPage(date, page)
+                                                        } else {
+                                                            onOpenDaySheet(date)
+                                                        }
+                                                    },
+                                                    isDaySheetOpen = isDaySheetVisible || showHelp,
+                                                    visibleStrokes = visibleStrokesForMonth,
+                                                    pageProvider = { date ->
+                                                        displayedPageFor(
+                                                            dateIso = date.toString(),
+                                                            nonEmptyPagesByDate = nonEmptyPagesByDate,
+                                                            cycleTick = cycleTick,
+                                                            reducedMotion = reducedMotion,
+                                                        )
+                                                    },
                                                 )
                                             }
+                                        }
 
-                                            // ชั้นเส้นกำลังลากเพียง 1 instance นอก AnimatedContent (R-006)
-                                            MonthInkOverlay(
-                                                state = state,
-                                                renderPath = effectiveRenderPath,
-                                                epochMillisProvider = epochMillisProvider,
-                                                onStrokeCommitted = onStrokeCommitted,
-                                                onDrawingInProgressChanged = { inProgress ->
-                                                    localDrawingInProgress = inProgress
-                                                    onDrawingInProgressChanged(inProgress)
-                                                },
-                                                onUserInteraction = onUserInteraction,
-                                                onStylusBlockingProviderReady = { provider ->
-                                                    monthStylusBlockingProvider = provider
-                                                },
+                                        // การ์ดวิธีใช้พื้นขาวทึบทับแถวชื่อวันและตาราง แต่อยู่ใต้ notice-bar
+                                        if (showHelp) {
+                                            HelpCard(
+                                                onDismiss = dismissHelpByUser,
+                                                onAutoDismiss = { showHelp = false },
                                                 modifier = Modifier.fillMaxSize(),
-                                                toolStateProvider = { currentToolState },
-                                                onEraseCommitted = onEraseCommitted,
-                                                onOpenDaySheet = { date ->
-                                                    val page = displayedPageFor(
-                                                        dateIso = date.toString(),
-                                                        nonEmptyPagesByDate = nonEmptyPagesByDate,
-                                                        cycleTick = cycleTick,
-                                                        reducedMotion = reducedMotion,
-                                                    )
-                                                    if (onOpenDaySheetWithPage != null) {
-                                                        onOpenDaySheetWithPage(date, page)
-                                                    } else {
-                                                        onOpenDaySheet(date)
-                                                    }
-                                                },
-                                                isDaySheetOpen = isDaySheetVisible || showHelp,
-                                                visibleStrokes = visibleStrokesForMonth,
-                                                pageProvider = { date ->
-                                                    displayedPageFor(
-                                                        dateIso = date.toString(),
-                                                        nonEmptyPagesByDate = nonEmptyPagesByDate,
-                                                        cycleTick = cycleTick,
-                                                        reducedMotion = reducedMotion,
-                                                    )
-                                                },
                                             )
                                         }
-                                    }
 
-                                    // การ์ดวิธีใช้พื้นขาวทึบทับแถวชื่อวันและตาราง แต่อยู่ใต้ notice-bar
-                                    if (showHelp) {
-                                        HelpCard(
-                                            onDismiss = dismissHelpByUser,
-                                            onAutoDismiss = { showHelp = false },
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
-                                    }
-
-                                    // notice-bar สูงเท่า weekday-row วางทับแถวชื่อวันโดยไม่ดันหรือบังตาราง
-                                    // ลำดับซ้อนทับ: วงแหวนแตะค้างเข้าการตั้งค่า > คำแนะนำครั้งเดียวหลังตั้งเครื่อง > notice-bar ปกติ
-                                    val holdProgress = settingsHoldProgress
-                                    if (holdProgress != null) {
-                                        Row(
-                                            modifier = Modifier
-                                                .align(Alignment.TopEnd)
-                                                .fillMaxWidth()
-                                                .height(metrics.weekdayHeight)
-                                                .background(colors.selected)
-                                                .padding(horizontal = 16.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                                        ) {
-                                            CircularProgressIndicator(
-                                                progress = { holdProgress },
-                                                color = colors.red,
-                                                trackColor = colors.paper,
-                                                strokeWidth = 3.dp,
+                                        // notice-bar สูงเท่า weekday-row วางทับแถวชื่อวันโดยไม่ดันหรือบังตาราง
+                                        // ลำดับซ้อนทับ: วงแหวนแตะค้างเข้าการตั้งค่า > คำแนะนำครั้งเดียวหลังตั้งเครื่อง > notice-bar ปกติ
+                                        val holdProgress = settingsHoldProgress
+                                        if (holdProgress != null) {
+                                            Row(
                                                 modifier = Modifier
-                                                    .size(20.dp)
-                                                    .testTag(SettingsTags.SETTINGS_HOLD_RING),
-                                            )
-                                            Text(
-                                                text = "กดค้างต่อเพื่อเข้าการตั้งค่า",
-                                                fontFamily = CalendarFonts.Sarabun,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 15.sp,
-                                                color = colors.printInk,
-                                                modifier = Modifier.testTag(SettingsTags.SETTINGS_HOLD_HINT),
+                                                    .align(Alignment.TopEnd)
+                                                    .fillMaxWidth()
+                                                    .height(metrics.weekdayHeight)
+                                                    .background(colors.selected)
+                                                    .padding(horizontal = 16.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    progress = { holdProgress },
+                                                    color = colors.red,
+                                                    trackColor = colors.paper,
+                                                    strokeWidth = 3.dp,
+                                                    modifier = Modifier
+                                                        .size(20.dp)
+                                                        .testTag(SettingsTags.SETTINGS_HOLD_RING),
+                                                )
+                                                Text(
+                                                    text = "กดค้างต่อเพื่อเข้าการตั้งค่า",
+                                                    fontFamily = CalendarFonts.Sarabun,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 15.sp,
+                                                    color = colors.printInk,
+                                                    modifier = Modifier.testTag(SettingsTags.SETTINGS_HOLD_HINT),
+                                                )
+                                            }
+                                        } else if (!settingsOnceHintText.isNullOrBlank()) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopCenter)
+                                                    .fillMaxWidth()
+                                                    .height(metrics.weekdayHeight)
+                                                    .background(colors.selected)
+                                                    .padding(horizontal = 16.dp)
+                                                    .testTag(SettingsTags.SETTINGS_ONCE_HINT),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.Center,
+                                            ) {
+                                                Text(
+                                                    text = settingsOnceHintText,
+                                                    fontFamily = CalendarFonts.Sarabun,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 15.sp,
+                                                    color = colors.printInk,
+                                                )
+                                            }
+                                        } else {
+                                            NoticeBar(
+                                                text = state.noticeBarText,
+                                                modifier = Modifier.align(Alignment.TopCenter),
                                             )
                                         }
-                                    } else if (!settingsOnceHintText.isNullOrBlank()) {
-                                        Row(
-                                            modifier = Modifier
-                                                .align(Alignment.TopCenter)
-                                                .fillMaxWidth()
-                                                .height(metrics.weekdayHeight)
-                                                .background(colors.selected)
-                                                .padding(horizontal = 16.dp)
-                                                .testTag(SettingsTags.SETTINGS_ONCE_HINT),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center,
-                                        ) {
-                                            Text(
-                                                text = settingsOnceHintText,
-                                                fontFamily = CalendarFonts.Sarabun,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 15.sp,
-                                                color = colors.printInk,
-                                            )
-                                        }
-                                    } else {
-                                        NoticeBar(
-                                            text = state.noticeBarText,
-                                            modifier = Modifier.align(Alignment.TopCenter),
-                                        )
                                     }
                                 }
                             }
-                        }
 
-                        // หน้าขยายช่องวัน (`day-sheet`) ซ้อนทับพื้นที่ฝั่งซ้ายทั้งหมดพร้อมแอนิเมชัน 200ms จากตำแหน่งช่องจริง
-                        if (isDaySheetVisible && activeDayCell != null) {
-                            val cellGapPx = with(LocalDensity.current) { metrics.cellGap.toPx() }
-                            val cellW = if (gridSize.width > 0) {
-                                ((gridSize.width - cellGapPx * 6f) / 7f).coerceAtLeast(0f)
-                            } else {
-                                0f
-                            }
-                            val cellH = if (gridSize.height > 0 && renderedRowCount > 0) {
-                                ((gridSize.height - cellGapPx * (renderedRowCount - 1)) / renderedRowCount.toFloat())
-                                    .coerceAtLeast(0f)
-                            } else {
-                                0f
-                            }
-                            val progressVal = daySheetProgress.value
-                            val origin = computeCellTransformOrigin(
-                                cellDate = activeDayCell.date,
-                                cells = state.cells,
-                                rowCount = renderedRowCount,
-                                gridOriginInRoot = gridOriginInRoot,
-                                gridSize = gridSize,
-                                leftPaneOriginInRoot = leftPaneOriginInRoot,
-                                leftPaneSize = leftPaneSize,
-                                cellGapPx = cellGapPx,
-                            )
-                            val minScale = if (leftPaneSize.width > 0 && cellW > 0f) {
-                                (cellW / leftPaneSize.width.toFloat()).coerceIn(0.12f, 0.5f)
-                            } else {
-                                0.2f
-                            }
-                            val currentScale = minScale + (1f - minScale) * progressVal
-                            val overlayReady = state.openedDayDate != null && (reducedMotion || progressVal >= 0.999f)
-                            val activeDateIso = activeDayCell.date.toString()
-                            val dayStrokes = remember(state.strokes, activeDateIso) {
-                                state.strokes.filter { it.date == activeDateIso }
-                            }
+                            // หน้าขยายช่องวัน (`day-sheet`) ซ้อนทับพื้นที่ฝั่งซ้ายทั้งหมดพร้อมแอนิเมชัน 200ms จากตำแหน่งช่องจริง
+                            if (isDaySheetVisible && activeDayCell != null) {
+                                val cellGapPx = with(LocalDensity.current) { metrics.cellGap.toPx() }
+                                val cellW = if (gridSize.width > 0) {
+                                    ((gridSize.width - cellGapPx * 6f) / 7f).coerceAtLeast(0f)
+                                } else {
+                                    0f
+                                }
+                                val cellH = if (gridSize.height > 0 && renderedRowCount > 0) {
+                                    ((gridSize.height - cellGapPx * (renderedRowCount - 1)) / renderedRowCount.toFloat())
+                                        .coerceAtLeast(0f)
+                                } else {
+                                    0f
+                                }
+                                val progressVal = daySheetProgress.value
+                                val origin = computeCellTransformOrigin(
+                                    cellDate = activeDayCell.date,
+                                    cells = state.cells,
+                                    rowCount = renderedRowCount,
+                                    gridOriginInRoot = gridOriginInRoot,
+                                    gridSize = gridSize,
+                                    leftPaneOriginInRoot = leftPaneOriginInRoot,
+                                    leftPaneSize = leftPaneSize,
+                                    cellGapPx = cellGapPx,
+                                )
+                                val minScale = if (leftPaneSize.width > 0 && cellW > 0f) {
+                                    (cellW / leftPaneSize.width.toFloat()).coerceIn(0.12f, 0.5f)
+                                } else {
+                                    0.2f
+                                }
+                                val currentScale = minScale + (1f - minScale) * progressVal
+                                val overlayReady = state.openedDayDate != null && (reducedMotion || progressVal >= 0.999f)
+                                val activeDateIso = activeDayCell.date.toString()
+                                val dayStrokes = remember(state.strokes, activeDateIso) {
+                                    state.strokes.filter { it.date == activeDateIso }
+                                }
 
-                            DaySheet(
-                                cell = activeDayCell,
-                                rowCount = renderedRowCount,
-                                dayStrokes = dayStrokes,
-                                cellWidthPx = cellW,
-                                cellHeightPx = cellH,
-                                noticeBarText = state.noticeBarText,
-                                renderPath = effectiveRenderPath,
-                                overlayReady = overlayReady,
-                                isDrawingLocked = railLocked,
-                                isStylusBlockingFinger = daySheetStylusBlockingProvider,
-                                epochMillisProvider = epochMillisProvider,
-                                toolStateProvider = { currentToolState },
-                                onStrokeCommitted = onStrokeCommitted,
-                                onEraseCommitted = onEraseCommitted,
-                                onDrawingInProgressChanged = { inProgress ->
-                                    localDrawingInProgress = inProgress
-                                    onDrawingInProgressChanged(inProgress)
-                                },
-                                onUserInteraction = onUserInteraction,
-                                onStylusBlockingProviderReady = { provider ->
-                                    daySheetStylusBlockingProvider = provider
-                                },
-                                onCollapse = onCloseDaySheet,
-                                currentPage = state.openedDayPage,
-                                pageCount = state.openedDayPageCount,
-                                onSelectPage = onSelectDaySheetPage,
-                                onPreviousPage = onPreviousDaySheetPage,
-                                onNextPage = onNextDaySheetPage,
-                                onAddPage = onAddDaySheetPage,
-                                onAddSticker = onAddSticker,
-                                customStickers = state.customStickers,
-                                frequentStickerTypes = state.frequentStickerTypes,
-                                onCreateCustomSticker = onCreateCustomSticker,
-                                onAddCustomStickerPlacement = onAddCustomStickerPlacement,
-                                onDeleteCustomSticker = onDeleteCustomSticker,
-                                onSkipStickerDate = onSkipStickerDate,
-                                onStopStickerFromDate = onStopStickerFromDate,
-                                onSetStickerRemind = onSetStickerRemind,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer {
-                                        if (!reducedMotion && progressVal < 0.999f) {
-                                            scaleX = currentScale
-                                            scaleY = currentScale
-                                            alpha = progressVal.coerceIn(0f, 1f)
-                                            transformOrigin = origin
-                                        }
+                                DaySheet(
+                                    cell = activeDayCell,
+                                    rowCount = renderedRowCount,
+                                    dayStrokes = dayStrokes,
+                                    cellWidthPx = cellW,
+                                    cellHeightPx = cellH,
+                                    noticeBarText = state.noticeBarText,
+                                    renderPath = effectiveRenderPath,
+                                    overlayReady = overlayReady,
+                                    isDrawingLocked = railLocked,
+                                    isStylusBlockingFinger = daySheetStylusBlockingProvider,
+                                    epochMillisProvider = epochMillisProvider,
+                                    toolStateProvider = { currentToolState },
+                                    onStrokeCommitted = onStrokeCommitted,
+                                    onEraseCommitted = onEraseCommitted,
+                                    onDrawingInProgressChanged = { inProgress ->
+                                        localDrawingInProgress = inProgress
+                                        onDrawingInProgressChanged(inProgress)
                                     },
-                            )
+                                    onUserInteraction = onUserInteraction,
+                                    onStylusBlockingProviderReady = { provider ->
+                                        daySheetStylusBlockingProvider = provider
+                                    },
+                                    onCollapse = onCloseDaySheet,
+                                    currentPage = state.openedDayPage,
+                                    pageCount = state.openedDayPageCount,
+                                    onSelectPage = onSelectDaySheetPage,
+                                    onPreviousPage = onPreviousDaySheetPage,
+                                    onNextPage = onNextDaySheetPage,
+                                    onAddPage = onAddDaySheetPage,
+                                    onAddSticker = onAddSticker,
+                                    customStickers = state.customStickers,
+                                    frequentStickerTypes = state.frequentStickerTypes,
+                                    onCreateCustomSticker = onCreateCustomSticker,
+                                    onAddCustomStickerPlacement = onAddCustomStickerPlacement,
+                                    onDeleteCustomSticker = onDeleteCustomSticker,
+                                    onSkipStickerDate = onSkipStickerDate,
+                                    onStopStickerFromDate = onStopStickerFromDate,
+                                    onSetStickerRemind = onSetStickerRemind,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer {
+                                            if (!reducedMotion && progressVal < 0.999f) {
+                                                scaleX = currentScale
+                                                scaleY = currentScale
+                                                alpha = progressVal.coerceIn(0f, 1f)
+                                                transformOrigin = origin
+                                            }
+                                        },
+                                )
+                            }
                         }
                     }
 
-                    // แถบเครื่องมือด้านขวา: ปากกา 3 สี ยางลบ ย้อนกลับ; ล็อกระหว่างลากเส้น/ยางลบและกันสันมือ
-                    ToolRail(
-                        modifier = Modifier.onGloballyPositioned { coords ->
-                            toolRailBoundsInRoot = coords.boundsInRoot()
-                        },
-                        toolState = toolState,
-                        isLocked = railLocked,
-                        isStylusBlockingFinger = { timeMs ->
-                            if (state.openedDayDate != null) {
-                                daySheetStylusBlockingProvider(timeMs)
-                            } else {
-                                monthStylusBlockingProvider(timeMs)
-                            }
-                        },
-                        onSelectPen = if (showHelp) { _ -> dismissHelpByUser() } else onSelectPen,
-                        onLongPressPen = if (showHelp) { _ -> dismissHelpByUser() } else { color ->
-                            hoveredBrushSize = null
-                            onLongPressPen(color)
-                        },
-                        onDragBrushSizeMove = { posInRoot ->
-                            hoveredBrushSize = brushSizeOptionBoundsInRoot.entries
-                                .firstOrNull { (_, rect) -> rect.contains(posInRoot) }
-                                ?.key
-                        },
-                        onDragBrushSizeEnd = { committed ->
-                            val picked = hoveredBrushSize
-                            hoveredBrushSize = null
-                            if (committed && picked != null) {
-                                onSelectPenBrushSize(picked)
-                            } else if (!committed) {
-                                onDismissBrushSizePopover()
-                            }
-                        },
-                        onSelectEraser = if (showHelp) dismissHelpByUser else onSelectEraser,
-                        onUndo = if (showHelp) dismissHelpByUser else onUndo,
-                        onRedo = if (showHelp) dismissHelpByUser else onRedo,
-                        onPenCenterYInRoot = { color, centerY ->
-                            if (penCenterYsInRoot[color] != centerY) {
-                                penCenterYsInRoot = penCenterYsInRoot + (color to centerY)
-                            }
-                        },
-                    )
-                }
+                    val toolRail: @Composable () -> Unit = {
+                        // แถบเครื่องมือด้านขวา: ปากกา 3 สี ยางลบ ย้อนกลับ; ล็อกระหว่างลากเส้น/ยางลบและกันสันมือ
+                        ToolRail(
+                            modifier = Modifier.onGloballyPositioned { coords ->
+                                toolRailBoundsInRoot = coords.boundsInRoot()
+                            },
+                            toolState = toolState,
+                            isLocked = railLocked,
+                            isStylusBlockingFinger = { timeMs ->
+                                if (state.openedDayDate != null) {
+                                    daySheetStylusBlockingProvider(timeMs)
+                                } else {
+                                    monthStylusBlockingProvider(timeMs)
+                                }
+                            },
+                            onSelectPen = if (showHelp) { _ -> dismissHelpByUser() } else onSelectPen,
+                            onLongPressPen = if (showHelp) { _ -> dismissHelpByUser() } else { color ->
+                                hoveredBrushSize = null
+                                onLongPressPen(color)
+                            },
+                            onDragBrushSizeMove = { posInRoot ->
+                                hoveredBrushSize = brushSizeOptionBoundsInRoot.entries
+                                    .firstOrNull { (_, rect) -> rect.contains(posInRoot) }
+                                    ?.key
+                            },
+                            onDragBrushSizeEnd = { committed ->
+                                val picked = hoveredBrushSize
+                                hoveredBrushSize = null
+                                if (committed && picked != null) {
+                                    onSelectPenBrushSize(picked)
+                                } else if (!committed) {
+                                    onDismissBrushSizePopover()
+                                }
+                            },
+                            onSelectEraser = if (showHelp) dismissHelpByUser else onSelectEraser,
+                            onUndo = if (showHelp) dismissHelpByUser else onUndo,
+                            onRedo = if (showHelp) dismissHelpByUser else onRedo,
+                            onPenCenterYInRoot = { color, centerY ->
+                                if (penCenterYsInRoot[color] != centerY) {
+                                    penCenterYsInRoot = penCenterYsInRoot + (color to centerY)
+                                }
+                            },
+                            horizontal = isPortrait,
+                        )
+                    }
+
+                    // จอแนวตั้ง: แผ่นปฏิทินด้านบน + แถบเครื่องมือแนวนอนด้านล่าง; จอแนวนอน: แถบเครื่องมือด้านขวา
+                    if (isPortrait) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            leftPane(Modifier.weight(1f).fillMaxWidth())
+                            toolRail()
+                        }
+                    } else {
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            leftPane(Modifier.weight(1f).fillMaxHeight())
+                            toolRail()
+                        }
+                    }
 
                 if (toolState.mode == ToolMode.PEN && toolState.isBrushSizePopoverOpen && !showHelp) {
                     val selectedCenterY = penCenterYsInRoot[toolState.penColor]
@@ -782,10 +802,17 @@ fun MonthScreenContent(
                         onOptionBoundsChanged = { size, rect ->
                             brushSizeOptionBoundsInRoot = brushSizeOptionBoundsInRoot + (size to rect)
                         },
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(end = metrics.railWidth + 10.dp)
-                            .offset { IntOffset(0, topOffsetPx) }
+                        // จอแนวตั้ง: แผงลอยอยู่เหนือแถบเครื่องมือด้านล่าง; จอแนวนอน: ข้างปากกาที่เลือก
+                        modifier = if (isPortrait) {
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = metrics.railWidth + 10.dp)
+                        } else {
+                            Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(end = metrics.railWidth + 10.dp)
+                                .offset { IntOffset(0, topOffsetPx) }
+                        }
                             .onGloballyPositioned { coords ->
                                 brushSizePopoverBoundsInRoot = coords.boundsInRoot()
                                 popoverHeightPx = coords.size.height
@@ -826,6 +853,25 @@ fun MonthScreenContent(
 }
 
 internal fun isReducedMotionScale(scale: Float): Boolean = scale == 0f
+
+/** ขนาดหน้าที่ออกแบบไว้ (แท็บเล็ตแนวนอน compact) และความกว้างอ้างอิงของจอแนวตั้ง */
+private val DESIGN_LANDSCAPE_WIDTH = 960.dp
+private val DESIGN_LANDSCAPE_HEIGHT = 600.dp
+private val DESIGN_PORTRAIT_WIDTH = 700.dp
+
+/**
+ * สัดส่วนย่อทั้งหน้าเมื่อจอเล็กกว่าแบบ (เช่นมือถือ): แนวนอนเทียบ 960×600dp, แนวตั้งเทียบความกว้าง 700dp
+ * แท็บเล็ตที่ใหญ่พอได้ 1 (ไม่ย่อ) — ไม่ขยายเกินแบบ
+ */
+internal fun calendarDensityScale(width: Dp, height: Dp): Float {
+    if (width <= 0.dp || height <= 0.dp) return 1f
+    val scale = if (width >= height) {
+        minOf(width / DESIGN_LANDSCAPE_WIDTH, height / DESIGN_LANDSCAPE_HEIGHT)
+    } else {
+        width / DESIGN_PORTRAIT_WIDTH
+    }
+    return scale.coerceIn(0.5f, 1f)
+}
 
 @Composable
 private fun rememberSystemReducedMotion(context: Context): Boolean {

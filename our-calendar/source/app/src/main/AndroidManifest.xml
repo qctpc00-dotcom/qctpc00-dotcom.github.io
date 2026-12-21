@@ -55,7 +55,7 @@
             android:roundIcon="@mipmap/ic_launcher_round"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|fontScale|uiMode"
             android:resizeableActivity="false"
-            android:screenOrientation="sensorLandscape"
+            android:screenOrientation="fullUser"
             android:windowSoftInputMode="adjustResize">
             <property
                 android:name="android.window.PROPERTY_COMPAT_ALLOW_ORIENTATION_OVERRIDE"
