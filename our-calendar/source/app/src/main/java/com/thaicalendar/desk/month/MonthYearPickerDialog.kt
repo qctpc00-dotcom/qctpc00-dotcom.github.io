@@ -82,7 +82,7 @@ fun MonthYearPickerDialog(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0x9914192B))
+            .background(Color(0x99082826))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

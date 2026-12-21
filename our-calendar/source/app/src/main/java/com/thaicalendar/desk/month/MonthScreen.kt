@@ -1,5 +1,9 @@
 package com.thaicalendar.desk.month
 
+import androidx.compose.runtime.saveable.rememberSaveable
+
+import androidx.compose.runtime.CompositionLocalProvider
+
 import android.content.Context
 import android.database.ContentObserver
 import android.os.Build
@@ -209,6 +213,8 @@ fun MonthScreenContent(
     settingsOnceHintText: String? = null,
     isMultiPageCyclePaused: Boolean = false,
     multiPageCycleIntervalMs: Long = MULTI_PAGE_CYCLE_INTERVAL_MS,
+    initialRailCollapsed: Boolean = false,
+    initialShowEvents: Boolean = false,
 ) {
     val currentToolState by rememberUpdatedState(toolState)
     val currentOnDismissBrushSizePopover by rememberUpdatedState(onDismissBrushSizePopover)
@@ -219,6 +225,10 @@ fun MonthScreenContent(
     val committedBitmapCache = remember { CommittedStrokeBitmapCache() }
     var showMonthYearPicker by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
+    // แถบเครื่องมือพับเก็บ = โหมดดู (ปัดเปลี่ยนเดือนบนตารางได้) และหน้าต่างรายการวันสำคัญ
+    var railCollapsed by rememberSaveable { mutableStateOf(initialRailCollapsed) }
+    var showEvents by remember { mutableStateOf(initialShowEvents) }
+    val openEvents: () -> Unit = remember { { showEvents = true } }
     var settingsHoldProgress by remember { mutableStateOf<Float?>(null) }
     var localDrawingInProgress by remember { mutableStateOf(false) }
     var monthStylusBlockingProvider by remember { mutableStateOf<(Long) -> Boolean>({ false }) }
@@ -272,6 +282,20 @@ fun MonthScreenContent(
     val activeDayCell = openedCell ?: renderedDayCell
     val isDaySheetVisible = activeDayCell != null && (state.openedDayDate != null || daySheetProgress.value > 0f)
     val cyclePaused = isDaySheetVisible || showHelp || showMonthYearPicker || railLocked || isMultiPageCyclePaused
+    val railVisible = !railCollapsed || isDaySheetVisible
+    val openDayFromMonth: (LocalDate) -> Unit = { date ->
+        val page = displayedPageFor(
+            dateIso = date.toString(),
+            nonEmptyPagesByDate = nonEmptyPagesByDate,
+            cycleTick = cycleTick,
+            reducedMotion = reducedMotion,
+        )
+        if (onOpenDaySheetWithPage != null) {
+            onOpenDaySheetWithPage(date, page)
+        } else {
+            onOpenDaySheet(date)
+        }
+    }
 
     LaunchedEffect(hasMultiPageDay, reducedMotion, cyclePaused, multiPageCycleIntervalMs) {
         if (hasMultiPageDay && !reducedMotion && !cyclePaused && multiPageCycleIntervalMs > 0L) {
@@ -378,6 +402,7 @@ fun MonthScreenContent(
             val colors = LocalCalendarColors.current
             val themeVariant = LocalCalendarThemeVariant.current
 
+            CompositionLocalProvider(LocalOpenMonthEvents provides openEvents) {
             Box(modifier = Modifier.fillMaxSize()) {
                     val leftPane: @Composable (Modifier) -> Unit = { paneModifier ->
                         Box(
@@ -553,6 +578,27 @@ fun MonthScreenContent(
                                                         )
                                                     },
                                                 )
+
+                                                // โหมดดู (แถบเครื่องมือพับ): ปัดเปลี่ยนเดือน แตะเปิดวัน — ทับชั้นเขียนไว้
+                                                if (railCollapsed && !isDaySheetVisible && !showHelp) {
+                                                    val cellGapPxForView = with(LocalDensity.current) { metrics.cellGap.toPx() }
+                                                    val swipePx = with(LocalDensity.current) { metrics.swipeFlipThreshold.toPx() }
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .fillMaxSize()
+                                                            .viewModeGestures(
+                                                                cells = state.cells,
+                                                                rowCount = state.rowCount,
+                                                                gridSize = { gridSize },
+                                                                cellGapPx = cellGapPxForView,
+                                                                swipeThresholdPx = swipePx,
+                                                                onPrevious = onPreviousMonth,
+                                                                onNext = onNextMonth,
+                                                                onOpenDay = openDayFromMonth,
+                                                                onInteract = onUserInteraction,
+                                                            ),
+                                                    )
+                                                }
                                             }
                                         }
 
@@ -761,6 +807,10 @@ fun MonthScreenContent(
                                 }
                             },
                             horizontal = isPortrait,
+                            onCollapse = {
+                                onDismissBrushSizePopover()
+                                railCollapsed = true
+                            },
                         )
                     }
 
@@ -768,12 +818,12 @@ fun MonthScreenContent(
                     if (isPortrait) {
                         Column(modifier = Modifier.fillMaxSize()) {
                             leftPane(Modifier.weight(1f).fillMaxWidth())
-                            toolRail()
+                            if (railVisible) toolRail()
                         }
                     } else {
                         Row(modifier = Modifier.fillMaxSize()) {
                             leftPane(Modifier.weight(1f).fillMaxHeight())
-                            toolRail()
+                            if (railVisible) toolRail()
                         }
                     }
 
@@ -820,6 +870,18 @@ fun MonthScreenContent(
                     )
                 }
 
+                if (!railVisible && !showHelp) {
+                    ExpandToolsFab(
+                        onClick = {
+                            onUserInteraction()
+                            railCollapsed = false
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(20.dp),
+                    )
+                }
+
                 // ชั้นกินการแตะโปร่งใสทับทั้งหน้า (รวมแถบหัวเดือนและ tool-rail) เฉพาะตอนการ์ดเปิด
                 if (showHelp) {
                     Box(
@@ -829,6 +891,19 @@ fun MonthScreenContent(
                             .consumeAllAndDismissOnUp(dismissHelpByUser),
                     )
                 }
+            }
+
+            }
+
+            if (showEvents) {
+                MonthEventsDialog(
+                    state = state,
+                    onDismiss = { showEvents = false },
+                    onOpenDay = { date ->
+                        showEvents = false
+                        openDayFromMonth(date)
+                    },
+                )
             }
 
             if (showMonthYearPicker) {

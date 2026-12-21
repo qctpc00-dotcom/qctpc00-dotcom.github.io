@@ -4,7 +4,8 @@ import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.thaicalendar.calendar.CalendarEngine
@@ -62,7 +63,13 @@ class ScreenshotTest {
         override fun refreshIfStale(now: Instant): HolidayRefreshResult = HolidayRefreshResult.SkippedFresh(0L)
     }
 
-    private fun shoot(name: String, shortSideDp: Int, openDay: Boolean = false) {
+    private fun shoot(
+        name: String,
+        shortSideDp: Int,
+        openDay: Boolean = false,
+        viewMode: Boolean = false,
+        events: Boolean = false,
+    ) {
         val state = MonthPresenter.buildMonthState(
             displayedMonth = YearMonth.of(2026, 12),
             today = LocalDate.of(2026, 12, 21),
@@ -81,10 +88,12 @@ class ScreenshotTest {
                 reducedMotionOverride = true,
                 renderPathOverride = RenderPath.CANVAS,
                 isMultiPageCyclePaused = true,
+                initialRailCollapsed = viewMode,
+                initialShowEvents = events,
             )
         }
         rule.waitForIdle()
-        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        val bitmap = rule.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
         val dir = File(System.getProperty("user.dir"), "build/screens").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -112,4 +121,16 @@ class ScreenshotTest {
     @Test
     @Config(sdk = [29], qualifiers = "w600dp-h960dp-port-mdpi")
     fun tabletPortrait() = shoot("tablet-portrait", 600)
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w412dp-h915dp-port-xxhdpi")
+    fun phonePortraitViewMode() = shoot("phone-portrait-viewmode", 412, viewMode = true)
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w412dp-h915dp-port-xxhdpi")
+    fun phonePortraitEvents() = shoot("phone-portrait-events", 412, events = true)
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w915dp-h412dp-land-xxhdpi")
+    fun phoneLandscapeViewMode() = shoot("phone-landscape-viewmode", 412, viewMode = true)
 }

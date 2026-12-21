@@ -429,6 +429,13 @@ internal fun RowScope.ModernMonthHeaderContent(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.End,
     ) {
+        val openEvents = LocalOpenMonthEvents.current
+        if (openEvents != null && showHelpButton) {
+            EventsHeaderButton(onClick = {
+                onUserInteraction()
+                openEvents()
+            })
+        }
         if (showHelpButton) {
             HelpHeaderButton(
                 isLocked = isDrawingLocked,

@@ -860,8 +860,8 @@ private fun DaySheetPad(
                     .offset(x = 5.dp, y = 5.dp)
                     .size(width = padWidthDp, height = padHeightDp)
                     .clip(padShape)
-                    .background(Color(0xFFDCE1EE))
-                    .border(1.dp, Color(0xFFB3BBD2), padShape),
+                    .background(Color(0xFFDCEBE9))
+                    .border(1.dp, Color(0xFFAFCFCB), padShape),
             )
         }
 
@@ -993,7 +993,7 @@ private fun DaySheetPageBar(
         modifier = Modifier
             .fillMaxWidth()
             .clip(barShape)
-            .background(Color(0xFF0E164A))
+            .background(Color(0xFF053835))
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .testTag(MonthTags.DAY_SHEET_PAGE_BAR),
         verticalAlignment = Alignment.CenterVertically,
@@ -1020,7 +1020,7 @@ private fun DaySheetPageBar(
             for (pageIndex in 0 until pageCount) {
                 val isSelected = pageIndex == currentPage
                 val pillShape = RoundedCornerShape(8.dp)
-                val pillBg = if (isSelected) colors.paper else Color(0xFF233080)
+                val pillBg = if (isSelected) colors.paper else Color(0xFF13706A)
                 val pillFg = if (isSelected) colors.navy else colors.paper
                 val pillContentDesc = "แผ่นที่ ${pageIndex + 1} จาก $pageCount แผ่น"
                 Box(
@@ -1125,9 +1125,9 @@ private fun PageBarActionButton(
     val colors = LocalCalendarColors.current
     val shape = RoundedCornerShape(8.dp)
     val bg = when {
-        !enabled -> Color(0xFF1A235C)
+        !enabled -> Color(0xFF0A4A46)
         isAccent -> colors.paper
-        else -> Color(0xFF283794)
+        else -> Color(0xFF167B74)
     }
     val fg = when {
         !enabled -> colors.paper.copy(alpha = 0.4f)

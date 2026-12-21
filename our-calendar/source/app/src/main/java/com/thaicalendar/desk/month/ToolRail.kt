@@ -101,6 +101,8 @@ fun ToolRail(
     onPenCenterYInRoot: (PenColor, Float) -> Unit = { _, _ -> },
     /** true = แถบแนวนอนด้านล่าง (จอแนวตั้ง), false = แถบแนวตั้งด้านขวา (จอแนวนอน) */
     horizontal: Boolean = false,
+    /** ไม่ null = แสดงปุ่มพับเก็บแถบท้ายสุด */
+    onCollapse: (() -> Unit)? = null,
 ) {
     val metrics = LocalCalendarMetrics.current
     val colors = LocalCalendarColors.current
@@ -204,6 +206,10 @@ fun ToolRail(
                     icon = { RedoToolIcon(modifier = Modifier.size(metrics.toolIconSize)) },
                 )
             }
+        }
+
+        if (onCollapse != null) {
+            RailCollapseButton(horizontal = horizontal, onClick = onCollapse)
         }
     }
 

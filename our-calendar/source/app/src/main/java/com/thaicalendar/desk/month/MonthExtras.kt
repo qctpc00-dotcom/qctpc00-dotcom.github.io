@@ -1,0 +1,379 @@
+package com.thaicalendar.desk.month
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.thaicalendar.desk.ui.theme.CalendarFonts
+import com.thaicalendar.desk.ui.theme.LocalCalendarColors
+import com.thaicalendar.desk.ui.theme.LocalCalendarMetrics
+import com.thaicalendar.desk.ui.theme.PenToolIcon
+import java.time.LocalDate
+import kotlin.math.abs
+
+/**
+ * ส่วนเสริมหน้าเดือนของ "ปฏิทินของเรา":
+ * - ปุ่มรายการวันสำคัญบนแถบหัว + หน้าต่างรายการ
+ * - โหมดดู (พับแถบเครื่องมือ): ปัดซ้าย-ขวาบนตารางเปลี่ยนเดือน แตะช่องเปิดหน้าขยายวัน
+ * - ปุ่มพับ/กางแถบเครื่องมือ
+ */
+
+/** ตัวเปิดหน้าต่างรายการวันสำคัญ (null = ไม่แสดงปุ่มบนแถบหัว) */
+val LocalOpenMonthEvents = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** ปุ่มกลมรูปรายการ ข้างปุ่ม "?" บนแถบหัวเดือน */
+@Composable
+internal fun EventsHeaderButton(onClick: () -> Unit) {
+    val metrics = LocalCalendarMetrics.current
+    val colors = LocalCalendarColors.current
+    Box(
+        modifier = Modifier
+            .size(metrics.helpButtonTarget)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = "วันสำคัญของเดือนนี้"
+                role = Role.Button
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(metrics.helpButtonSize)
+                .clip(CircleShape)
+                .background(colors.navy),
+            contentAlignment = Alignment.Center,
+        ) {
+            ListGlyph(color = colors.paper, modifier = Modifier.size(metrics.helpButtonSize * 0.5f))
+        }
+    }
+}
+
+@Composable
+private fun ListGlyph(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val stroke = h * 0.13f
+        for (i in 0..2) {
+            val y = h * (0.18f + 0.32f * i)
+            drawCircle(color, radius = stroke * 0.75f, center = Offset(w * 0.1f, y))
+            drawLine(color, Offset(w * 0.32f, y), Offset(w * 0.98f, y), strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+    }
+}
+
+/** หนึ่งแถวในรายการวันสำคัญ */
+internal data class MonthEventRow(
+    val date: LocalDate,
+    val dayNumber: String,
+    val weekday: String,
+    val isRedDay: Boolean,
+    val lines: List<Pair<String, Boolean>>, // ข้อความ, เป็นสีแดงไหม
+)
+
+internal fun buildMonthEventRows(state: MonthUiState): List<MonthEventRow> =
+    state.cells.filterIsInstance<MonthCellUiModel.Day>().mapNotNull { cell ->
+        val lines = ArrayList<Pair<String, Boolean>>()
+        cell.fullHolidayName?.let { lines += it.trim() to cell.isFullHolidayRed }
+        if (cell.isWanPhra) lines += ("วันพระ" + (cell.lunarFullText?.let { " · $it" } ?: "")) to false
+        cell.stickers.forEach { lines += it.labelThai to false }
+        if (lines.isEmpty()) {
+            null
+        } else {
+            MonthEventRow(
+                date = cell.date,
+                dayNumber = cell.dayNumberText,
+                weekday = cell.weekdayFullText,
+                isRedDay = cell.numberTone == DayNumberTone.HOLIDAY_OR_SUNDAY_RED,
+                lines = lines,
+            )
+        }
+    }
+
+/** หน้าต่างรายการวันหยุด วันพระ และสติ๊กเกอร์ของเดือนที่ดูอยู่ — แตะแถวเพื่อเปิดหน้าขยายวัน */
+@Composable
+internal fun MonthEventsDialog(
+    state: MonthUiState,
+    onDismiss: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+) {
+    val colors = LocalCalendarColors.current
+    val rows = buildMonthEventRows(state)
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .heightIn(max = 720.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(colors.paper),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(colors.navy)
+                    .padding(horizontal = 22.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "วันสำคัญ",
+                        fontFamily = CalendarFonts.Sarabun,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = colors.paper.copy(alpha = 0.85f),
+                    )
+                    Text(
+                        text = state.thaiMonthYearTitle,
+                        fontFamily = CalendarFonts.Kanit,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 28.sp,
+                        lineHeight = 32.sp,
+                        color = colors.paper,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onDismiss)
+                        .semantics { contentDescription = "ปิด" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("✕", fontSize = 24.sp, color = colors.paper, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (rows.isEmpty()) {
+                Text(
+                    text = "เดือนนี้ไม่มีวันหยุด วันพระ หรือสติ๊กเกอร์",
+                    fontFamily = CalendarFonts.Sarabun,
+                    fontSize = 18.sp,
+                    color = colors.printInk,
+                    modifier = Modifier.padding(24.dp),
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp),
+                ) {
+                    items(rows, key = { it.date.toEpochDay() }) { row ->
+                        EventRowItem(row = row, onClick = { onOpenDay(row.date) })
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EventRowItem(row: MonthEventRow, onClick: () -> Unit) {
+    val colors = LocalCalendarColors.current
+    val accent = if (row.isRedDay) colors.red else colors.navy
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier
+                .width(64.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(accent.copy(alpha = 0.10f))
+                .border(1.5.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                .padding(vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = row.dayNumber,
+                fontFamily = CalendarFonts.Kanit,
+                fontWeight = FontWeight.Bold,
+                fontSize = 28.sp,
+                lineHeight = 30.sp,
+                color = accent,
+            )
+            Text(
+                text = row.weekday.removePrefix("วัน"),
+                fontFamily = CalendarFonts.Sarabun,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                lineHeight = 15.sp,
+                color = accent,
+                maxLines = 1,
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            row.lines.forEach { (text, red) ->
+                Text(
+                    text = text,
+                    fontFamily = CalendarFonts.Sarabun,
+                    fontWeight = if (red) FontWeight.Bold else FontWeight.Medium,
+                    fontSize = 18.sp,
+                    lineHeight = 23.sp,
+                    color = if (red) colors.red else colors.printInk,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * โหมดดู: ชั้นโปร่งใสทับตาราง — ปัดซ้าย/ขวาเปลี่ยนเดือน แตะช่องวันเปิดหน้าขยายวัน
+ * (ใช้ตอนพับแถบเครื่องมือ จึงไม่ชนกับการเขียนด้วยนิ้ว)
+ */
+internal fun Modifier.viewModeGestures(
+    cells: List<MonthCellUiModel>,
+    rowCount: Int,
+    gridSize: () -> IntSize,
+    cellGapPx: Float,
+    swipeThresholdPx: Float,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+    onInteract: () -> Unit,
+): Modifier = this.pointerInput(cells, rowCount, cellGapPx, swipeThresholdPx) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        down.consume()
+        onInteract()
+        var dx = 0f
+        var dy = 0f
+        var moved = false
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Main)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            val delta = change.positionChange()
+            dx += delta.x
+            dy += delta.y
+            if (abs(dx) > viewConfiguration.touchSlop || abs(dy) > viewConfiguration.touchSlop) moved = true
+            change.consume()
+            if (!change.pressed) break
+        }
+        if (moved) {
+            if (abs(dx) >= swipeThresholdPx && abs(dx) > abs(dy) * 1.2f) {
+                if (dx < 0) onNext() else onPrevious()
+            }
+        } else {
+            val size = gridSize()
+            if (size.width > 0 && size.height > 0 && rowCount > 0) {
+                val cellW = (size.width - cellGapPx * 6f) / 7f
+                val cellH = (size.height - cellGapPx * (rowCount - 1)) / rowCount
+                val col = (down.position.x / (cellW + cellGapPx)).toInt().coerceIn(0, 6)
+                val row = (down.position.y / (cellH + cellGapPx)).toInt().coerceIn(0, rowCount - 1)
+                val cell = cells.getOrNull(row * 7 + col)
+                if (cell is MonthCellUiModel.Day) onOpenDay(cell.date)
+            }
+        }
+    }
+}
+
+/** ปุ่มเล็กบนแถบเครื่องมือ สำหรับพับเก็บแถบ */
+@Composable
+internal fun RailCollapseButton(horizontal: Boolean, onClick: () -> Unit) {
+    val colors = LocalCalendarColors.current
+    val currentOnClick by rememberUpdatedState(onClick)
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(colors.paperEmpty)
+            .clickable { currentOnClick() }
+            .semantics {
+                contentDescription = "ซ่อนแถบเครื่องมือ (โหมดดู ปัดเปลี่ยนเดือนได้)"
+                role = Role.Button
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = if (horizontal) "⌄" else "›",
+            fontSize = 28.sp,
+            lineHeight = 28.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.navy,
+        )
+    }
+}
+
+/** ปุ่มลอย "เขียน" มุมล่างขวา ตอนแถบเครื่องมือพับอยู่ — แตะเพื่อกางแถบกลับ */
+@Composable
+internal fun ExpandToolsFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = LocalCalendarColors.current
+    Row(
+        modifier = modifier
+            .shadow(8.dp, RoundedCornerShape(32.dp))
+            .clip(RoundedCornerShape(32.dp))
+            .background(colors.navy)
+            .clickable(onClick = onClick)
+            .semantics {
+                contentDescription = "เปิดแถบเครื่องมือเขียน"
+                role = Role.Button
+            }
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(colors.paper),
+            contentAlignment = Alignment.Center,
+        ) {
+            PenToolIcon(inkColor = colors.navy, modifier = Modifier.size(24.dp))
+        }
+        Text(
+            text = "เขียน",
+            fontFamily = CalendarFonts.Sarabun,
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            color = colors.paper,
+        )
+    }
+}
