@@ -194,6 +194,9 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .tx .empty-t{opacity:.5;font-size:14px;font-family:Anuphan,sans-serif}
 .rd.flowing .status{background:var(--tbg);opacity:1;color:color-mix(in srgb,var(--tink) 62%,var(--tbg));bottom:0;padding:3px 14px calc(var(--sb) + 4px);z-index:0}
 .rd.flowing:not(.hb) .status{opacity:0}
+#menuPill{position:absolute;left:50%;bottom:calc(var(--sb) + 3px);transform:translateX(-50%);z-index:3;display:none;align-items:center;gap:6px;min-height:42px;padding:0 20px;border-radius:21px;background:var(--plum);color:#fff;font:600 15px Anuphan,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+#menuPill .i{width:19px;height:19px}.rd.hb #menuPill{display:flex}
+.rd.flowing .status{min-height:calc(var(--sb) + 48px);align-items:center}
 .wait{padding:30vh 0;text-align:center;opacity:.6;font-family:Anuphan,sans-serif;font-size:16px}
 .bb .r2{justify-content:space-between;gap:8px}
 .jump{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;font-size:15px;color:#fff;border-radius:12px}
@@ -205,7 +208,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .seg.sw button.on{border-color:var(--coral);font-weight:700}
 .adv{margin-top:12px;border-top:1px solid var(--line)}.adv summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}
 .adv summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.adv[open] summary::after{transform:rotate(-135deg)}
-#epubBox{position:absolute;left:0;right:0;top:calc(var(--st) + 52px);bottom:calc(var(--sb) + 34px);background:var(--tbg)}
+#epubBox{position:absolute;left:0;right:0;top:calc(var(--st) + 52px);bottom:calc(var(--sb) + 50px);background:var(--tbg)}
 .dim,.warm{position:absolute;inset:0;pointer-events:none;z-index:1}
 .dim{background:#000;opacity:0}.warm{background:#ff9a3c;mix-blend-mode:multiply;opacity:0}
 .status{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 4px);z-index:2;display:flex;justify-content:space-between;padding:0 14px;font-size:12px;color:var(--tink);opacity:.55;pointer-events:none;font-variant-numeric:tabular-nums;font-family:Anuphan,sans-serif}
@@ -257,7 +260,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .tg .ti img{width:100%;height:100%;object-fit:cover;display:block}
 .tg.cur .ti{border-color:var(--coral)}.tg.mkd span::after{content:" 🔖"}
 .fl{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 96px);z-index:4;background:rgba(30,22,40,.96);color:#fff;border-radius:18px;padding:4px 6px;display:flex;align-items:center;gap:0;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap;max-width:calc(100% - 12px)}
-.rd.hb .fl{bottom:calc(var(--sb) + 22px)}
+.rd.hb .fl{bottom:calc(var(--sb) + 56px)}
 .fl span{font-size:13px;padding:0 6px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .fl .ib{min-width:40px}
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 18px;border-radius:14px;z-index:99;font-size:15px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -269,6 +272,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
   <div id="epubBox" class="hide"></div>
   <div class="warm" id="warmOv"></div><div class="dim" id="dimOv"></div>
   <div class="status" id="statusLine"><span id="stL"></span><span id="stR"></span></div>
+  <button id="menuPill" aria-label="เปิดเมนู"><svg class="i"><use href="#i-toc"/></svg>เมนู</button>
   <div class="load hide" id="loading">กำลังเปิดหนังสือ…</div>
   <div class="bars tb">
     <button class="ib" id="backBtn" aria-label="กลับไปชั้นหนังสือ"><svg class="i"><use href="#i-back"/></svg></button>
@@ -332,7 +336,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
       <div class="rowc"><span class="k">ตัดเพิ่มเอง</span><input type="range" id="cropR" min="0" max="20" step="1" aria-label="ตัดขอบ"><span id="cropV"></span></div>
       <div class="rowc"><span class="k">ความคมชัด</span><input type="range" id="ctR" min="80" max="200" step="10" aria-label="ความคมชัดตัวอักษร"><span id="ctV"></span></div>
     </div>
-    <button class="tog" data-tog="tapScroll"><span>แตะขอบซ้าย/ขวาเพื่อเลื่อนหน้าจอ</span><i></i></button>
+    <button class="tog" data-tog="tapScroll"><span>แตะขอบซ้าย/ขวาเพื่อเลื่อน (ปิด = แตะตรงไหนก็เปิดเมนู)</span><i></i></button>
     <button class="tog" data-tog="anim"><span>เอฟเฟกต์พลิกหน้า</span><i></i></button>
     <button class="tog" data-tog="status"><span>แถบเวลา แบตเตอรี่ และความคืบหน้า</span><i></i></button>
     <button class="tog" data-tog="wake"><span>ไม่ให้หน้าจอดับระหว่างอ่าน</span><i></i></button>
@@ -453,6 +457,7 @@ let prefs=Object.assign({mode:'scroll',theme:'day',zoom:1,spread:true,anim:true,
   tFont:'Sarabun',tSize:22,tLine:180,tMargin:20,tPara:7,tAlign:'left',tIndent:false,
   ttsEngine:'device',devVoice:'',pitch:100,keepAlive:true,aiVoice:'Kore',aiModel:'gemini-2.5-flash-preview-tts',aiChunk:1500,aiCache:true,ttsFollow:true,
   aiStyle:'Read the following Thai text aloud as a warm, natural audiobook narrator. Use emotion that fits the story, pause naturally at punctuation, and speak character dialogue with expression:'},LS.get('prefs',{}));
+if(!prefs.v3){prefs.v3=1;prefs.tapScroll=false}
 if(!prefs.v2){prefs.v2=1;if(prefs.tSize===19)prefs.tSize=22}
 const savePrefs=()=>LS.set('prefs',prefs);
 let stats=LS.get('stats',{});
@@ -1300,12 +1305,13 @@ $('autoSlow').onclick=()=>autoSpd(-1);$('autoFast').onclick=()=>autoSpd(1);
 
 /* ---- gestures & keys ---- */
 let sx=0,sy=0,moved=false;
-view.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=false;lastAct=Date.now()});
-view.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)moved=true});
+view.addEventListener('pointerdown',e=>{sx=e.clientX;sy=ly=e.clientY;moved=false;lastAct=Date.now()});
+let ly=0;view.addEventListener('pointermove',e=>{ly=e.clientY;if(Math.abs(e.clientX-sx)>18||Math.abs(e.clientY-sy)>18)moved=true});
+$('menuPill').onclick=()=>{lastAct=Date.now();rd.classList.remove('hb')};
 let lastTouch=0,moreT=0;
 view.addEventListener('scroll',()=>{lastAct=Date.now();if(isFlow()&&!moreT)moreT=setTimeout(()=>{moreT=0;flowMore()},80)},{passive:true});
 // เริ่มเลื่อนอ่าน → ซ่อนแถบเมนูให้เห็นตัวหนังสือเต็มจอ (แตะกลางจอเพื่อเรียกกลับ)
-view.addEventListener('pointercancel',()=>{lastTouch=Date.now();if(SHEETS.every(s=>$(s).classList.contains('hide')))rd.classList.add('hb')});
+view.addEventListener('pointercancel',()=>{lastTouch=Date.now();if(SHEETS.every(s=>$(s).classList.contains('hide')))rd.classList.toggle('hb',ly<=sy)}); // เลื่อนย้อนขึ้น = เมนูกลับมา
 // จีบนิ้วเพื่อย่อ/ขยายตัวหนังสือ
 let pin=null;const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
 view.addEventListener('touchstart',e=>{lastTouch=Date.now();if(isFlow()&&e.touches.length===2)pin={d:tdist(e),s:prefs.tSize}},{passive:true});
