@@ -127,6 +127,11 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .bk .ch{display:block;font-size:14px;font-weight:600;color:var(--plum);line-height:1.35}
 .secT{font-size:16px;font-weight:600;margin:4px 0 12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fh{font-size:15px;font-weight:600;margin:14px 0 2px;line-height:1.4}
+.fi{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);min-height:48px;cursor:pointer}
+.fi input{width:22px;height:22px;accent-color:var(--plum);margin:0}.fi b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere;line-height:1.35}.fi small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.fi.has{opacity:.6;cursor:default}.fbar{position:sticky;bottom:-18px;background:var(--card);padding:12px 0 18px;margin-bottom:-18px}
+.fbar .btn{width:100%}
 .empty{border:2px dashed var(--line);border-radius:22px;padding:44px 20px;text-align:center;color:var(--mute)}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 .drop{position:fixed;inset:0;background:rgba(43,29,58,.85);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700;z-index:90}
@@ -435,6 +440,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 <div class="toast hide" id="toast"></div>
 <audio id="player" preload="auto" playsinline></audio>
 <input type="file" id="imgIn" accept="image/*" hidden>
+<input type="file" id="dirIn" webkitdirectory multiple hidden>
 <input type="file" id="bakIn" accept="application/json,.json" hidden>
 
 <script src="pdf.min.js"></script>
@@ -511,8 +517,8 @@ const rangeTxt=b=>{const r=rangeOf(b),sp=isSp(b);if(!(+b.chFrom>0)&&sp)return'�
 const niceTitle=t=>t.replace(/_/g,' ').replace(/\bI\s+m\b/g,'I’m').replace(/\s+/g,' ').trim();
 const coreTitle=t=>niceTitle(thNum(t).replace(RNG,' ').replace(/(ตอนพิเศษ|ตอนที่|ตอน(?=\s|\d|$)|บทที่|เล่มที่|เล่ม(?=\s|\d|$)|\bvol(ume)?\b\.?|\bch(apter)?s?\b\.?|\bep\b\.?|\bend\b|\bpdf\b|\(?จบ(แล้ว|เรื่อง|บริบูรณ์)?\)?(?=\s|$)|สำเนา|\bcopy\b)/gi,' ').replace(/\(\s*\d*\s*\)|\[\s*\d*\s*\]/g,' ').replace(/[\s\-–—_.,:+]*\d*[\s\-–—_.,:+(\[]*$/,''));
 const serKey=b=>(b.series?'='+b.series:coreTitle(b.title)).toLowerCase().replace(/[^\p{L}\p{M}=]/gu,'');
-function groupSeries(){const g=[];
-  for(const b of books){const k=serKey(b);if(!k)continue;
+function groupSeries(src=books){const g=[];
+  for(const b of src){const k=serKey(b);if(!k)continue;
     const hit=g.find(x=>{if(x.k===k)return true;if(k[0]==='='||x.k[0]==='=')return false;let n=0;while(n<k.length&&k[n]===x.k[n])n++;return n>=10&&n>=Math.min(k.length,x.k.length)*.8&&n>=Math.max(k.length,x.k.length)*.5});
     if(hit){hit.l.push(b);if(k.length<hit.k.length&&k[0]!=='=')hit.k=k}else g.push({k,l:[b]})}
   const out=g.filter(x=>x.l.length>1);
@@ -604,7 +610,7 @@ async function addFiles(files){
   const save=async(b,f)=>{const pi=pending.findIndex(p=>p.title===b.title&&p.pages===b.pages);
     if(pi>=0){const{id,cover,size,added,fmt,...r}=pending[pi];Object.assign(b,r);pending.splice(pi,1);toast('กู้คืนความคืบหน้าของเล่มนี้แล้ว',3000)}
     await putFile(b.id,f);await putBook(b);books.push(b);ok++};
-  for(const f of rest){try{toast(`กำลังเพิ่ม “${f.name}”…`,60000);await save(await bookFromFile(f,fmtOf(f)),f)}catch(e){console.error(e);toast(`เปิด “${f.name}” ไม่ได้: ${e.message||'ไฟล์อาจเสียหรือมีรหัสผ่าน'}`,4500)}}
+  for(const f of rest){try{toast(`กำลังเพิ่ม${rest.length>1?` ${rest.indexOf(f)+1}/${rest.length}`:''} “${f.name}”…`,600000);await save(await bookFromFile(f,fmtOf(f)),f)}catch(e){console.error(e);toast(`เปิด “${f.name}” ไม่ได้: ${e.message||'ไฟล์อาจเสียหรือมีรหัสผ่าน'}`,4500)}}
   if(imgs.length){try{toast(`กำลังรวม ${imgs.length} รูปเป็นเล่ม…`,60000);const z=new JSZip();imgs.sort((a,b)=>natCmp(a.name,b.name)).forEach((f,i)=>z.file(String(i+1).padStart(4,'0')+'-'+f.name,f));
     const blob=await z.generateAsync({type:'blob'});const name=(imgs.length>1?baseName(imgs[0].name).replace(/[\s_-]*\d+$/,'')||'การ์ตูน':baseName(imgs[0].name))+'.cbz';
     const file=new File([blob],name,{type:'application/zip'});await save(await bookFromFile(file,'cbz'),file)}catch(e){toast('รวมรูปไม่สำเร็จ',4000)}}
@@ -615,7 +621,57 @@ async function addFiles(files){
 }
 $('fileIn').onchange=e=>{addFiles(e.target.files);e.target.value=''};
 $('addLbl').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileIn').click()}};
+$('addLbl').addEventListener('click',e=>{if(e.target===$('fileIn'))return;e.preventDefault();openFinder()});
 $('q').oninput=renderLib;
+/* ---- หาหนังสือในโฟลเดอร์ของเครื่อง ---- */
+const DIRKEY='__folder',BOOK_EXT=/\.(pdf|epub|txt|cbz)$/i;
+let found=[];
+async function openFinder(){let h=null;try{h=await getFile(DIRKEY)}catch(e){}
+  openModal('เพิ่มหนังสือ',`<div class="mlist">
+  ${h&&h.name?`<button id="fdAgain"><svg class="i"><use href="#i-search"/></svg><span>ตรวจหาเล่มใหม่ในโฟลเดอร์ “${esc(h.name)}”</span></button>`:''}
+  <button id="fdPick"><svg class="i"><use href="#i-grid"/></svg>${h&&h.name?'เลือกโฟลเดอร์อื่น':'หาจากโฟลเดอร์ในเครื่อง'}</button>
+  <button id="mFile"><svg class="i"><use href="#i-plus"/></svg>เลือกไฟล์เอง</button></div>
+  <p class="lbl" style="margin:10px 0 0">เลือกโฟลเดอร์ที่เก็บนิยายครั้งเดียว แอปจะหา PDF, EPUB, TXT และ CBZ ให้ทั้งหมด รวมโฟลเดอร์ย่อย · ถ้าเลือกโฟลเดอร์ Download ไม่ได้ ให้สร้างโฟลเดอร์ย่อย เช่น “นิยาย” แล้วย้ายไฟล์ไปไว้ในนั้น</p>`)}
+async function pickFolder(){
+  if(!window.showDirectoryPicker){$('dirIn').click();return}
+  let h;try{h=await showDirectoryPicker({id:'niyai',mode:'read'})}catch(e){if(e.name!=='AbortError')toast('เปิดโฟลเดอร์นี้ไม่ได้ ลองเลือกโฟลเดอร์ย่อย หรือกด “เลือกไฟล์เอง”',5000);return}
+  try{await putFile(DIRKEY,h)}catch(e){}
+  scanFolder(h)}
+async function rescanFolder(){const h=await getFile(DIRKEY);if(!h)return pickFolder();
+  try{if(h.queryPermission&&await h.queryPermission({mode:'read'})!=='granted'&&await h.requestPermission({mode:'read'})!=='granted'){toast('ยังไม่ได้อนุญาตให้อ่านโฟลเดอร์');return}}catch(e){toast('เปิดโฟลเดอร์เดิมไม่ได้ กรุณาเลือกใหม่');return}
+  scanFolder(h)}
+let scanTok=0;
+async function scanFolder(root){const tok=++scanTok,out=[];let seen=0,fail=0;
+  openModal('กำลังหาหนังสือ',`<p class="lbl" id="fdStat">กำลังเปิดโฟลเดอร์ “${esc(root.name)}”…</p>`,()=>{if(tok===scanTok)scanTok++});
+  const walk=async(d,path,depth)=>{let it;try{it=d.values()}catch(e){fail++;return}
+    try{for await(const x of it){if(tok!==scanTok)return;if(x.name.startsWith('.'))continue;
+      if(x.kind==='directory'){if(depth<8)await walk(x,path+x.name+'/',depth+1);continue}
+      if(++seen%20===0){const s=$('fdStat');if(s)s.textContent=`ดูไปแล้ว ${seen} ไฟล์ · พบหนังสือ ${out.length} เล่ม`}
+      if(!BOOK_EXT.test(x.name))continue;
+      try{const f=await x.getFile();if(/\.txt$/i.test(x.name)&&f.size<20000)continue;out.push({title:baseName(x.name),name:x.name,path,size:f.size,h:x})}catch(e){fail++}}}catch(e){fail++}};
+  await walk(root,'',0);if(tok===scanTok)showFound(out,fail,root.name)}
+function showFound(list,fail,where){
+  const seen=new Set();found=list.filter(x=>{const k=x.size+'|'+x.title;if(seen.has(k))return false;seen.add(k);return true});
+  found.forEach((x,i)=>{x.i=i;x.has=books.some(b=>b.size===x.size)});
+  const fresh=found.filter(x=>!x.has),old=found.length-fresh.length;
+  if(!found.length){openModal('ไม่พบหนังสือ',`<p class="lbl">ไม่มีไฟล์ PDF, EPUB, TXT หรือ CBZ ในโฟลเดอร์ “${esc(where)}”${fail?` (เปิดไม่ได้ ${fail} รายการ)`:''}</p><div class="acts"><button class="btn pri" id="fdPick">เลือกโฟลเดอร์อื่น</button></div>`);return}
+  const g=groupSeries(found),inG=new Set(g.flatMap(s=>s.l)),solo=found.filter(x=>!inG.has(x)).sort((a,b)=>natCmp(a.title,b.title));
+  const row=(x,ser)=>{const t=rangeTxt(x);return`<label class="fi ${x.has?'has':''}"><input type="checkbox" data-fd="${x.i}" ${x.has?'disabled':'checked'}><span><b>${ser&&t?t:esc(niceTitle(x.title))}</b><small>${x.has?'มีในชั้นแล้ว · ':''}${ser&&t?esc(x.name)+' · ':''}${fmtMB(x.size)}${x.path?' · '+esc(x.path.slice(0,-1)):''}</small></span></label>`};
+  openModal(fresh.length?`พบเล่มใหม่ ${fresh.length} เล่ม`:'ไม่มีเล่มใหม่',`<p class="lbl" style="margin:0">ในโฟลเดอร์ “${esc(where)}”${old?` · มีในชั้นแล้ว ${old} เล่ม`:''}${fail?` · เปิดไม่ได้ ${fail} รายการ`:''}</p>
+  ${fresh.length>1?'<button class="tog on" id="fdAll"><span>เลือกทั้งหมด</span><i></i></button>':''}
+  ${g.map(s=>`<div class="fh">${esc(s.name)}</div>${s.l.map(x=>row(x,true)).join('')}`).join('')}${solo.length?`${g.length?'<div class="fh">เรื่องอื่น ๆ</div>':''}${solo.map(x=>row(x,false)).join('')}`:''}
+  ${fresh.length?'<div class="fbar"><p class="lbl" id="fdSp" style="margin:0 0 6px"></p><button class="btn pri" id="fdAdd"></button></div>':''}`);
+  countFound()}
+const pickedFound=()=>[...document.querySelectorAll('[data-fd]:checked')].map(c=>found[+c.dataset.fd]);
+async function countFound(){const b=$('fdAdd');if(!b)return;const p=pickedFound(),sz=p.reduce((a,x)=>a+x.size,0);b.textContent=p.length?`เพิ่ม ${p.length} เล่ม (${fmtMB(sz)})`:'ยังไม่ได้เลือก';b.disabled=!p.length;
+  const al=$('fdAll');if(al)al.classList.toggle('on',p.length===found.filter(x=>!x.has).length);
+  try{const e=await navigator.storage.estimate(),free=e.quota-e.usage;if($('fdSp'))$('fdSp').textContent=sz>free*.95?`พื้นที่อาจไม่พอ เหลือให้แอปใช้ราว ${fmtMB(free)}`:''}catch(e){}}
+$('mc').addEventListener('change',e=>{if(e.target.dataset.fd!=null)countFound()});
+$('mc').addEventListener('click',e=>{if(e.target.closest('#fdAll')){const on=!$('fdAll').classList.contains('on');document.querySelectorAll('[data-fd]:not(:disabled)').forEach(c=>c.checked=on);countFound()}});
+async function addFound(){const p=pickedFound();if(!p.length)return;closeModal();const fs=[];let bad=0;
+  for(const x of p){try{fs.push(x.f||await x.h.getFile())}catch(e){bad++}}
+  if(fs.length)await addFiles(fs);if(bad)toast(`เปิดไฟล์ไม่ได้ ${bad} เล่ม`,4000)}
+$('dirIn').onchange=e=>{const fs=[...e.target.files];e.target.value='';showFound(fs.filter(f=>BOOK_EXT.test(f.name)&&!(/\.txt$/i.test(f.name)&&f.size<20000)).map(f=>({title:baseName(f.name),name:f.name,path:(f.webkitRelativePath||'').split('/').slice(1,-1).map(x=>x+'/').join(''),size:f.size,f})),0,(fs[0]?.webkitRelativePath||'').split('/')[0]||'ที่เลือก')};
 $('sortSel').value=prefs.sort;$('sortSel').onchange=e=>{prefs.sort=e.target.value;savePrefs();renderLib()};
 $('chips').onclick=e=>{const c=e.target.closest('[data-chip]');if(!c)return;prefs.filter=c.dataset.chip;savePrefs();renderLib()};
 document.addEventListener('click',e=>{
@@ -629,8 +685,20 @@ addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').classList.add('hide');if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 
 /* ================= modal ================= */
+/* ปุ่มย้อนกลับของมือถือ: ปิดหน้าต่าง/แผ่นที่เปิดอยู่ → กลับชั้นหนังสือ → ออกจากแอป */
+let backN=0;
+const overlayOpen=()=>!$('modal').classList.contains('hide')||!$('thumbs').classList.contains('hide')||SHEETS.some(s=>!$(s).classList.contains('hide'));
+const readerOpen=()=>!$('rd').classList.contains('hide');
+function armBack(){const need=(readerOpen()?1:0)+(overlayOpen()?1:0);while(backN<need){backN++;history.pushState({n:backN},'')}}
+addEventListener('popstate',()=>{backN=Math.max(0,backN-1);
+  if(!$('modal').classList.contains('hide'))closeModal();
+  else if(!$('thumbs').classList.contains('hide'))$('thClose').click();
+  else if(SHEETS.some(s=>!$(s).classList.contains('hide')))hideSheets();
+  else if(readerOpen())closeBook();
+  else{history.back();return}
+  armBack()});
 let onModalClose=null;
-function openModal(title,html,onClose){$('mc').innerHTML=`<div class="mh"><h3>${esc(title)}</h3><button class="ib" data-close aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button></div>${html}`;$('modal').classList.remove('hide');onModalClose=onClose||null}
+function openModal(title,html,onClose){$('mc').innerHTML=`<div class="mh"><h3>${esc(title)}</h3><button class="ib" data-close aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button></div>${html}`;$('modal').classList.remove('hide');onModalClose=onClose||null;armBack()}
 function closeModal(){if($('modal').classList.contains('hide'))return;$('modal').classList.add('hide');const f=onModalClose;onModalClose=null;if(f)f()}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 
@@ -693,7 +761,8 @@ function setStatus(b,s){b.status=s;if(s==='done'){b.finished=b.finished||Date.no
 
 /* ---- menu ---- */
 $('menuBtn').onclick=()=>{openModal('เมนู',`<div class="mlist">
-  <button id="mFile"><svg class="i"><use href="#i-plus"/></svg>เพิ่มหนังสือจากไฟล์ในเครื่อง</button>
+  <button id="mFind"><svg class="i"><use href="#i-search"/></svg>หาหนังสือในเครื่อง</button>
+  <button id="mFile"><svg class="i"><use href="#i-plus"/></svg>เลือกไฟล์เอง</button>
   <button id="mLink"><svg class="i"><use href="#i-dl"/></svg>เพิ่มจากลิงก์ไฟล์ (PDF/EPUB/TXT/CBZ)</button>
   <button id="mStats"><svg class="i"><use href="#i-grid"/></svg>สถิติการอ่าน</button>
   <button id="mBak"><svg class="i"><use href="#i-dl"/></svg>สำรองข้อมูลการอ่าน</button>
@@ -704,6 +773,10 @@ $('menuBtn').onclick=()=>{openModal('เมนู',`<div class="mlist">
 document.addEventListener('click',async e=>{
   const id=e.target.closest('button')?.id;
   if(id==='mFile'){closeModal();$('fileIn').click()}
+  else if(id==='mFind')openFinder();
+  else if(id==='fdPick')pickFolder();
+  else if(id==='fdAgain')rescanFolder();
+  else if(id==='fdAdd')addFound();
   else if(id==='mLink')openModal('เพิ่มจากลิงก์ไฟล์',`<p class="lbl" style="margin:0">วางลิงก์ที่ชี้ไปยังไฟล์โดยตรง (ลงท้ายด้วย .pdf .epub .txt .cbz .zip) บางเว็บไม่อนุญาตให้ดึงไฟล์ ถ้าไม่สำเร็จ ให้ดาวน์โหลดลงเครื่องก่อนแล้วกด “เพิ่มหนังสือ”</p><input class="in" id="linkIn" type="url" placeholder="https://…/book.epub" style="margin-top:10px"><div class="acts"><button class="btn pri" id="linkGo">ดึงไฟล์</button></div>`)
   else if(id==='linkGo'){const u=$('linkIn').value.trim();if(!/^https?:\/\//i.test(u)){toast('ใส่ลิงก์ที่ขึ้นต้นด้วย https://');return}
     toast('กำลังดาวน์โหลด…',60000);try{const r=await fetch(u);if(!r.ok)throw 0;const bl=await r.blob();let name=decodeURIComponent(new URL(u).pathname.split('/').pop()||'book');
@@ -945,8 +1018,8 @@ function pageWidth(){const W=view.clientWidth-16,H=view.clientHeight-(prefs.mode
 
 async function openBook(id){
   cur=books.find(b=>b.id===id);if(!cur)return;
-  rd.classList.remove('hide','hb');document.body.style.overflow='hidden';$('rTitle').textContent=cur.title;$('rSub').textContent=cur.author||'';$('loading').classList.remove('hide');pagesEl.innerHTML='';
-  thumbCache=new Map();toc=null;heads=new Map();
+  rd.classList.remove('hide','hb');armBack();document.body.style.overflow='hidden';$('rTitle').textContent=cur.title;$('rSub').textContent=cur.author||'';$('loading').classList.remove('hide');pagesEl.innerHTML='';
+  thumbCache=new Map();toc=null;heads=new Map();tocJob=null;jumping=false;
   try{const f=await getFile(id);if(!f)throw new Error('ไม่พบไฟล์');
     eng=cur.fmt==='epub'?await makeEpubEngine(f):cur.fmt==='txt'?await makeTxtEngine(f):cur.fmt==='cbz'?await makeCbzEngine(f):await makePdfEngine(f);
     if(eng.fmt==='pdf'){if(cur.tmV!==2){cur.tmV=2;delete cur.textMode;delete cur.autoToc}
@@ -1052,11 +1125,11 @@ async function jumpCh(d){if(!eng||jumping)return;
 }
 /* สร้างสารบัญเองจากหัวข้อ "ตอนที่/บทที่" */
 let tocJob=null;
-async function makeToc(){const e0=eng,b=cur;if(tocJob)return;const out=[];tocJob=e0;
-  for(let n=1;n<=e0.count;n++){if(eng!==e0){tocJob=null;return}
+async function makeToc(){const e0=eng,b=cur;if(tocJob===e0)return;const out=[];tocJob=e0;
+  for(let n=1;n<=e0.count;n++){if(eng!==e0){if(tocJob===e0)tocJob=null;return}
     if(!e0.maybeHead||await e0.maybeHead(n))for(const p of(await e0.split(n)).ps)if(isCh(p))out.push({title:p,page:n,depth:0});
     if(n%25===0){const q=$('tocProg');if(q)q.textContent=`กำลังสร้างสารบัญ… หน้า ${n} / ${e0.count} · พบ ${out.length} ตอน`;await sleep(0)}if(n%400===0&&isFlow()&&e0.doc)await e0.doc.cleanup().catch(()=>{})}
-  tocJob=null;if(eng!==e0)return;b.autoToc=out;putBook(b);if(out.length)toc=out;updUI();if(!$('navSheet').classList.contains('hide'))renderNav();toast(out.length?`สร้างสารบัญแล้ว ${out.length} ตอน`:'ไม่พบหัวข้อแบบ “ตอนที่ / บทที่” ในเล่มนี้',4000)}
+  if(tocJob===e0)tocJob=null;if(eng!==e0)return;b.autoToc=out;putBook(b);if(out.length)toc=out;updUI();if(!$('navSheet').classList.contains('hide'))renderNav();toast(out.length?`สร้างสารบัญแล้ว ${out.length} ตอน`:'ไม่พบหัวข้อแบบ “ตอนที่ / บทที่” ในเล่มนี้',4000)}
 
 /* ---- epub ---- */
 async function startEpub(){
@@ -1150,7 +1223,7 @@ $('zIn').onclick=()=>zoomBy(.25);$('zOut').onclick=()=>zoomBy(-.25);
 async function lockOrient(){if(!cur)return;try{if(prefs.orient==='any')screen.orientation.unlock();else await screen.orientation.lock(prefs.orient)}catch(e){if(prefs.orient!=='any')toast('ล็อกแนวจอได้เฉพาะในแอปที่ติดตั้งแล้วหรือโหมดเต็มจอ',3500)}}
 const SHEETS=['setSheet','navSheet','findSheet','toolSheet','voiceSheet'];
 function hideSheets(){SHEETS.forEach(s=>$(s).classList.add('hide'))}
-function toggleSheet(id){const h=$(id).classList.contains('hide');hideSheets();if(h){$(id).classList.remove('hide');rd.classList.remove('hb')}return h}
+function toggleSheet(id){const h=$(id).classList.contains('hide');hideSheets();if(h){$(id).classList.remove('hide');rd.classList.remove('hb');armBack()}return h}
 $('setBtn').onclick=()=>toggleSheet('setSheet');
 $('toolBtn').onclick=()=>toggleSheet('toolSheet');
 $('findBtn').onclick=()=>{hideSheets();if(toggleSheet('findSheet'))setTimeout(()=>$('findQ').focus(),50)};
@@ -1164,7 +1237,7 @@ function renderNav(){
   const L=$('navList');
   if(navTab==='toc'){
     if(toc===null){L.innerHTML='<p class="lbl">กำลังอ่านสารบัญ…</p>';return}
-    if(!toc.length&&isFlow()&&eng.fmt==='pdf'&&!cur.autoToc){L.innerHTML=`<p class="lbl" id="tocProg">${tocJob?'กำลังสร้างสารบัญ…':`ไฟล์นี้ไม่มีสารบัญมาให้ แอปสร้างให้ได้จากหัวข้อ “ตอนที่ / บทที่” ในเล่ม${eng.count>5000?' เล่มนี้ยาว จะใช้เวลาหลายนาที อ่านต่อระหว่างรอได้ แต่อย่าปิดเล่ม':''}`}</p>${tocJob?'':'<button class="btn pri" id="tocMake">สร้างสารบัญ</button>'}`;return}
+    if(!toc.length&&isFlow()&&eng.fmt==='pdf'&&!cur.autoToc){L.innerHTML=`<p class="lbl" id="tocProg">${tocJob===eng?'กำลังสร้างสารบัญ…':`ไฟล์นี้ไม่มีสารบัญมาให้ แอปสร้างให้ได้จากหัวข้อ “ตอนที่ / บทที่” ในเล่ม${eng.count>5000?' เล่มนี้ยาว จะใช้เวลาหลายนาที อ่านต่อระหว่างรอได้ แต่อย่าปิดเล่ม':''}`}</p>${tocJob===eng?'':'<button class="btn pri" id="tocMake">สร้างสารบัญ</button>'}`;return}
     if(!toc.length){L.innerHTML=`<p class="lbl">ไฟล์นี้ไม่มีสารบัญ${eng.fmt==='txt'?' (แอปหาหัวข้อแบบ “บทที่ / ตอนที่ / Chapter” ไม่พบ)':''} ใช้ ${isPaged()?'<b>ภาพรวมหน้า</b> (ซ้ายล่าง) หรือ':''} คั่นหน้าต้นบทเพื่อทำสารบัญของคุณเองในแท็บ “ที่คั่น & โน้ต”</p>`;return}
     const ch=chapterOf(page);
     L.innerHTML=toc.map((t,i)=>`<button class="it ${t===ch?'cur':''}" data-ti="${i}" style="padding-left:${6+t.depth*16}px">${esc(t.title)}<span class="pgn">${isEpub()?'':t.page||''}</span></button>`).join('');
@@ -1202,7 +1275,7 @@ $('findList').onclick=e=>{const g=e.target.closest('[data-go]');if(g){hideSheets
 
 /* ---- thumbnails ---- */
 let thIO=null;
-$('thumbBtn').onclick=()=>{if(!isPaged())return;hideSheets();const T=$('tgrid');$('thumbs').classList.remove('hide');
+$('thumbBtn').onclick=()=>{if(!isPaged())return;hideSheets();const T=$('tgrid');$('thumbs').classList.remove('hide');armBack();
   T.style.setProperty('--ar',1/eng.ratio);const mk=new Set(cur.marks.map(m=>m.p));
   T.innerHTML=Array.from({length:eng.count},(_,i)=>`<button class="tg ${i+1===page?'cur':''} ${mk.has(i+1)?'mkd':''}" data-go="${i+1}" data-n="${i+1}"><span class="ti">${thumbCache.has(i+1)?`<img src="${thumbCache.get(i+1)}" alt="">`:''}</span><span>${i+1}</span></button>`).join('');
   if(thIO)thIO.disconnect();
