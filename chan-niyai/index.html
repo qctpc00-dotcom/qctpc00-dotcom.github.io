@@ -170,7 +170,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .rd[data-t=night] .pg canvas,.rd[data-t=black] .pg canvas{filter:invert(.9) hue-rotate(180deg) brightness(.95) contrast(var(--ct,1))}
 .rd[data-t=black] .pg canvas{filter:invert(1) hue-rotate(180deg) contrast(var(--ct,1))}
 .rd.cbz .pg canvas,.rd.cbz .pg img{filter:none!important;mix-blend-mode:normal!important}
-.view{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.view{flex:1;overflow:auto;overflow-anchor:none;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .rd.epub .view{overflow:hidden}
 .pages{margin:0 auto;width:max-content;min-width:100%;padding:calc(var(--st) + 64px) 8px calc(var(--sb) + 120px);display:flex;flex-direction:column;align-items:center;gap:10px}
 .rd.nogap .pages{gap:0}.rd.nogap .pg{box-shadow:none}
@@ -185,13 +185,26 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 /* text reflow */
 .flow{width:min(100%,var(--tw,760px));margin:0 auto;padding:calc(var(--st) + 66px) var(--tm,20px) calc(var(--sb) + 140px);color:var(--tink);font-family:var(--tf,Sarabun),"Noto Sans Thai",sans-serif;font-size:var(--ts,19px);line-height:var(--tl,1.8)}
 .rd .view:has(.flow){background:var(--tbg)}
-.tx{min-height:var(--est,60vh);scroll-margin-top:70px}
+.tx{scroll-margin-top:70px}
 .tx p{margin:0 0 var(--tp,.7em);text-align:var(--ta,left);text-indent:var(--ti,0);overflow-wrap:anywhere}
 .tx h3{font-size:1.25em;line-height:1.35;margin:1.4em 0 .8em;text-indent:0}
 .tx .pm{display:flex;align-items:center;gap:10px;color:color-mix(in srgb,var(--tink) 45%,transparent);font-size:12px;margin:18px 0 12px;font-family:Anuphan,sans-serif}
 .tx .pm::before,.tx .pm::after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
 .tx.reading{background:color-mix(in srgb,var(--coral) 9%,transparent);border-radius:10px;box-shadow:0 0 0 10px color-mix(in srgb,var(--coral) 9%,transparent)}
 .tx .empty-t{opacity:.5;font-size:14px;font-family:Anuphan,sans-serif}
+.rd.flowing .status{background:var(--tbg);opacity:1;color:color-mix(in srgb,var(--tink) 62%,var(--tbg));bottom:0;padding:3px 14px calc(var(--sb) + 4px)}
+.rd.flowing:not(.hb) .status{opacity:0}
+.wait{padding:30vh 0;text-align:center;opacity:.6;font-family:Anuphan,sans-serif;font-size:16px}
+.bb .r2{justify-content:space-between;gap:8px}
+.jump{display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;font-size:15px;color:#fff;border-radius:12px}
+.jump:active{background:rgba(255,255,255,.14)}
+.szr{display:flex;align-items:center;gap:8px}.szr button{flex:none;width:60px;min-height:50px;background:var(--soft);font-weight:600;border-radius:14px}
+.szr input{flex:1;min-width:0;accent-color:var(--plum);min-height:44px}.szr span{min-width:44px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.seg.sw button{min-height:52px;border:2px solid transparent;font-size:13px}
+.seg.sw [data-v=day]{background:#fbfaf7;color:#1d1626;border-color:#ddd6e2}.seg.sw [data-v=sepia]{background:#f4e8cc;color:#3b2a14}.seg.sw [data-v=green]{background:#d9ecd6;color:#1f3320}.seg.sw [data-v=night]{background:#16131b;color:#cfc8d8}.seg.sw [data-v=black]{background:#000;color:#b8b2c0}
+.seg.sw button.on{border-color:var(--coral);font-weight:700}
+.adv{margin-top:12px;border-top:1px solid var(--line)}.adv summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer;list-style:none}
+.adv summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.adv[open] summary::after{transform:rotate(-135deg)}
 #epubBox{position:absolute;left:0;right:0;top:calc(var(--st) + 52px);bottom:calc(var(--sb) + 34px);background:var(--tbg)}
 .dim,.warm{position:absolute;inset:0;pointer-events:none;z-index:1}
 .dim{background:#000;opacity:0}.warm{background:#ff9a3c;mix-blend-mode:multiply;opacity:0}
@@ -247,7 +260,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .rd.hb .fl{bottom:calc(var(--sb) + 22px)}
 .fl span{font-size:13px;padding:0 6px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
 .fl .ib{min-width:40px}
-.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 18px;border-radius:14px;z-index:99;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 18px;border-radius:14px;z-index:99;font-size:15px;width:max-content;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:16px}
 .vtag{display:inline-block;font-size:11px;font-weight:700;background:var(--coral);color:#1a0d07;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
 </style>
@@ -261,63 +274,70 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
     <button class="ib" id="backBtn" aria-label="กลับไปชั้นหนังสือ"><svg class="i"><use href="#i-back"/></svg></button>
     <div class="tt"><b id="rTitle"></b><span id="rSub"></span></div>
     <button class="ib" id="navBtn" aria-label="สารบัญและที่คั่น"><svg class="i"><use href="#i-toc"/></svg></button>
-    <button class="ib" id="findBtn" aria-label="ค้นหาในเล่ม"><svg class="i"><use href="#i-search"/></svg></button>
     <button class="ib" id="markBtn" aria-label="คั่นหน้านี้"><svg class="i"><use href="#i-mark"/></svg></button>
     <button class="ib" id="setBtn" aria-label="ตั้งค่าการแสดงผล"><svg class="i"><use href="#i-aa"/></svg></button>
     <button class="ib" id="toolBtn" aria-label="เครื่องมือ"><svg class="i"><use href="#i-dots"/></svg></button>
   </div>
   <div class="bars bb">
-    <div class="r">
+    <div class="r"><input type="range" id="slider" min="1" max="1" value="1" aria-label="เลื่อนไปหน้า"></div>
+    <div class="r r2">
+      <button class="jump" id="prevBtn"><svg class="i"><use href="#i-back"/></svg><span id="prevL">ตอนก่อน</span></button>
       <button class="ib" id="thumbBtn" aria-label="ภาพรวมหน้า เลือกหน้า"><svg class="i"><use href="#i-grid"/></svg></button>
-      <button class="ib" id="prevBtn" aria-label="หน้าก่อน"><svg class="i"><use href="#i-back"/></svg></button>
-      <input type="range" id="slider" min="1" max="1" value="1" aria-label="เลื่อนไปหน้า">
       <button class="pn" id="pn" aria-label="พิมพ์เลขหน้าเพื่อไปหน้านั้น">1 / 1</button>
-      <button class="ib" id="nextBtn" aria-label="หน้าถัดไป"><svg class="i"><use href="#i-next"/></svg></button>
+      <button class="jump" id="nextBtn"><span id="nextL">ตอนถัดไป</span><svg class="i"><use href="#i-next"/></svg></button>
     </div>
     <div class="eta" id="eta"></div>
   </div>
 
   <div class="sheet hide" id="setSheet">
-    <div data-for="paged">
-      <h4>รูปแบบการอ่าน</h4>
-      <div class="seg" data-pref="mode"><button data-v="scroll">เลื่อนต่อเนื่อง</button><button data-v="single">ทีละหน้า</button></div>
-      <button class="tog" data-tog="spread"><span>สองหน้าคู่เมื่อจอแนวนอน</span><i></i></button>
-      <button class="tog" data-tog="gap"><span>เว้นช่องระหว่างหน้า (ปิด = แบบเว็บตูน)</span><i></i></button>
+    <div data-for="pdf">
+      <h4>วิธีแสดงหน้า</h4>
+      <div class="seg" id="pdfView"><button data-v="text">ตัวหนังสือ อ่านง่าย</button><button data-v="img">หน้าเดิมใน PDF</button></div>
     </div>
-    <div data-for="epub">
-      <h4>รูปแบบการอ่าน</h4>
-      <div class="seg" data-pref="epubFlow"><button data-v="paginated">พลิกทีละหน้า</button><button data-v="scrolled-doc">เลื่อนต่อเนื่อง</button></div>
-    </div>
-    <button class="tog" data-tog="anim"><span>เอฟเฟกต์พลิกหน้า</span><i></i></button>
-    <button class="tog" data-tog="tapScroll"><span>แตะขอบซ้าย/ขวาเพื่อเลื่อนหน้าจอ (โหมดเลื่อน)</span><i></i></button>
-    <h4>สีพื้น</h4>
-    <div class="seg" data-pref="theme"><button data-v="day">กลางวัน</button><button data-v="sepia">ซีเปีย</button><button data-v="green">ถนอมตา</button><button data-v="night">กลางคืน</button><button data-v="black">ดำ</button></div>
     <div data-for="text">
-      <h4>ตัวอักษร (โหมดข้อความ)</h4>
+      <h4>ขนาดตัวหนังสือ</h4>
+      <div class="szr"><button id="szDn" aria-label="ตัวเล็กลง" style="font-size:17px">ก−</button><input type="range" id="tsR" min="14" max="40" step="1" aria-label="ขนาดตัวอักษร"><button id="szUp" aria-label="ตัวใหญ่ขึ้น" style="font-size:24px">ก+</button><span id="tsV"></span></div>
+    </div>
+    <div data-for="paged">
+      <h4>ขนาดหน้า</h4>
+      <div class="zm"><button id="zOut" aria-label="ย่อ">−</button><span id="zv">100%</span><button id="zIn" aria-label="ขยาย">+</button></div>
+    </div>
+    <h4>สีพื้น</h4>
+    <div class="seg sw" data-pref="theme"><button data-v="day">กลางวัน</button><button data-v="sepia">ซีเปีย</button><button data-v="green">ถนอมตา</button><button data-v="night">กลางคืน</button><button data-v="black">ดำ</button></div>
+    <div data-for="text">
+      <h4>แบบตัวอักษร</h4>
       <select id="fontSel" aria-label="แบบตัวอักษร"><option value="Sarabun">สารบรรณ (Sarabun)</option><option value="Noto Serif Thai">มีหัว (Noto Serif Thai)</option><option value="Pridi">ปรีดี (Pridi)</option><option value="Anuphan">อนุพันธ์ (Anuphan)</option><option value="Mali">มะลิ (Mali)</option><option value="K2D">K2D</option></select>
-      <div class="rowc"><span class="k">ขนาด</span><input type="range" id="tsR" min="14" max="34" step="1" aria-label="ขนาดตัวอักษร"><span id="tsV"></span></div>
-      <div class="rowc"><span class="k">ระยะบรรทัด</span><input type="range" id="tlR" min="130" max="250" step="10" aria-label="ระยะบรรทัด"><span id="tlV"></span></div>
+      <div class="rowc" style="margin-top:8px"><span class="k">ระยะบรรทัด</span><input type="range" id="tlR" min="130" max="250" step="10" aria-label="ระยะบรรทัด"><span id="tlV"></span></div>
+    </div>
+    <h4>แสงหน้าจอ</h4>
+    <div class="rowc"><span class="k">สว่าง</span><input type="range" id="brightR" min="30" max="100" step="5" aria-label="ความสว่าง"><span id="brightV"></span></div>
+    <div class="rowc"><span class="k">แสงอุ่น</span><input type="range" id="warmR" min="0" max="100" step="5" aria-label="แสงอุ่น ลดแสงสีฟ้า"><span id="warmV"></span></div>
+    <details class="adv"><summary>ตั้งค่าเพิ่มเติม</summary>
+    <div data-for="text">
       <div class="rowc"><span class="k">ขอบซ้ายขวา</span><input type="range" id="tmR" min="4" max="60" step="2" aria-label="ขอบซ้ายขวา"><span id="tmV"></span></div>
       <div class="rowc"><span class="k">ระยะย่อหน้า</span><input type="range" id="tpR" min="0" max="20" step="1" aria-label="ระยะย่อหน้า"><span id="tpV"></span></div>
       <div class="seg" data-pref="tAlign"><button data-v="left">ชิดซ้าย</button><button data-v="justify">เต็มบรรทัด</button></div>
       <button class="tog" data-tog="tIndent"><span>เยื้องต้นย่อหน้า</span><i></i></button>
     </div>
-    <h4>ความสว่าง / แสงอุ่น</h4>
-    <div class="rowc"><span class="k">☀ สว่าง</span><input type="range" id="brightR" min="30" max="100" step="5" aria-label="ความสว่าง"><span id="brightV"></span></div>
-    <div class="rowc"><span class="k">🔥 แสงอุ่น</span><input type="range" id="warmR" min="0" max="100" step="5" aria-label="แสงอุ่น ลดแสงสีฟ้า"><span id="warmV"></span></div>
+    <div data-for="paged">
+      <div class="seg" data-pref="mode"><button data-v="scroll">เลื่อนต่อเนื่อง</button><button data-v="single">ทีละหน้า</button></div>
+      <button class="tog" data-tog="spread"><span>สองหน้าคู่เมื่อจอแนวนอน</span><i></i></button>
+      <button class="tog" data-tog="gap"><span>เว้นช่องระหว่างหน้า (ปิด = แบบเว็บตูน)</span><i></i></button>
+    </div>
+    <div data-for="epub">
+      <div class="seg" data-pref="epubFlow"><button data-v="paginated">พลิกทีละหน้า</button><button data-v="scrolled-doc">เลื่อนต่อเนื่อง</button></div>
+    </div>
     <div data-for="pdfimg">
-      <h4>ภาพหน้า PDF</h4>
-      <div class="rowc"><span class="k">ตัดขอบ</span><input type="range" id="cropR" min="0" max="20" step="1" aria-label="ตัดขอบ"><span id="cropV"></span></div>
+      <button class="tog" data-tog="autoTrim"><span>ตัดขอบว่างซ้ายขวาอัตโนมัติ ให้ตัวใหญ่ขึ้น</span><i></i></button>
+      <div class="rowc"><span class="k">ตัดเพิ่มเอง</span><input type="range" id="cropR" min="0" max="20" step="1" aria-label="ตัดขอบ"><span id="cropV"></span></div>
       <div class="rowc"><span class="k">ความคมชัด</span><input type="range" id="ctR" min="80" max="200" step="10" aria-label="ความคมชัดตัวอักษร"><span id="ctV"></span></div>
     </div>
-    <div data-for="paged">
-      <h4>ขนาด</h4>
-      <div class="zm"><button id="zOut" aria-label="ย่อ">−</button><span id="zv">100%</span><button id="zIn" aria-label="ขยาย">+</button></div>
-    </div>
-    <h4>หน้าจอ</h4>
+    <button class="tog" data-tog="tapScroll"><span>แตะขอบซ้าย/ขวาเพื่อเลื่อนหน้าจอ</span><i></i></button>
+    <button class="tog" data-tog="anim"><span>เอฟเฟกต์พลิกหน้า</span><i></i></button>
     <button class="tog" data-tog="status"><span>แถบเวลา แบตเตอรี่ และความคืบหน้า</span><i></i></button>
     <button class="tog" data-tog="wake"><span>ไม่ให้หน้าจอดับระหว่างอ่าน</span><i></i></button>
     <div class="seg" data-pref="orient" style="margin-top:8px"><button data-v="any">หมุนจออัตโนมัติ</button><button data-v="portrait">ล็อกแนวตั้ง</button><button data-v="landscape">ล็อกแนวนอน</button></div>
+    </details>
   </div>
 
   <div class="sheet tall hide" id="navSheet">
@@ -333,9 +353,9 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 
   <div class="sheet hide" id="toolSheet">
     <div class="mlist">
+      <button id="findBtn"><svg class="i"><use href="#i-search"/></svg>ค้นหาในเล่ม</button>
       <button id="ttsBtn"><svg class="i"><use href="#i-speak"/></svg>อ่านออกเสียง (เล่นต่อได้เมื่อปิดจอ)</button>
       <button id="autoBtn"><svg class="i"><use href="#i-scroll"/></svg>เลื่อนหน้าอัตโนมัติ</button>
-      <button id="textModeBtn"><svg class="i"><use href="#i-text"/></svg><span id="textModeLbl">โหมดข้อความ (ปรับฟอนต์ได้)</span></button>
       <button id="rtlBtn"><svg class="i"><use href="#i-rtl"/></svg><span id="rtlLbl">อ่านขวาไปซ้าย (มังงะ)</span></button>
       <button id="fsBtn"><svg class="i"><use href="#i-full"/></svg>เต็มจอ</button>
       <button id="coverBtn"><svg class="i"><use href="#i-img"/></svg>ใช้หน้านี้เป็นปกหนังสือ</button>
@@ -429,10 +449,11 @@ async function audDelPrefix(p){if(!db){for(const k of[...mem.audio.keys()])if(k.
 const delBook=id=>db?Promise.all([op('books','readwrite',s=>s.delete(id)),op('files','readwrite',s=>s.delete(id)),audDelPrefix(id+'|')]):(mem.books.delete(id),mem.files.delete(id),Promise.resolve());
 const LS={get(k,d){try{const v=localStorage.getItem('cn_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('cn_'+k,JSON.stringify(v))}catch(e){}}};
 let prefs=Object.assign({mode:'scroll',theme:'day',zoom:1,spread:true,anim:true,crop:0,bright:100,warm:0,wake:true,sort:'recent',filter:'all',ttsRate:1,autoPx:40,autoSec:30,
-  gap:true,tapScroll:true,contrast:100,status:true,orient:'any',epubFlow:'paginated',
-  tFont:'Sarabun',tSize:19,tLine:180,tMargin:20,tPara:7,tAlign:'left',tIndent:false,
+  gap:true,tapScroll:true,contrast:100,autoTrim:true,status:true,orient:'any',epubFlow:'paginated',
+  tFont:'Sarabun',tSize:22,tLine:180,tMargin:20,tPara:7,tAlign:'left',tIndent:false,
   ttsEngine:'device',devVoice:'',pitch:100,keepAlive:true,aiVoice:'Kore',aiModel:'gemini-2.5-flash-preview-tts',aiChunk:1500,aiCache:true,ttsFollow:true,
   aiStyle:'Read the following Thai text aloud as a warm, natural audiobook narrator. Use emotion that fits the story, pause naturally at punctuation, and speak character dialogue with expression:'},LS.get('prefs',{}));
+if(!prefs.v2){prefs.v2=1;if(prefs.tSize===19)prefs.tSize=22}
 const savePrefs=()=>LS.set('prefs',prefs);
 let stats=LS.get('stats',{});
 const norm=b=>Object.assign({fmt:'pdf',author:'',desc:'',shelf:'',status:'unread',fav:false,marks:[],secs:0,pread:0,page:1,read:0,publisher:'',year:'',cats:''},b);
@@ -659,14 +680,32 @@ function paginateTxt(t,target=1800){
   return{pages,toc};
 }
 const thaiEnd=/[฀-๿]$/,thaiStart=/^[฀-๿]/;
-function linesToParas(raw){
-  const lines=raw.split('\n').map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s&&!/^[-–—\s]*[\d๐-๙]{1,4}[-–—\s]*$/.test(s)&&!/^(หน้า|page)\s*[\d๐-๙]+(\s*(\/|of|จาก)\s*[\d๐-๙]+)?$/i.test(s));
-  if(!lines.length)return[];
-  const maxLen=Math.max(...lines.map(l=>l.length));const out=[];let p='';
-  lines.forEach((l,i)=>{if(!p)p=l;else p+=(thaiEnd.test(p)&&thaiStart.test(l)?'':' ')+l;
-    const short=l.length<maxLen*.72,end=/[.!?。”"'…\)\]」』]$/.test(l);
-    if((short&&(end||l.length<maxLen*.5))||CH_RE.test(l)||i===lines.length-1){out.push(p);p=''}});
-  if(p)out.push(p);return out;
+/* แก้ตัวอักษรไทยที่ดึงจาก PDF: รหัสเฉพาะฟอนต์ (PUA), สระ/วรรณยุกต์สลับที่, ช่องว่างคั่นก่อนสระ */
+const PUA='ฐ\u0E34\u0E35\u0E36\u0E37\u0E48\u0E49\u0E4A\u0E4B\u0E4C\u0E48\u0E49\u0E4A\u0E4B\u0E4Cญ\u0E31\u0E4D\u0E47\u0E48\u0E49\u0E4A\u0E4B\u0E4C\u0E38\u0E39\u0E3A';
+const fixThai=t=>t.replace(/[\uF700-\uF71A]/g,c=>PUA[c.charCodeAt(0)-0xF700]).replace(/[\u0000-\u0008\u000B-\u001F\u200B\u00AD\uFEFF]/g,'')
+  .replace(/ +(?=[\u0E30-\u0E3A\u0E45\u0E47-\u0E4E])/g,'').replace(/([\u0E48-\u0E4C])([\u0E31\u0E34-\u0E3A])/g,'$2$1')
+  .replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g,'$1\u0E33').replace(/([\u0E48-\u0E4B])\u0E4D\u0E32/g,'$1\u0E33').replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g,'$1');
+const PNUM=/^[-–—\s]*[\d๐-๙]{1,5}[-–—\s]*$|^(หน้า|page)\s*[\d๐-๙]+(\s*(\/|of|จาก)\s*[\d๐-๙]+)?$/i;
+const isCh=l=>l.length<80&&CH_RE.test(l);
+/* จัดย่อหน้าจากตำแหน่งบรรทัดจริงในหน้า: ช่องไฟระหว่างบรรทัดที่กว้างกว่าปกติ หรือย่อหน้าเยื้อง = ขึ้นย่อหน้าใหม่ */
+function itemsToParas(items){
+  const L=[];let c=null;
+  for(const it of items){const x=it.transform[4],y=it.transform[5],h=it.height||Math.abs(it.transform[3])||12;
+    if(it.str.trim()){if(!c||Math.abs(y-c.y)>c.h*.6){c={t:'',x0:x,x1:x,y,h};L.push(c)}
+      c.t+=it.str;c.x0=Math.min(c.x0,x);c.x1=Math.max(c.x1,x+(it.width||0));c.h=Math.max(c.h,h)}
+    else if(c&&it.str&&Math.abs(y-c.y)<=c.h*.6)c.t+=' '}
+  const ln=L.map(l=>{const f=fixThai(l.t).replace(/\s+/g,' ');return{...l,t:f.trim(),sp:/ $/.test(f)}}).filter(l=>l.t&&!PNUM.test(l.t));
+  if(!ln.length)return{ps:[],open:false};
+  const left=Math.min(...ln.map(l=>l.x0)),right=Math.max(...ln.map(l=>l.x1)),W=Math.max(1,right-left),maxLen=Math.max(...ln.map(l=>l.t.length));
+  const st=ln.slice(1).map((l,i)=>ln[i].y-l.y),ok=st.filter((d,i)=>d>ln[i+1].h*.8);
+  const base=Math.min(ok.length?Math.min(...ok):Infinity,ln[0].h*1.9),gap=st.map(d=>d>base*1.35||d<0),byGap=gap.some(Boolean);
+  const ps=[];let p='',sp=false;
+  ln.forEach((l,i)=>{const pr=ln[i-1];
+    if(pr){const short=pr.t.length<maxLen*.72,end=/[.!?。”"'…)\]」』]$/.test(pr.t);
+      if(gap[i-1]||isCh(l.t)||isCh(pr.t)||l.x0>left+l.h*1.2&&pr.x0<left+pr.h*.6||(!byGap&&short&&(end||pr.t.length<maxLen*.5))){ps.push(p);p=''}}
+    p=p?p+(sp||!(thaiEnd.test(p)&&thaiStart.test(l.t))?' ':'')+l.t:l.t;sp=l.sp});
+  ps.push(p);const z=ln[ln.length-1];
+  return{ps,open:(z.x1-left)/W>.8&&!isCh(z.t)&&!/[.!?。”"…]$/.test(z.t)};
 }
 function chunkText(t,max){const out=[];const parts=t.split(/(?<=[\n])|(?<= )/);let c='';
   for(const w of parts){if((c+w).length>max&&c.trim()){out.push(c.trim());c=w}else c+=w}if(c.trim())out.push(c.trim());
@@ -681,20 +720,45 @@ const isSpread=()=>isPaged()&&prefs.mode==='single'&&prefs.spread&&view.clientWi
 const step=()=>isSpread()?2:1;
 
 /* ---- engines ---- */
-async function makePdfEngine(f,textMode){
+/* ช่วงแนวนอนที่มีหมึกจริงในหน้า (สัดส่วนขอบว่างซ้าย/ขวา) */
+function inkSpan(src){const W=300,H=Math.max(1,Math.round(src.height*W/src.width));let c=src;if(src.width!==W){c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,W,H)}
+  const h=c.height,d=c.getContext('2d').getImageData(0,0,W,h).data;let a=W,b=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i]+d[i+1]+d[i+2]<600){if(x<a)a=x;if(x>b)b=x}}
+  return b<0?null:{l:a/W,r:1-(b+1)/W}}
+async function makePdfEngine(f){
   const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
   const v=(await doc.getPage(1)).getViewport({scale:1});const tcache=new Map();
-  const e={fmt:'pdf',kind:textMode?'flow':'paged',count:doc.numPages,ratio:v.height/v.width,doc,
+  const e={fmt:'pdf',kind:'paged',count:doc.numPages,ratio:v.height/v.width,doc,
     async draw(n,el){const tok=String(Math.random());el.dataset.tok=tok;
       try{const p=await doc.getPage(n);const v0=p.getViewport({scale:1});const w=el.clientWidth||pageWidth();
-        const cs=1/(1-2*prefs.crop/100);let s=w/v0.width*Math.min(devicePixelRatio||1,2.5)*cs;const area=v0.width*v0.height*s*s;if(area>14e6)s*=Math.sqrt(14e6/area);
+        const T=prefs.autoTrim&&!prefs.crop&&e.trim||null;const cs=T?1/(1-T.l-T.r):1/(1-2*prefs.crop/100);let s=w/v0.width*Math.min(devicePixelRatio||1,2.5)*cs;const area=v0.width*v0.height*s*s;if(area>14e6)s*=Math.sqrt(14e6/area);
         const vp=p.getViewport({scale:s});const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
         const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
-        if(el.dataset.tok!==tok)return;el.style.aspectRatio=v0.width+'/'+v0.height;el.replaceChildren(c);el.dataset.done='1'}
+        if(el.dataset.tok!==tok)return;let out=c,ar=v0.width;
+        if(T){const m=inkSpan(c);if(!m||m.l>=T.l&&m.r>=T.r){out=document.createElement('canvas');out.width=Math.round(c.width*(1-T.l-T.r));out.height=c.height;out.getContext('2d').drawImage(c,-Math.round(c.width*T.l),0);ar=v0.width*(1-T.l-T.r);c.width=0}}
+        el.style.aspectRatio=ar+'/'+v0.height;el.replaceChildren(out);el.dataset.done='1'}
       catch(err){if(el.dataset.tok===tok)el.innerHTML='<span class="n">แสดงหน้านี้ไม่ได้</span>'}},
-    async rawText(n){if(tcache.has(n))return tcache.get(n);let t='';try{const tc=await(await doc.getPage(n)).getTextContent();t=tc.items.map(i=>i.str+(i.hasEOL?'\n':'')).join('')}catch(err){}tcache.set(n,t);return t},
-    async paras(n){return linesToParas(await e.rawText(n))},
+    // หาขอบว่างซ้าย-ขวาที่ทุกหน้าตัวอย่างมีเหมือนกัน
+    async findTrim(at){const N=doc.numPages;let l=1,r=1,k=0;for(const n of new Set([at,at+1,at+2,...[.2,.4,.6,.8].map(q=>Math.ceil(N*q))])){if(n<2||n>N)continue;
+        try{const p=await doc.getPage(n),v=p.getViewport({scale:1}),vp=p.getViewport({scale:300/v.width}),c=document.createElement('canvas');c.width=300;c.height=Math.ceil(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,c.height);await p.render({canvasContext:x,viewport:vp}).promise;
+          const m=inkSpan(c);if(m&&(m.l>.02||m.r>.02)){l=Math.min(l,m.l);r=Math.min(r,m.r);k++}}catch(err){}}
+      if(!k)return;l=Math.max(0,l-.025);r=Math.max(0,r-.025);if(l+r>.04&&l+r<.7){e.trim={l,r}}},
+    async split(n){if(n<1||n>doc.numPages)return{ps:[],open:false};if(tcache.has(n))return tcache.get(n);
+      const r=(async()=>{try{const p=await doc.getPage(n);const tc=await p.getTextContent();p.cleanup();return itemsToParas(tc.items)}catch(err){return{ps:[],open:false}}})();tcache.set(n,r);return r},
+    // ประโยคที่ถูกตัดข้ามหน้า PDF ให้ต่อเป็นย่อหน้าเดียวกัน (ย้ายส่วนต้นของหน้าถัดไปมาต่อท้ายหน้านี้)
+    async paras(n){const[a,b,c]=await Promise.all([e.split(n-1),e.split(n),e.split(n+1)]);const pull=(x,y)=>x.open&&x.ps.length&&y.ps.length>1&&!isCh(y.ps[0]);
+      const ps=b.ps.slice(pull(a,b)?1:0);if(ps.length&&pull(b,c)){const l=ps.length-1,q=ps[l];ps[l]=q+(thaiEnd.test(q)&&thaiStart.test(c.ps[0])?'':' ')+c.ps[0]}return ps},
     async text(n){return(await e.paras(n)).join('\n')},
+    // ไฟล์นี้ดึงตัวหนังสือออกมาได้ดีพอไหม (ไม่ใช่ภาพสแกน หรือฟอนต์ที่ถอดรหัสไม่ได้)
+    async textOK(at){const N=doc.numPages,set=new Set([at,at+1,at+2,...[.2,.4,.6,.8].map(q=>Math.ceil(N*q))].filter(n=>n>=1&&n<=N));let t='',full=0;
+      for(const n of set){const x=(await e.split(n)).ps.join(' ');if(x.length>60)full++;t+=x+' '}
+      if(full<set.size*.5||t.length<120)return false;
+      const bad=(t.match(/[\uFFFD\uE000-\uF8FF]/g)||[]).length,sym=(t.match(/[^\p{L}\p{M}\p{N}\p{P}\p{Zs}]/gu)||[]).length,th=(t.match(/[\u0E01-\u0E4E]/g)||[]).length,
+        lost=(t.match(/(^|[^\u0E01-\u0E2E\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g)||[]).length;
+      // ฟอนต์บางแบบทำวรรณยุกต์/สระอำหายตอนดึงข้อความ ("ที่" → "ที") อ่านแล้วเพี้ยน ให้ใช้ภาพหน้าเดิมแทน
+      const cnt=r=>(t.match(r)||[]).length,noTone=cnt(/ที(?![\u0E48-\u0E4B])/g)+cnt(/นี(?![\u0E48-\u0E4B])/g),tone=cnt(/ที่/g)+cnt(/นี้/g);
+      if(th>300&&(noTone>2&&noTone>tone*.5||th>1200&&!/\u0E33/.test(t)))return false;
+      return bad/t.length<.01&&sym/t.length<.06&&(!th||lost/th<.015)},
     async toc(){try{const ol=await doc.getOutline();if(!ol||!ol.length)return[];const out=[];
       async function walk(items,depth){for(const it of items){let p=null;try{let dest=it.dest;if(typeof dest==='string')dest=await doc.getDestination(dest);if(dest&&dest[0]!=null)p=typeof dest[0]==='number'?dest[0]+1:(await doc.getPageIndex(dest[0]))+1}catch(err){}
         out.push({title:it.title||'(ไม่มีชื่อ)',page:p,depth});if(it.items&&it.items.length&&depth<3)await walk(it.items,depth+1)}}
@@ -737,15 +801,17 @@ async function makeEpubEngine(f){
   return e;
 }
 
+const ratio=()=>eng.trim&&prefs.autoTrim&&!prefs.crop?eng.ratio/(1-eng.trim.l-eng.trim.r):eng.ratio;
 function pageWidth(){const W=view.clientWidth-16,H=view.clientHeight-(prefs.mode==='single'?110:0);let base;
-  if(prefs.mode==='single')base=isSpread()?Math.min((W-6)/2,H/eng.ratio):Math.min(W,H/eng.ratio);else base=eng.fmt==='cbz'&&!prefs.gap?Math.min(W+16,1000):Math.min(W,880);return Math.round(base*prefs.zoom)}
+  if(prefs.mode==='single')base=isSpread()?Math.min((W-6)/2,H/ratio()):Math.min(W,H/ratio());else base=eng.fmt==='cbz'&&!prefs.gap?Math.min(W+16,1000):Math.min(W,880);return Math.round(base*prefs.zoom)}
 
 async function openBook(id){
   cur=books.find(b=>b.id===id);if(!cur)return;
   rd.classList.remove('hide','hb');document.body.style.overflow='hidden';$('rTitle').textContent=cur.title;$('rSub').textContent=cur.author||'';$('loading').classList.remove('hide');pagesEl.innerHTML='';
-  thumbCache=new Map();toc=null;
+  thumbCache=new Map();toc=null;heads=new Map();
   try{const f=await getFile(id);if(!f)throw new Error('ไม่พบไฟล์');
-    eng=cur.fmt==='epub'?await makeEpubEngine(f):cur.fmt==='txt'?await makeTxtEngine(f):cur.fmt==='cbz'?await makeCbzEngine(f):await makePdfEngine(f,!!cur.textMode)}
+    eng=cur.fmt==='epub'?await makeEpubEngine(f):cur.fmt==='txt'?await makeTxtEngine(f):cur.fmt==='cbz'?await makeCbzEngine(f):await makePdfEngine(f);
+    if(eng.fmt==='pdf'){if(cur.textMode===undefined){cur.textMode=await eng.textOK(Math.max(1,cur.page||1));if(cur.textMode)setTimeout(()=>toast('แสดงเป็นตัวหนังสือให้อ่านง่าย · ปรับขนาดหรือกลับไปหน้า PDF ได้ที่ปุ่ม Aa',5000),600)}if(cur.textMode)eng.kind='flow';else await eng.findTrim(Math.max(1,cur.page||1))}}
   catch(e){console.error(e);toast('เปิดหนังสือไม่ได้',4000);closeBook();return}
   $('loading').classList.add('hide');
   rd.classList.toggle('epub',isEpub());rd.classList.toggle('cbz',eng.fmt==='cbz');rd.classList.toggle('rtl',rtl());
@@ -754,15 +820,16 @@ async function openBook(id){
   configUI();applyPrefs();
   if(isEpub()){await startEpub()}
   else{page=Math.min(Math.max(cur.page||1,1),eng.count);if(cur.pages!==eng.count){cur.pages=eng.count;putBook(cur)}$('slider').max=eng.count;build()}
-  eng.toc().then(t=>{toc=t;updUI()});wake(true);lastAct=Date.now();lockOrient();
+  const e0=eng;eng.toc().then(t=>{if(eng!==e0)return;toc=t.length?t:(cur.autoToc||t);updUI();if(!toc.length&&isFlow())findHead(page,-1,60)});wake(true);lastAct=Date.now();lockOrient();
 }
 function closeBook(){ttsStop();autoStop();rd.classList.add('hide');document.body.style.overflow='';hideSheets();$('thumbs').classList.add('hide');if(io)io.disconnect();if(midIO)midIO.disconnect();
   if(eng){try{eng.destroy()}catch(e){}eng=null}if(cur)putBook(cur);cur=null;pagesEl.innerHTML='';wake(false);renderLib();try{screen.orientation.unlock()}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
 function configUI(){
   const pdfImg=eng.fmt==='pdf'&&isPaged();
-  document.querySelectorAll('#setSheet [data-for]').forEach(d=>{const f=d.dataset.for;d.classList.toggle('hide',!(f==='paged'&&isPaged()||f==='epub'&&isEpub()||f==='text'&&(isFlow()||isEpub())||f==='pdfimg'&&pdfImg))});
+  document.querySelectorAll('#setSheet [data-for]').forEach(d=>{const f=d.dataset.for;d.classList.toggle('hide',!(f==='paged'&&isPaged()||f==='epub'&&isEpub()||f==='text'&&(isFlow()||isEpub())||f==='pdfimg'&&pdfImg||f==='pdf'&&eng.fmt==='pdf'))});
+  $('pdfView').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='text')===isFlow()));
+  const byCh=isFlow()||isEpub();$('prevL').textContent=byCh?'ตอนก่อน':'หน้าก่อน';$('nextL').textContent=byCh?'ตอนถัดไป':'หน้าถัดไป';
   $('thumbBtn').classList.toggle('hide',!isPaged());
-  $('textModeBtn').classList.toggle('hide',eng.fmt!=='pdf');$('textModeLbl').textContent=cur.textMode?'กลับไปโหมดภาพหน้า PDF':'โหมดข้อความ (ปรับฟอนต์ได้)';
   $('rtlBtn').classList.toggle('hide',eng.fmt!=='cbz');$('rtlLbl').textContent=cur.rtl?'อ่านซ้ายไปขวา':'อ่านขวาไปซ้าย (มังงะ)';
   $('coverBtn').classList.toggle('hide',!isPaged());
 }
@@ -770,13 +837,13 @@ function configUI(){
 /* ---- paged & flow building ---- */
 function build(){
   if(!eng||isEpub())return;if(io)io.disconnect();if(midIO)midIO.disconnect();
-  rd.classList.toggle('nogap',isPaged()&&!prefs.gap);rd.classList.toggle('rtl',rtl());
+  rd.classList.toggle('nogap',isPaged()&&!prefs.gap);rd.classList.toggle('rtl',rtl());rd.classList.toggle('flowing',isFlow());
   if(isFlow()){buildFlow();return}
   pagesEl.style.setProperty('--pw',pageWidth()+'px');pagesEl.style.setProperty('--cs',1/(1-2*prefs.crop/100));
   rd.classList.toggle('single',prefs.mode==='single');
   if(prefs.mode==='single'){if(isSpread()&&page%2===0&&page>1)page--;renderSingle(0);return}
   pagesEl.className='pages';
-  pagesEl.innerHTML=Array.from({length:eng.count},(_,i)=>`<div class="pg" data-n="${i+1}" style="aspect-ratio:1/${eng.ratio}"><span class="n">${i+1}</span></div>`).join('');
+  pagesEl.innerHTML=Array.from({length:eng.count},(_,i)=>`<div class="pg" data-n="${i+1}" style="aspect-ratio:1/${ratio()}"><span class="n">${i+1}</span></div>`).join('');
   io=new IntersectionObserver(es=>{for(const e of es){const el=e.target;if(e.isIntersecting){if(!el.dataset.done)eng.draw(+el.dataset.n,el)}else if(el.dataset.done){el.dataset.done='';el.dataset.tok='';el.innerHTML=`<span class="n">${el.dataset.n}</span>`;eng.release&&eng.release(+el.dataset.n)}}},{root:view,rootMargin:'150% 0px'});
   midIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)setPage(+e.target.dataset.n)},{root:view,rootMargin:'-50% 0px -50% 0px'});
   for(const el of pagesEl.children){io.observe(el);midIO.observe(el)}
@@ -785,29 +852,67 @@ function build(){
 }
 function renderSingle(dir){
   const sp=isSpread(),two=sp&&page+1<=eng.count;pagesEl.className='pages';
-  pagesEl.innerHTML=`<div class="${sp?'sp':''} ${rtl()?'rtl':''}" id="pgWrap"><div class="pg" style="aspect-ratio:1/${eng.ratio}"><span class="n">${page}</span></div>${two?`<div class="pg" style="aspect-ratio:1/${eng.ratio}"><span class="n">${page+1}</span></div>`:''}</div>`;
+  pagesEl.innerHTML=`<div class="${sp?'sp':''} ${rtl()?'rtl':''}" id="pgWrap"><div class="pg" style="aspect-ratio:1/${ratio()}"><span class="n">${page}</span></div>${two?`<div class="pg" style="aspect-ratio:1/${ratio()}"><span class="n">${page+1}</span></div>`:''}</div>`;
   const w=$('pgWrap');eng.draw(page,w.children[0]);if(two)eng.draw(page+1,w.children[1]);
   if(dir&&prefs.anim){w.classList.add((dir>0)!==rtl()?'turnN':'turnP')}
   view.scrollTop=0;updUI();
 }
 function applyTextVars(el){const s=el.style;s.setProperty('--tf',`"${prefs.tFont}"`);s.setProperty('--ts',prefs.tSize+'px');s.setProperty('--tl',prefs.tLine/100);s.setProperty('--tm',prefs.tMargin+'px');
   s.setProperty('--tp',(prefs.tPara/10)+'em');s.setProperty('--ta',prefs.tAlign);s.setProperty('--ti',prefs.tIndent?'2em':'0');loadFont(prefs.tFont)}
+/* โหมดตัวหนังสือ: วางเฉพาะหน้ารอบ ๆ ที่อ่านอยู่ แล้วเติม/ถอดตามการเลื่อน เล่มหลายหมื่นหน้าจึงไม่หน่วง */
+let fw={a:1,b:0,tok:0,busy:false},heads=new Map();
+const elOf=n=>isFlow()?pagesEl.querySelector(`.tx[data-n="${n}"]`):pagesEl.children[n-1];
+async function flowSec(n){const ps=await eng.paras(n),el=document.createElement('section');el.className='tx';el.dataset.n=n;
+  el.innerHTML=ps.map(p=>{const h=p.startsWith('\u0001')?p.slice(1):isCh(p)?p:'';if(h){heads.set(n,h);return`<h3>${esc(h)}</h3>`}return`<p>${esc(p.replace(/ (?=ๆ)/g,'\u00A0'))}</p>`}).join('')||(eng.fmt==='pdf'&&!(await eng.split(n)).ps.length?`<p class="empty-t">(หน้า ${n} ไม่มีข้อความ อาจเป็นภาพ — ดูได้ที่ Aa → หน้าเดิมใน PDF)</p>`:'');
+  if(tts.on&&tts.unit===n)el.classList.add('reading');return el}
+const flowSecs=(a,b)=>Promise.all(Array.from({length:Math.max(0,b-a+1)},(_,i)=>flowSec(a+i)));
+function keepPos(ref,fn){const t=ref.getBoundingClientRect().top;fn();view.scrollTop+=ref.getBoundingClientRect().top-t}
+async function flowOpen(n){const tok=++fw.tok,e0=eng;fw.busy=true;
+  const a=Math.max(1,n-3),b=Math.min(eng.count,n+8);let els;
+  const w=setTimeout(()=>{if(tok===fw.tok)pagesEl.innerHTML='<div class="wait">กำลังเปิดหน้า…</div>'},250);
+  els=await flowSecs(a,b);clearTimeout(w);if(tok!==fw.tok||eng!==e0||!isFlow())return;
+  midIO.disconnect();pagesEl.replaceChildren(...els);fw.a=a;fw.b=b;
+  const t=elOf(n);if(t)view.scrollTop=a===1&&n===1?0:t.offsetTop-64;
+  els.forEach(x=>midIO.observe(x));fw.busy=false;updUI();await flowMore();
+  if(tok===fw.tok&&elOf(n)&&Math.abs(elOf(n).getBoundingClientRect().top-64)>4&&n>1&&Date.now()-lastTouch>800)view.scrollTop=elOf(n).offsetTop-64}
+async function flowMore(){if(fw.busy||!isFlow()||!fw.b)return;fw.busy=true;const tok=fw.tok,e0=eng,H=view.clientHeight,live=()=>tok===fw.tok&&eng===e0&&isFlow();
+  try{
+    while(live()&&fw.b<eng.count&&view.scrollHeight-view.scrollTop-H<H*3){const els=await flowSecs(fw.b+1,Math.min(eng.count,fw.b+8));if(!live())return;pagesEl.append(...els);fw.b+=els.length;els.forEach(x=>midIO.observe(x))}
+    while(live()&&fw.a>1&&view.scrollTop<H*2){const els=await flowSecs(Math.max(1,fw.a-8),fw.a-1);if(!live())return;keepPos(pagesEl.firstElementChild,()=>pagesEl.prepend(...els));fw.a-=els.length;els.forEach(x=>midIO.observe(x))}
+    if(!live())return;
+    let up=[],h=view.scrollTop-H*8;for(const x of pagesEl.children){if(h<=0)break;h-=x.offsetHeight;if(h>0)up.push(x)}
+    if(up.length>8)keepPos(pagesEl.children[up.length],()=>{up.forEach(x=>{midIO.unobserve(x);x.remove()});fw.a+=up.length});
+    let dn=view.scrollHeight-view.scrollTop-H*10;while(dn>H&&pagesEl.children.length>12){const x=pagesEl.lastElementChild;dn-=x.offsetHeight;midIO.unobserve(x);x.remove();fw.b--}
+  }finally{if(tok===fw.tok)fw.busy=false}}
 function buildFlow(){
   rd.classList.remove('single');pagesEl.className='flow';applyTextVars(pagesEl);
-  const est=Math.round(1800/Math.max(1,(Math.min(760,view.clientWidth)-2*prefs.tMargin)/(prefs.tSize*.55))*prefs.tSize*prefs.tLine/100);
-  pagesEl.innerHTML=Array.from({length:eng.count},(_,i)=>`<section class="tx" data-n="${i+1}" style="--est:${Math.max(200,est)}px">${eng.fmt==='pdf'?`<div class="pm">หน้า ${i+1}</div>`:''}</section>`).join('');
-  io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const el=e.target;if(el.dataset.done)continue;el.dataset.done='1';fillFlow(el)}},{root:view,rootMargin:'200% 0px'});
-  midIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)setPage(+e.target.dataset.n)},{root:view,rootMargin:'-35% 0px -60% 0px'});
-  for(const el of pagesEl.children){io.observe(el);midIO.observe(el)}
-  const tgt=pagesEl.children[page-1];
-  if(tgt){fillFlow(tgt).then(()=>{view.scrollTop=tgt.offsetTop-64})}
-  updUI();
+  midIO=new IntersectionObserver(es=>{if(fw.busy&&!pagesEl.children.length)return;for(const e of es)if(e.isIntersecting&&e.target.isConnected)setPage(+e.target.dataset.n)},{root:view,rootMargin:'-20% 0px -79% 0px'});
+  updUI();flowOpen(page);
 }
-async function fillFlow(el){const n=+el.dataset.n;const ps=await eng.paras(n);el.dataset.done='1';
-  const keepTop=el.getBoundingClientRect().top<0?el.offsetHeight:null;
-  const html=ps.length?ps.map(p=>p.startsWith('\u0001')?`<h3>${esc(p.slice(1))}</h3>`:CH_RE.test(p)&&p.length<80?`<h3>${esc(p)}</h3>`:`<p>${esc(p)}</p>`).join(''):'<p class="empty-t">(หน้านี้ไม่มีข้อความ — อาจเป็นภาพหรือ PDF สแกน)</p>';
-  el.insertAdjacentHTML('beforeend',html);el.style.minHeight='0';
-  if(keepTop!=null){view.scrollTop+=el.offsetHeight-keepTop}}
+/* เปลี่ยนขนาด/ระยะแล้วยังอยู่ประโยคเดิม */
+function keepRead(fn){if(!isFlow())return fn();const top=80;const p=[...pagesEl.querySelectorAll('p,h3')].find(x=>x.getBoundingClientRect().bottom>top);if(!p)return fn();
+  const r=p.getBoundingClientRect(),q=(top-r.top)/Math.max(1,r.height);fn();const r2=p.getBoundingClientRect();view.scrollTop+=r2.top+(q>0?q*r2.height:0)-(q>0?top:r.top);flowMore()}
+function setSize(v){prefs.tSize=Math.min(40,Math.max(14,Math.round(v)));textChanged()}
+/* ---- ข้ามตอน ---- */
+const headIn=async n=>{if(heads.has(n))return heads.get(n);const h=(await eng.paras(n)).find(p=>p.startsWith('\u0001')||isCh(p));if(h){const t=h.replace('\u0001','');heads.set(n,t);return t}return null};
+async function findHead(from,dir,max){const e0=eng;for(let k=0,n=from;k<max&&n>=1&&n<=e0.count;k++,n+=dir){const h=await headIn(n);if(eng!==e0)return null;if(h){updUI();return n}}return null}
+let jumping=false;
+async function jumpCh(d){if(!eng||jumping)return;
+  if(isEpub()){const u=(eng.unit||1)+d;if(u>=1&&u<=eng.spineItems.length)goUnitEpub(u);return}
+  if(!isFlow())return d>0?next():prev();
+  let n=null;const ps=(toc||[]).map(t=>t.page).filter(Boolean);
+  if(ps.length>3)n=d>0?ps.filter(p=>p>page).sort((a,b)=>a-b)[0]:ps.filter(p=>p<page).sort((a,b)=>b-a)[0];
+  else{jumping=true;const w=setTimeout(()=>toast('กำลังหาตอน…'),400);try{n=await findHead(page+d,d,400)}finally{clearTimeout(w);jumping=false}}
+  if(!n){toast(d>0?'ไม่พบตอนถัดไป':'ไม่พบตอนก่อนหน้า');return}
+  await goTo(n);const h=elOf(n)&&elOf(n).querySelector('h3');if(h){view.scrollTop+=h.getBoundingClientRect().top-90}
+}
+/* สร้างสารบัญเองจากหัวข้อ "ตอนที่/บทที่" */
+let tocJob=null;
+async function makeToc(){const e0=eng,b=cur;if(tocJob)return;const out=[];tocJob=e0;
+  for(let n=1;n<=e0.count;n++){if(eng!==e0){tocJob=null;return}
+    for(const p of(await e0.split(n)).ps)if(isCh(p))out.push({title:p,page:n,depth:0});
+    if(n%25===0){const q=$('tocProg');if(q)q.textContent=`กำลังสร้างสารบัญ… หน้า ${n} / ${e0.count} · พบ ${out.length} ตอน`;await sleep(0)}}
+  tocJob=null;if(eng!==e0)return;b.autoToc=out;putBook(b);if(out.length)toc=out;updUI();if(!$('navSheet').classList.contains('hide'))renderNav();toast(out.length?`สร้างสารบัญแล้ว ${out.length} ตอน`:'ไม่พบหัวข้อแบบ “ตอนที่ / บทที่” ในเล่มนี้',4000)}
 
 /* ---- epub ---- */
 async function startEpub(){
@@ -851,12 +956,15 @@ function goTo(n){if(!eng)return;lastAct=Date.now();
   if(isEpub()){if(eng.locReady){const cfi=eng.book.locations.cfiFromLocation(Math.min(Math.max(n,1),eng.count)-1);eng.rendition.display(cfi)}else{const s=eng.book.spine.get(Math.min(Math.max(n,1),eng.count)-1);if(s)eng.rendition.display(s.href)}return}
   n=Math.min(Math.max(n,1),eng.count);
   if(isPaged()&&prefs.mode==='single'){if(isSpread()&&n%2===0)n--;const dir=Math.sign(n-page);setPage(n);renderSingle(dir)}
-  else{const el=pagesEl.children[n-1];if(el){if(isFlow()&&!el.dataset.done){fillFlow(el).then(()=>{view.scrollTop=el.offsetTop-64})}else view.scrollTop=el.offsetTop-64;setPage(n)}}}
+  else if(isFlow()){setPage(n);const el=elOf(n);if(el&&!fw.busy){view.scrollTop=el.offsetTop-64;return flowMore()}return flowOpen(n)}
+  else{const el=pagesEl.children[n-1];if(el){view.scrollTop=el.offsetTop-64;setPage(n)}}}
 function goUnitEpub(u){const s=eng.spineItems[u-1];if(s)return eng.rendition.display(s.href)}
 function next(){if(isEpub())return eng.rendition.next();if(isPaged()&&prefs.mode==='single')return goTo(page+step());scrollBy(1)}
 function prev(){if(isEpub())return eng.rendition.prev();if(isPaged()&&prefs.mode==='single')return goTo(page-step());scrollBy(-1)}
 function scrollBy(d){view.scrollBy({top:d*(view.clientHeight-80),behavior:prefs.anim?'smooth':'auto'})}
-function chapterOf(n){if(!toc)return null;let c=null;
+function chapterOf(n){let c=null;
+  if(isFlow()&&!(toc&&toc.length)){for(const[p,t]of heads)if(p<=n&&n-p<=150&&(!c||p>c.page))c={title:t,page:p};return c}
+  if(!toc)return null;
   if(isEpub()){const u=eng.unit||1;for(const t of toc)if(t.unit&&t.unit<=u&&(!c||t.unit>=c.unit))c=t;return c}
   for(const t of toc)if(t.page&&t.page<=n&&(!c||t.page>=c.page))c=t;return c}
 function updUI(){if(!eng||!cur)return;
@@ -865,7 +973,7 @@ function updUI(){if(!eng||!cur)return;
   $('markBtn').classList.toggle('on',cur.marks.some(m=>m.p===page));
   const ch=chapterOf(page);$('rSub').textContent=ch?ch.title:(cur.author||'');
   const pace=cur.pread>=5?cur.secs/cur.pread:0,left=eng.count-page;
-  $('eta').textContent=`${Math.round(pc)}%`+(pace&&left>0&&!isEpub()?` · เหลืออีกประมาณ ${fmtDur(left*pace)} ตามความเร็วที่คุณอ่าน`:'');
+  $('eta').textContent=`${Math.round(pc)}%`+(pace&&left>0&&!isEpub()&&left*pace<360000?` · เหลืออีกประมาณ ${fmtDur(left*pace)} ตามความเร็วที่คุณอ่าน`:'');
   $('stR').textContent=`${isEpub()?'':page+'/'+eng.count+' · '}${Math.round(pc)}%`;
 }
 /* ---- prefs/UI binding ---- */
@@ -882,11 +990,11 @@ function applyPrefs(){rd.dataset.t=prefs.theme;$('zv').textContent=Math.round(pr
   $('rateR').value=Math.round(prefs.ttsRate*100);$('rateV').textContent=prefs.ttsRate.toFixed(2)+'×';$('pitchR').value=prefs.pitch;$('pitchV').textContent=prefs.pitch+'%';
   $('aiChunkR').value=prefs.aiChunk;$('aiChunkV').textContent=prefs.aiChunk;
   document.querySelector('meta[name=theme-color]').content=prefs.theme==='night'||prefs.theme==='black'?'#0d0b10':'#2b1d3a';savePrefs()}
-const REBUILD=new Set(['mode','spread','gap']);
+const REBUILD=new Set(['mode','spread','gap','autoTrim']);
 document.querySelectorAll('[data-pref]').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.pref;prefs[k]=b.dataset.v;applyPrefs();
   if(REBUILD.has(k))build();if(k==='theme'){epubTheme();if(isFlow())applyTextVars(pagesEl)}if(k==='epubFlow'&&isEpub()){eng.rendition.flow(prefs.epubFlow);}if(k==='orient')lockOrient();if(k==='tAlign')textChanged()});
 document.querySelectorAll('[data-tog]').forEach(t=>t.onclick=()=>{const k=t.dataset.tog;prefs[k]=!prefs[k];applyPrefs();if(REBUILD.has(k))build();if(k==='wake')wake(prefs.wake);if(k==='tIndent')textChanged();if(k==='status')clockTick()});
-let txT;function textChanged(){applyPrefs();if(isFlow())applyTextVars(pagesEl);clearTimeout(txT);txT=setTimeout(epubTheme,200)}
+let txT;function textChanged(){keepRead(()=>{applyPrefs();if(isFlow())applyTextVars(pagesEl)});clearTimeout(txT);txT=setTimeout(epubTheme,200)}
 $('fontSel').onchange=e=>{prefs.tFont=e.target.value;textChanged()};
 [['tsR','tSize',1],['tlR','tLine',1],['tmR','tMargin',1],['tpR','tPara',1]].forEach(([id,k])=>$(id).oninput=e=>{prefs[k]=+e.target.value;textChanged()});
 $('brightR').oninput=e=>{prefs.bright=+e.target.value;applyPrefs()};
@@ -901,7 +1009,7 @@ function hideSheets(){SHEETS.forEach(s=>$(s).classList.add('hide'))}
 function toggleSheet(id){const h=$(id).classList.contains('hide');hideSheets();if(h){$(id).classList.remove('hide');rd.classList.remove('hb')}return h}
 $('setBtn').onclick=()=>toggleSheet('setSheet');
 $('toolBtn').onclick=()=>toggleSheet('toolSheet');
-$('findBtn').onclick=()=>{if(toggleSheet('findSheet'))setTimeout(()=>$('findQ').focus(),50)};
+$('findBtn').onclick=()=>{hideSheets();if(toggleSheet('findSheet'))setTimeout(()=>$('findQ').focus(),50)};
 let navTab='toc';
 $('navBtn').onclick=()=>{if(toggleSheet('navSheet'))renderNav()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{navTab=b.dataset.tab;renderNav()});
@@ -912,6 +1020,7 @@ function renderNav(){
   const L=$('navList');
   if(navTab==='toc'){
     if(toc===null){L.innerHTML='<p class="lbl">กำลังอ่านสารบัญ…</p>';return}
+    if(!toc.length&&isFlow()&&eng.fmt==='pdf'&&!cur.autoToc){L.innerHTML=`<p class="lbl" id="tocProg">${tocJob?'กำลังสร้างสารบัญ…':`ไฟล์นี้ไม่มีสารบัญมาให้ แอปสร้างให้ได้จากหัวข้อ “ตอนที่ / บทที่” ในเล่ม${eng.count>5000?' เล่มนี้ยาว จะใช้เวลาหลายนาที อ่านต่อระหว่างรอได้ แต่อย่าปิดเล่ม':''}`}</p>${tocJob?'':'<button class="btn pri" id="tocMake">สร้างสารบัญ</button>'}`;return}
     if(!toc.length){L.innerHTML=`<p class="lbl">ไฟล์นี้ไม่มีสารบัญ${eng.fmt==='txt'?' (แอปหาหัวข้อแบบ “บทที่ / ตอนที่ / Chapter” ไม่พบ)':''} ใช้ ${isPaged()?'<b>ภาพรวมหน้า</b> (ซ้ายล่าง) หรือ':''} คั่นหน้าต้นบทเพื่อทำสารบัญของคุณเองในแท็บ “ที่คั่น & โน้ต”</p>`;return}
     const ch=chapterOf(page);
     L.innerHTML=toc.map((t,i)=>`<button class="it ${t===ch?'cur':''}" data-ti="${i}" style="padding-left:${6+t.depth*16}px">${esc(t.title)}<span class="pgn">${isEpub()?'':t.page||''}</span></button>`).join('');
@@ -921,7 +1030,7 @@ function renderNav(){
     L.innerHTML=(m.length?m.map((x,i)=>`<div class="mk"><div class="h"><button class="go" data-mk="${cur.marks.indexOf(x)}">${isEpub()?esc(x.label||('ตำแหน่ง '+x.p)):'หน้า '+x.p}${!isEpub()&&chapterOf(x.p)?` · <span class="lbl">${esc(chapterOf(x.p).title)}</span>`:''}</button><button class="ib" data-rm="${cur.marks.indexOf(x)}" aria-label="ลบที่คั่น"><svg class="i"><use href="#i-x"/></svg></button></div><input data-note="${cur.marks.indexOf(x)}" value="${esc(x.note||'')}" placeholder="เพิ่มโน้ต เช่น ชื่อบท ตัวละครสำคัญ"></div>`).join(''):'<p class="lbl">ยังไม่มีที่คั่น กดไอคอนริบบิ้นด้านบนเพื่อคั่นตำแหน่งที่อ่านอยู่</p>')+`<p class="lbl" style="margin-top:10px">อ่านเล่มนี้ไปแล้ว ${fmtDur(cur.secs)}</p>`;
   }
 }
-$('navList').addEventListener('click',e=>{const ti=e.target.closest('[data-ti]'),g=e.target.closest('[data-mk]'),r=e.target.closest('[data-rm]');
+$('navList').addEventListener('click',e=>{if(e.target.closest('#tocMake')){makeToc();renderNav();return}const ti=e.target.closest('[data-ti]'),g=e.target.closest('[data-mk]'),r=e.target.closest('[data-rm]');
   if(ti){const t=toc[+ti.dataset.ti];hideSheets();if(isEpub())eng.rendition.display(t.href);else if(t.page)goTo(t.page)}
   if(g){const m=cur.marks[+g.dataset.mk];hideSheets();if(m.cfi&&isEpub())eng.rendition.display(m.cfi);else goTo(m.p)}
   if(r){cur.marks.splice(+r.dataset.rm,1);putBook(cur);renderNav();updUI()}});
@@ -968,10 +1077,11 @@ document.addEventListener('keydown',e=>{if(e.target.id==='gotoIn'&&e.key==='Ente
 $('fsBtn').onclick=()=>{hideSheets();try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().then(lockOrient).catch(()=>toast('เบราว์เซอร์นี้ไม่อนุญาตโหมดเต็มจอ'))}catch(e){toast('เบราว์เซอร์นี้ไม่อนุญาตโหมดเต็มจอ')}};
 $('coverBtn').onclick=async()=>{hideSheets();try{cur.cover=await eng.coverOf(page);delete cur.coverUrl;putBook(cur);toast(`ใช้หน้า ${page} เป็นปกแล้ว`)}catch(e){toast('ทำปกไม่ได้')}};
 $('infoBtn').onclick=()=>{hideSheets();showInfo(cur.id)};
-$('textModeBtn').onclick=async()=>{hideSheets();ttsStop();cur.textMode=!cur.textMode;putBook(cur);const id=cur.id;const p=page;closeBookQuiet();cur=books.find(b=>b.id===id);cur.page=p;await openBook(id);toast(cur.textMode?'โหมดข้อความ: ปรับฟอนต์และขนาดได้ที่ปุ่ม Aa':'กลับไปโหมดภาพหน้า PDF')};
-function closeBookQuiet(){if(io)io.disconnect();if(midIO)midIO.disconnect();if(eng){try{eng.destroy()}catch(e){}eng=null}pagesEl.innerHTML=''}
+$('pdfView').onclick=async e=>{const b=e.target.closest('button');if(!b||!eng||eng.fmt!=='pdf')return;const v=b.dataset.v==='text';if(v===isFlow())return;
+  ttsStop();autoStop();cur.textMode=v;putBook(cur);if(!v&&!eng.trim)await eng.findTrim(page);eng.kind=v?'flow':'paged';configUI();applyPrefs();build()};
+$('szUp').onclick=()=>setSize(prefs.tSize+2);$('szDn').onclick=()=>setSize(prefs.tSize-2);
 $('rtlBtn').onclick=()=>{hideSheets();cur.rtl=!cur.rtl;putBook(cur);configUI();build();toast(cur.rtl?'อ่านขวาไปซ้าย: แตะ/ปัดซ้ายเพื่อไปหน้าถัดไป':'อ่านซ้ายไปขวา')};
-$('prevBtn').onclick=()=>rtl()?next():prev();$('nextBtn').onclick=()=>rtl()?prev():next();
+$('prevBtn').onclick=()=>rtl()?next():jumpCh(-1);$('nextBtn').onclick=()=>rtl()?prev():jumpCh(1);
 $('slider').oninput=e=>$('pn').textContent=`${e.target.value} / ${eng?eng.count:1}`;
 $('slider').onchange=e=>goTo(+e.target.value);
 $('backBtn').onclick=closeBook;
@@ -1006,9 +1116,9 @@ const unitText=u=>isEpub()?eng.sectionText(u):eng.text(u);
 const unitName=u=>isEpub()?((toc||[]).find(t=>t.unit===u)?.title||'ส่วนที่ '+u):'หน้า '+u;
 function setTtsInfo(s){$('ttsInfo').textContent=s}
 function setPlayIcon(id,playing){$(id).innerHTML=`<svg class="i"><use href="#i-${playing?'pause':'play'}"/></svg>`;$(id).setAttribute('aria-label',playing?'หยุดชั่วคราว':'เล่นต่อ')}
-function markReading(u){document.querySelectorAll('.tx.reading').forEach(x=>x.classList.remove('reading'));if(isFlow()){const el=pagesEl.children[u-1];if(el)el.classList.add('reading')}}
+function markReading(u){document.querySelectorAll('.tx.reading').forEach(x=>x.classList.remove('reading'));if(isFlow()){const el=elOf(u);if(el)el.classList.add('reading')}}
 function followUnit(u){if(!prefs.ttsFollow)return;if(isEpub()){if(u!==eng.unit)goUnitEpub(u);return}
-  if(u<page||u>=page+step())goTo(u);else if(isFlow()){const el=pagesEl.children[u-1];if(el&&(el.getBoundingClientRect().top>view.clientHeight*.6||el.getBoundingClientRect().bottom<0))view.scrollTop=el.offsetTop-64}}
+  if(u<page||u>=page+step())goTo(u);else if(isFlow()){const el=elOf(u);if(el&&(el.getBoundingClientRect().top>view.clientHeight*.6||el.getBoundingClientRect().bottom<0))view.scrollTop=el.offsetTop-64}}
 function mediaMeta(){if(!('mediaSession' in navigator)||!cur)return;try{navigator.mediaSession.metadata=new MediaMetadata({title:unitName(tts.unit)+(chapterOf(tts.unit)&&!isEpub()?' · '+chapterOf(tts.unit).title:''),artist:cur.title,album:'นิยาย',artwork:[{src:cur.cover,sizes:'300x450',type:'image/jpeg'}]})}catch(e){}}
 if('mediaSession' in navigator){const ms=navigator.mediaSession;const sa=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
   sa('play',()=>{if(tts.on&&tts.paused)ttsToggle()});sa('pause',()=>{if(tts.on&&!tts.paused)ttsToggle()});sa('stop',()=>ttsStop());
@@ -1113,7 +1223,7 @@ const autoScrollMode=()=>isFlow()||(isPaged()&&prefs.mode==='scroll')||(isEpub()
 function autoInfo(){$('autoInfo').textContent=autoScrollMode()&&!isEpub()?`ความเร็ว ${prefs.autoPx}`:`${prefs.autoSec} วิ/หน้า`}
 function autoLoop(ts){if(!auto.on)return;if(!auto.paused&&eng){
     if(autoScrollMode()&&!isEpub()){const dt=Math.min(.1,(ts-(auto.t||ts))/1000);auto.acc+=prefs.autoPx*dt;const px=Math.floor(auto.acc);if(px>=1){view.scrollTop+=px;auto.acc-=px}
-      if(view.scrollTop+view.clientHeight>=view.scrollHeight-2)autoStop()}
+      if(view.scrollTop+view.clientHeight>=view.scrollHeight-2&&!(isFlow()&&fw.b<eng.count))autoStop()}
     else if(ts-auto.last>prefs.autoSec*1000){auto.last=ts;next()}
     lastAct=Date.now()}
   auto.t=ts;requestAnimationFrame(autoLoop)}
@@ -1128,7 +1238,15 @@ $('autoSlow').onclick=()=>autoSpd(-1);$('autoFast').onclick=()=>autoSpd(1);
 let sx=0,sy=0,moved=false;
 view.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;moved=false;lastAct=Date.now()});
 view.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10)moved=true});
-view.addEventListener('scroll',()=>{lastAct=Date.now()},{passive:true});
+let lastTouch=0,moreT=0;
+view.addEventListener('scroll',()=>{lastAct=Date.now();if(isFlow()&&!moreT)moreT=setTimeout(()=>{moreT=0;flowMore()},80)},{passive:true});
+// เริ่มเลื่อนอ่าน → ซ่อนแถบเมนูให้เห็นตัวหนังสือเต็มจอ (แตะกลางจอเพื่อเรียกกลับ)
+view.addEventListener('pointercancel',()=>{lastTouch=Date.now();if(SHEETS.every(s=>$(s).classList.contains('hide')))rd.classList.add('hb')});
+// จีบนิ้วเพื่อย่อ/ขยายตัวหนังสือ
+let pin=null;const tdist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+view.addEventListener('touchstart',e=>{lastTouch=Date.now();if(isFlow()&&e.touches.length===2)pin={d:tdist(e),s:prefs.tSize}},{passive:true});
+view.addEventListener('touchmove',e=>{lastTouch=Date.now();if(!pin||e.touches.length!==2)return;moved=true;const v=Math.min(40,Math.max(14,Math.round(pin.s*tdist(e)/pin.d)));if(v!==prefs.tSize)setSize(v)},{passive:true});
+view.addEventListener('touchend',e=>{if(pin&&e.touches.length<2){pin=null;toast('ขนาดตัวหนังสือ '+prefs.tSize,1200)}},{passive:true});
 view.addEventListener('pointerup',e=>{
   if(SHEETS.some(s=>!$(s).classList.contains('hide'))){hideSheets();return}
   const dx=e.clientX-sx,single=isPaged()&&prefs.mode==='single';
