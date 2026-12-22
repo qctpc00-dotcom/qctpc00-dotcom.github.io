@@ -192,7 +192,7 @@ main{max-width:1240px;margin:auto;padding:20px max(5vw,16px) calc(40px + var(--s
 .tx .pm::before,.tx .pm::after{content:"";flex:1;height:1px;background:currentColor;opacity:.4}
 .tx.reading{background:color-mix(in srgb,var(--coral) 9%,transparent);border-radius:10px;box-shadow:0 0 0 10px color-mix(in srgb,var(--coral) 9%,transparent)}
 .tx .empty-t{opacity:.5;font-size:14px;font-family:Anuphan,sans-serif}
-.rd.flowing .status{background:var(--tbg);opacity:1;color:color-mix(in srgb,var(--tink) 62%,var(--tbg));bottom:0;padding:3px 14px calc(var(--sb) + 4px)}
+.rd.flowing .status{background:var(--tbg);opacity:1;color:color-mix(in srgb,var(--tink) 62%,var(--tbg));bottom:0;padding:3px 14px calc(var(--sb) + 4px);z-index:0}
 .rd.flowing:not(.hb) .status{opacity:0}
 .wait{padding:30vh 0;text-align:center;opacity:.6;font-family:Anuphan,sans-serif;font-size:16px}
 .bb .r2{justify-content:space-between;gap:8px}
@@ -683,19 +683,51 @@ const thaiEnd=/[฀-๿]$/,thaiStart=/^[฀-๿]/;
 /* แก้ตัวอักษรไทยที่ดึงจาก PDF: รหัสเฉพาะฟอนต์ (PUA), สระ/วรรณยุกต์สลับที่, ช่องว่างคั่นก่อนสระ */
 const PUA='ฐ\u0E34\u0E35\u0E36\u0E37\u0E48\u0E49\u0E4A\u0E4B\u0E4C\u0E48\u0E49\u0E4A\u0E4B\u0E4Cญ\u0E31\u0E4D\u0E47\u0E48\u0E49\u0E4A\u0E4B\u0E4C\u0E38\u0E39\u0E3A';
 const fixThai=t=>t.replace(/[\uF700-\uF71A]/g,c=>PUA[c.charCodeAt(0)-0xF700]).replace(/[\u0000-\u0008\u000B-\u001F\u200B\u00AD\uFEFF]/g,'')
+  .replace(/([\u0E01-\u0E2E]) *([\u0E48-\u0E4B]?) +([\u0E48-\u0E4B]?)\u0E32/g,'$1$2$3\u0E33') // "ท าให้" → "ทำให้": คำไทยไม่ขึ้นต้นด้วย า ช่องว่างนี้คือวงกลมของสระอำที่หายไป
   .replace(/ +(?=[\u0E30-\u0E3A\u0E45\u0E47-\u0E4E])/g,'').replace(/([\u0E48-\u0E4C])([\u0E31\u0E34-\u0E3A])/g,'$2$1')
-  .replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g,'$1\u0E33').replace(/([\u0E48-\u0E4B])\u0E4D\u0E32/g,'$1\u0E33').replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g,'$1');
+  .replace(/\u0E4D([\u0E48-\u0E4B]?)\u0E32/g,'$1\u0E33').replace(/([\u0E48-\u0E4B])\u0E4D\u0E32/g,'$1\u0E33').replace(/([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])\1+/g,'$1').replace(/(^|[^\u0E01-\u0E2E\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]+/g,'$1');
+/* PDF บางไฟล์มีรูปวรรณยุกต์ครบแต่ไม่บอกว่าเป็นอักษรตัวไหน → ใช้รหัสรูปอักษรในฟอนต์ แล้วเดาจากบริบทของคำที่ใช้บ่อย */
+const MARKS=/[\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]/;
+const WORDS=[...new Set(('ที่ เมื่อ เรื่อง เพื่อ ซึ่ง ชื่อ หนึ่ง เชื่อ เพื่อน เครื่อง เสื้อ เนื้อ สิ่ง ยิ่ง ยิ้ม นิ่ง ทั่ว นั่ง ฝั่ง สั่ง สั่น อื่น คลื่น ตื่น เคลื่อน เลื่อน เปลี่ยน เกี่ยว เกี่ยวกับ เดี่ยว เที่ยว เหนี่ยว เสี่ยง เหลี่ยม เอี่ยม เยี่ยม เฉลี่ย ที่สุด พี่ สี่ ยี่ มั่น วิ่ง ลั่น กลิ่น ตอนที่ บทที่ เริ่ม เพิ่ม เพิ่ง เหมือน '+
+  'นี้ ขึ้น นั้น เท่านั้น เช่นนั้น ครั้ง ทั้ง ทั้งหมด ทั้งสอง ตั้ง ตั้งแต่ ดังนั้น เพราะฉะนั้น ชั้น ทิ้ง สิ้น ลิ้น ชิ้น นิ้ว คิ้ว หิ้ว ซื้อ รื้อ เมื้อ เลี้ยง เลี้ยว เดี้ยง เปรี้ยง เสี้ยว เพี้ยน ชี้ จี้ กี้ หนี้ เมื่อกี้ ดื้อ มื้อ หน้าที่ พื้น คลื้น ยื้อ ทั้งนั้น เยื้อง เบื้อง เบื้องหน้า เปลี้ย เกลี้ยง บั้น ปั้น สั้น กั้น อั้น จั้ง ขั้น ขั้ว '+
+  'เดี๋ยว เดี๋ยวนี้ โรงเตี๊ยม เตี๊ยม เกี๊ยว เจี๊ยบ ปิ๊ง กิ๊ก เปี๊ยก เตี๋ยว ก๋วยเตี๋ยว เกี๋ยง '+
+  'ไม่ ว่า แต่ อยู่ อย่า อย่าง ใช่ ต่อ ก่อน กว่า เท่า เท่าไหร่ ใหม่ ใหญ่ พ่อ แม่ แห่ง ร่าง ต่าง กล่าว ส่วน ช่วย เช่น เล่น เก่า ข่าว ระหว่าง ค่ำ ต่ำ ร่วม หลุ่ม หนุ่ม กลุ่ม รุ่น ผู้เฒ่า ปล่อย บ่อย หน่อย ค่อย '+
+  'ได้ ให้ แล้ว ก้าว เข้า ข้าว ข้า เจ้า หน้า ด้วย ผู้ รู้ ต้อง ถ้า ใบหน้า น้ำ ห้อง น้อง น้อย ร้อง ร้อย แม้ ด้าน บ้าน ใกล้ กล้า ฟ้า ผ้า ซ้าย ท้าย ร้าย ย้อน อ้อม พร้อม ล้อม แค้น เส้น ต้น ผู้คน ข้าง ค้าง ล้วน อยากรู้ เจ้าทำ ตั้งใจ '+
+  'ก็ เป็น เห็น เด็ก เล็ก เร็ว เจ็บ เย็น เต็ม เก็บ ทั้งเป็น เสร็จ สำเร็จ เข็ม เค็ม เหล็ก เผด็จ '+
+  'สัตว์ ศักดิ์ องค์ วันจันทร์ สวรรค์ สมบูรณ์ อาจารย์ พยางค์ ทรัพย์ สิทธิ์ โทรศัพท์ เหตุการณ์ เกณฑ์ ยักษ์ เจดีย์ รถยนต์ '+
+  'กัน มัน วัน นัก รัก กับ รับ กลับ ทันที ยัง หลัง กำลัง พลัง หวัง ดัง ฟัง จัก สัก ตัว หัว ครอบครัว อัน พัน หัน จับ หลับ ลำดับ ระดับ ปัญหา '+
+  'คิด ผิด จิต ชีวิต ปิด เปิด เกิด เดิน เงิน เกิน เชิญ เดิม สิบ ศิษย์ วิชา กิน จริง หญิง ยิง อิง ทิศ '+
+  'มี ดี สี ปี อีก เพียง เสียง เรียก เรียน เขียน เงียบ เสีย เมีย เตรียม เปรียบ ชีวิต หนี ทวี ที ดีใจ อดีต '+
+  'ถึง จึง ลึก รู้สึก ฝึก ศึก หนึ่งใน ดึง ตะลึง คำนึง ซึม ลืม มือ คือ หรือ ถือ เมือง เหลือ เลือด เดือน เลือก เสือ เรือ เหนือ เพื่อนบ้าน สื่อ '+
+  'คุณ ทุก สุด มนุษย์ อายุ ถุง คุย ปรากฏ ยุทธ์ บุตร ดู ถูก ลูก พูด ภูเขา ประตู สูง รูป ศัตรู '+
+  'ทำ คำ นำ จำ ดำ คำพูด สำหรับ สำคัญ ลำ อำนาจ กระทำ ตำหนัก จำนวน ทำให้ ทำไม กำลัง คำราม ทองคำ กำหนด ตำแหน่ง ทำงาน ทำลาย กำจัด คำถาม คำตอบ จำได้ นำทาง ประจำ คำสั่ง').split(/\s+/).filter(w=>w.length>1))];
+const WPAT=[...WORDS,...WORDS.filter(w=>w.includes('\u0E33')).map(w=>w.replace('\u0E33','\u0E4D\u0E32')),...WORDS.filter(w=>/[\u0E48-\u0E4B]\u0E33/.test(w)).map(w=>w.replace(/([\u0E48-\u0E4B])\u0E33/,'\u0E4D$1\u0E32'))].flatMap(w=>[...w].map((c,i)=>MARKS.test(c)?[w.slice(0,i),c,w.slice(i+1),w.length]:null).filter(Boolean));
+for(const w of WORDS){const m=w.match(/^(.*)([\u0E48-\u0E4B])\u0E33(.*)$/);if(m)WPAT.push([m[1],'\u0E4D'+m[2],'\u0E32'+m[3],w.length+1])}
+let segTh=null;try{segTh=new Intl.Segmenter('th',{granularity:'word'})}catch(e){}
+const firstWord=t=>{const s=t.slice(0,40),q=s.match(/^[“"'‘(]*/)[0];let w=s.slice(q.length).split(/\s/)[0];if(segTh)for(const x of segTh.segment(w)){w=x.segment;break}return(q+w).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'')};
+const isPM=c=>c>='\uE000'&&c<'\uF700';
+function makeMend(){const keys=new Map(),info=[];
+  return{info,
+    key(k){if(!keys.has(k)){keys.set(k,info.length);info.push({sc:{},n:0,to:''})}return String.fromCharCode(0xE000+Math.min(keys.get(k),5000))},
+    see(t){for(let pass=0;pass<2;pass++){for(let i=0;i<t.length;i++){if(!isPM(t[i]))continue;const f=info[t.charCodeAt(i)-0xE000];if(!f||f.to||f.n>400)continue;f.n++;
+          const L=this.fix(t.slice(Math.max(0,i-12),i)),R=this.fix(t.slice(i+1,i+13)),best={};
+          for(const[a,c,b,w]of WPAT)if(L.endsWith(a)&&R.startsWith(b)&&w>(best[c]||0))best[c]=w;
+          const m=Math.max(0,...Object.values(best));for(const c in best)if(best[c]===m)f.sc[c]=(f.sc[c]||0)+m-1}
+        for(const f of info){if(f.to)continue;const s=Object.entries(f.sc).sort((a,b)=>b[1]-a[1]),sum=s.reduce((x,y)=>x+y[1],0);if(s.length&&s[0][1]>=4&&s[0][1]>=sum*.6)f.to=s[0][0]}}},
+    fix(t){return t.replace(/[\uE000-\uF6FF]/g,c=>{const f=info[c.charCodeAt(0)-0xE000];return f?f.to||c:c})}}}
 const PNUM=/^[-–—\s]*[\d๐-๙]{1,5}[-–—\s]*$|^(หน้า|page)\s*[\d๐-๙]+(\s*(\/|of|จาก)\s*[\d๐-๙]+)?$/i;
 const isCh=l=>l.length<80&&CH_RE.test(l);
 /* จัดย่อหน้าจากตำแหน่งบรรทัดจริงในหน้า: ช่องไฟระหว่างบรรทัดที่กว้างกว่าปกติ หรือย่อหน้าเยื้อง = ขึ้นย่อหน้าใหม่ */
 function itemsToParas(items){
   const L=[];let c=null;
   for(const it of items){const x=it.transform[4],y=it.transform[5],h=it.height||Math.abs(it.transform[3])||12;
-    if(it.str.trim()){if(!c||Math.abs(y-c.y)>c.h*.6){c={t:'',x0:x,x1:x,y,h};L.push(c)}
+    if(it.str.trim()){if(c&&/^[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\uE000-\uF71A]+$/.test(it.str.trim())){if(Math.abs(y-c.y)<c.h)c.t+=it.str.trim();continue}
+      if(!c||Math.abs(y-c.y)>c.h*.6){c={t:'',x0:x,x1:x,y,h};L.push(c)}
       c.t+=it.str;c.x0=Math.min(c.x0,x);c.x1=Math.max(c.x1,x+(it.width||0));c.h=Math.max(c.h,h)}
     else if(c&&it.str&&Math.abs(y-c.y)<=c.h*.6)c.t+=' '}
-  const ln=L.map(l=>{const f=fixThai(l.t).replace(/\s+/g,' ');return{...l,t:f.trim(),sp:/ $/.test(f)}}).filter(l=>l.t&&!PNUM.test(l.t));
+  const ln=L.map(l=>{const f=fixThai(l.t.replace(/[\uE000-\uF6FF]/g,'')).replace(/\s+/g,' ');return{...l,t:f.trim(),sp:/ $/.test(f)}}).filter(l=>l.t&&!PNUM.test(l.t));
   if(!ln.length)return{ps:[],open:false};
+  const cw=ln.reduce((a,l)=>a+l.x1-l.x0,0)/Math.max(1,ln.reduce((a,l)=>a+l.t.replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,'').length,0));
   const left=Math.min(...ln.map(l=>l.x0)),right=Math.max(...ln.map(l=>l.x1)),W=Math.max(1,right-left),maxLen=Math.max(...ln.map(l=>l.t.length));
   const st=ln.slice(1).map((l,i)=>ln[i].y-l.y),ok=st.filter((d,i)=>d>ln[i+1].h*.8);
   const base=Math.min(ok.length?Math.min(...ok):Infinity,ln[0].h*1.9),gap=st.map(d=>d>base*1.35||d<0),byGap=gap.some(Boolean);
@@ -705,7 +737,7 @@ function itemsToParas(items){
       if(gap[i-1]||isCh(l.t)||isCh(pr.t)||l.x0>left+l.h*1.2&&pr.x0<left+pr.h*.6||(!byGap&&short&&(end||pr.t.length<maxLen*.5))){ps.push(p);p=''}}
     p=p?p+(sp||!(thaiEnd.test(p)&&thaiStart.test(l.t))?' ':'')+l.t:l.t;sp=l.sp});
   ps.push(p);const z=ln[ln.length-1];
-  return{ps,open:(z.x1-left)/W>.8&&!isCh(z.t)&&!/[.!?。”"…]$/.test(z.t)};
+  return{ps,top:ln[0].y,bot:z.y,base,cw,room:right-z.x1,open:(z.x1-left)/W>.7&&!isCh(z.t)&&!/[.!?。”"…]$/.test(z.t)};
 }
 function chunkText(t,max){const out=[];const parts=t.split(/(?<=[\n])|(?<= )/);let c='';
   for(const w of parts){if((c+w).length>max&&c.trim()){out.push(c.trim());c=w}else c+=w}if(c.trim())out.push(c.trim());
@@ -744,20 +776,50 @@ async function makePdfEngine(f){
           const m=inkSpan(c);if(m&&(m.l>.02||m.r>.02)){l=Math.min(l,m.l);r=Math.min(r,m.r);k++}}catch(err){}}
       if(!k)return;l=Math.max(0,l-.025);r=Math.max(0,r-.025);if(l+r>.04&&l+r<.7){e.trim={l,r}}},
     async split(n){if(n<1||n>doc.numPages)return{ps:[],open:false};if(tcache.has(n))return tcache.get(n);
-      const r=(async()=>{try{const p=await doc.getPage(n);const tc=await p.getTextContent();p.cleanup();return itemsToParas(tc.items)}catch(err){return{ps:[],open:false}}})();tcache.set(n,r);return r},
+      const r=(async()=>{try{const p=await doc.getPage(n);const tc=await p.getTextContent();let its=tc.items;if(e.mend){its=await e.glyphs(p,its);e.mend.see(its.map(i=>i.str).join(''));its=its.map(i=>({...i,str:e.mend.fix(i.str)}))}p.cleanup();const r=itemsToParas(its);r.lost=its.reduce((s,i)=>s+(i.str.match(/[\uE000-\uF6FF]/g)||[]).length,0);return r}catch(err){return{ps:[],open:false}}})();tcache.set(n,r);return r},
+    // จับคู่ข้อความกับรูปอักษรจริงในหน้า แล้วแทนตัวที่ไม่รู้รหัสด้วยเครื่องหมายประจำรูปอักษรนั้น
+    async glyphs(p,items){const ol=await p.getOperatorList(),O=pdfjsLib.OPS,G=[];let fk='',hit=false;const names=new Map();
+      const nameOf=async f=>{if(!names.has(f))names.set(f,await Promise.race([new Promise(r=>{try{p.commonObjs.get(f,o=>r(((o&&o.name)||f).replace(/^[A-Z]{6}\+/,'')))}catch(x){r(f)}}),sleep(1500).then(()=>f)]));return names.get(f)};
+      for(let i=0;i<ol.fnArray.length;i++){const fn=ol.fnArray[i],a=ol.argsArray[i];if(fn===O.setFont)fk=await nameOf(a[0]);
+        else if(fn===O.showText)for(const g of a[0]){if(!g||typeof g!=='object')continue;const u=g.unicode||'',c=u.charCodeAt(0);
+          const odd=!u||c<32||c===0xFFFD||c>=0xE000&&c<0xF8FF&&!(c>=0xF700&&c<=0xF71A)||g.width===0&&!/^[\p{M}\u0E33\u200B-\u200D\uF700-\uF71A]/u.test(u);
+          if(odd)hit=true;else if(!u.trim()){if(G.length&&(g.width>0))G[G.length-1].gap=true;continue}G.push(odd?{u,k:e.mend.key(fk+'|'+g.originalCharCode)}:{u})}}
+      if(!hit)return items;
+      const flat=[];for(const g of G){if(g.k)flat.push({c:g.u.trim(),k:g.k,sp:/^\s+$/.test(g.u)&&!g.gap});else for(const c of g.u.normalize('NFKC').replace(/\u0E4D\u0E32/g,'\u0E33'))flat.push({c})}
+      let q=0,bad=0;const out=items.map(it=>{let s='',eat=0;const odd=()=>{while(q<flat.length&&flat[q].k&&!flat[q].c){if(flat[q].sp)eat++;s+=flat[q++].k}};
+        for(const c of it.str){if(!c.trim()){if(eat>0)eat--;else s+=c;continue}eat=0;const f=flat[q];
+          if(f&&f.k&&f.c===c){s+=f.k;q++;odd();continue}
+          if(f&&!f.k&&f.c===c){s+=c;q++;odd();continue}
+          let j=q;while(j<flat.length&&j<q+60&&flat[j].c!==c)j++;
+          if(j<flat.length&&j<q+60){q=j+1;s+=flat[j].k||c;odd()}else s+=c;bad++}
+        return{...it,str:s}});
+      return bad>flat.length*.1?items:out},
+    // ดูหน้าตัวอย่างว่าต้องกู้อักษรไหม และเรียนรู้ว่ารูปไหนคือวรรณยุกต์ตัวใด
+    async prepare(at){if(e.ready)return;e.ready=true;e.mend=makeMend();const N=doc.numPages;let t='';
+      for(const n of new Set([at,at+1,at+2,at+3,...[.05,.2,.35,.5,.65,.8,.95].map(q=>Math.ceil(N*q))])){if(n<1||n>N)continue;try{const p=await doc.getPage(n);t+=(await e.glyphs(p,(await p.getTextContent()).items)).map(i=>i.str).join('')+'\n';p.cleanup()}catch(err){}}
+      if(!e.mend.info.length){e.mend=null;return}e.mend.see(t)},
+    // กรองเร็ว ๆ ว่าหน้านี้อาจมีหัวข้อตอนไหม (ใช้ตอนสร้างสารบัญ)
+    async maybeHead(n){if(!e.mend||tcache.has(n))return true;try{const p=await doc.getPage(n);const t=(await p.getTextContent()).items.map(i=>i.str+(i.hasEOL?'\n':'')).join('');p.cleanup();return/(^|\n)\s*(ตอน|บท|ภาค|ปฐม|chapter|ch\.|ep|pro)/i.test(t)}catch(err){return false}},
     // ประโยคที่ถูกตัดข้ามหน้า PDF ให้ต่อเป็นย่อหน้าเดียวกัน (ย้ายส่วนต้นของหน้าถัดไปมาต่อท้ายหน้านี้)
-    async paras(n){const[a,b,c]=await Promise.all([e.split(n-1),e.split(n),e.split(n+1)]);const pull=(x,y)=>x.open&&x.ps.length&&y.ps.length>1&&!isCh(y.ps[0]);
+    async paras(n){const[a,b,c]=await Promise.all([e.split(n-1),e.split(n),e.split(n+1)]);
+      // ต่อเมื่อบรรทัดสุดท้ายเต็มจริง (คำแรกของหน้าถัดไปใส่ต่อไม่ได้แล้ว) และหน้าถัดไปไม่ได้เว้นบรรทัดก่อนเริ่ม / หน้านี้ไม่ได้จบก่อนถึงขอบล่าง
+      const near=[a,b,c].filter(x=>x.ps.length),T=Math.max(...near.map(x=>x.top)),B=Math.min(...near.map(x=>x.bot));
+      const pull=(x,y)=>x.open&&x.ps.length&&y.ps.length>1&&!isCh(y.ps[0])&&x.room<firstWord(y.ps[0]).length*x.cw*1.15&&y.top>T-y.base*.8&&x.bot<B+x.base*.8;
       const ps=b.ps.slice(pull(a,b)?1:0);if(ps.length&&pull(b,c)){const l=ps.length-1,q=ps[l];ps[l]=q+(thaiEnd.test(q)&&thaiStart.test(c.ps[0])?'':' ')+c.ps[0]}return ps},
     async text(n){return(await e.paras(n)).join('\n')},
     // ไฟล์นี้ดึงตัวหนังสือออกมาได้ดีพอไหม (ไม่ใช่ภาพสแกน หรือฟอนต์ที่ถอดรหัสไม่ได้)
-    async textOK(at){const N=doc.numPages,set=new Set([at,at+1,at+2,...[.2,.4,.6,.8].map(q=>Math.ceil(N*q))].filter(n=>n>=1&&n<=N));let t='',full=0;
-      for(const n of set){const x=(await e.split(n)).ps.join(' ');if(x.length>60)full++;t+=x+' '}
+    async textOK(at){const N=doc.numPages,set=new Set([at,at+1,at+2,...[.2,.4,.6,.8].map(q=>Math.ceil(N*q))].filter(n=>n>=1&&n<=N));let t='',full=0,lostG=0;
+      for(const n of set){const sp=await e.split(n),x=sp.ps.join(' ');lostG+=sp.lost||0;if(x.length>60)full++;t+=x+' '}
       if(full<set.size*.5||t.length<120)return false;
       const bad=(t.match(/[\uFFFD\uE000-\uF8FF]/g)||[]).length,sym=(t.match(/[^\p{L}\p{M}\p{N}\p{P}\p{Zs}]/gu)||[]).length,th=(t.match(/[\u0E01-\u0E4E]/g)||[]).length,
         lost=(t.match(/(^|[^\u0E01-\u0E2E\u0E31\u0E34-\u0E3A\u0E47-\u0E4E])[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g)||[]).length;
       // ฟอนต์บางแบบทำวรรณยุกต์/สระอำหายตอนดึงข้อความ ("ที่" → "ที") อ่านแล้วเพี้ยน ให้ใช้ภาพหน้าเดิมแทน
-      const cnt=r=>(t.match(r)||[]).length,noTone=cnt(/ที(?![\u0E48-\u0E4B])/g)+cnt(/นี(?![\u0E48-\u0E4B])/g),tone=cnt(/ที่/g)+cnt(/นี้/g);
-      if(th>300&&(noTone>2&&noTone>tone*.5||th>1200&&!/\u0E33/.test(t)))return false;
+      const cnt=r=>(t.match(r)||[]).length;
+      if(lostG>t.length*.002)return false;
+      for(const[ok,no]of[['ที่','ที'],['นี้','นี'],['ไม่','ไม'],['ได้','ได'],['แล้ว','แลว'],['ขึ้น','ขึน'],['นั้น','นัน'],['ครั้ง','ครัง'],['เป็น','เปน'],['เห็น','เหน'],['ให้','ให(?!ม|ญ|ล)'],['เรื่อง','เรือง'],['เมื่อ','เมือ(?!ง)'],['ต้อง','ตอง'],['ด้วย','ดวย'],['เจ้า','เจา'],['ก็','ก(?= )']]){
+        const g=cnt(new RegExp(ok,'g')),b=cnt(new RegExp(no+'(?![\\u0E31-\\u0E3A\\u0E47-\\u0E4E])','g'));if(b>=3&&b>(g+b)*.25&&ok!=='ก็')return false}
+      if(th>1200&&!/\u0E33/.test(t))return false;
+      {const g=cnt(/ทำให้|กำลัง|ตำหนัก|สำหรับ|สำคัญ|จำนวน|คำพูด|กระทำ|ทำไม|คำนึง|อำนาจ|ลำดับ|สำเร็จ/g),b=cnt(/ทาให้|กาลัง|ตาหนัก|สาหรับ|สาคัญ|จานวน|คาพูด|กระทา|ทาไม|คานึง|อานาจ|ลาดับ|สาเร็จ/g);if(b>=2&&b>(g+b)*.2)return false}
       return bad/t.length<.01&&sym/t.length<.06&&(!th||lost/th<.015)},
     async toc(){try{const ol=await doc.getOutline();if(!ol||!ol.length)return[];const out=[];
       async function walk(items,depth){for(const it of items){let p=null;try{let dest=it.dest;if(typeof dest==='string')dest=await doc.getDestination(dest);if(dest&&dest[0]!=null)p=typeof dest[0]==='number'?dest[0]+1:(await doc.getPageIndex(dest[0]))+1}catch(err){}
@@ -811,7 +873,9 @@ async function openBook(id){
   thumbCache=new Map();toc=null;heads=new Map();
   try{const f=await getFile(id);if(!f)throw new Error('ไม่พบไฟล์');
     eng=cur.fmt==='epub'?await makeEpubEngine(f):cur.fmt==='txt'?await makeTxtEngine(f):cur.fmt==='cbz'?await makeCbzEngine(f):await makePdfEngine(f);
-    if(eng.fmt==='pdf'){if(cur.textMode===undefined){cur.textMode=await eng.textOK(Math.max(1,cur.page||1));if(cur.textMode)setTimeout(()=>toast('แสดงเป็นตัวหนังสือให้อ่านง่าย · ปรับขนาดหรือกลับไปหน้า PDF ได้ที่ปุ่ม Aa',5000),600)}if(cur.textMode)eng.kind='flow';else await eng.findTrim(Math.max(1,cur.page||1))}}
+    if(eng.fmt==='pdf'){if(cur.tmV!==2){cur.tmV=2;delete cur.textMode;delete cur.autoToc}
+      const at=Math.max(1,cur.page||1);if(cur.textMode!==false)await eng.prepare(at);
+      if(cur.textMode===undefined){cur.textMode=await eng.textOK(at);if(cur.textMode)setTimeout(()=>toast('แสดงเป็นตัวหนังสือให้อ่านง่าย · ปรับขนาดหรือกลับไปหน้า PDF ได้ที่ปุ่ม Aa',5000),600)}if(cur.textMode)eng.kind='flow';else await eng.findTrim(Math.max(1,cur.page||1))}}
   catch(e){console.error(e);toast('เปิดหนังสือไม่ได้',4000);closeBook();return}
   $('loading').classList.add('hide');
   rd.classList.toggle('epub',isEpub());rd.classList.toggle('cbz',eng.fmt==='cbz');rd.classList.toggle('rtl',rtl());
@@ -910,8 +974,8 @@ async function jumpCh(d){if(!eng||jumping)return;
 let tocJob=null;
 async function makeToc(){const e0=eng,b=cur;if(tocJob)return;const out=[];tocJob=e0;
   for(let n=1;n<=e0.count;n++){if(eng!==e0){tocJob=null;return}
-    for(const p of(await e0.split(n)).ps)if(isCh(p))out.push({title:p,page:n,depth:0});
-    if(n%25===0){const q=$('tocProg');if(q)q.textContent=`กำลังสร้างสารบัญ… หน้า ${n} / ${e0.count} · พบ ${out.length} ตอน`;await sleep(0)}}
+    if(!e0.maybeHead||await e0.maybeHead(n))for(const p of(await e0.split(n)).ps)if(isCh(p))out.push({title:p,page:n,depth:0});
+    if(n%25===0){const q=$('tocProg');if(q)q.textContent=`กำลังสร้างสารบัญ… หน้า ${n} / ${e0.count} · พบ ${out.length} ตอน`;await sleep(0)}if(n%400===0&&isFlow()&&e0.doc)await e0.doc.cleanup().catch(()=>{})}
   tocJob=null;if(eng!==e0)return;b.autoToc=out;putBook(b);if(out.length)toc=out;updUI();if(!$('navSheet').classList.contains('hide'))renderNav();toast(out.length?`สร้างสารบัญแล้ว ${out.length} ตอน`:'ไม่พบหัวข้อแบบ “ตอนที่ / บทที่” ในเล่มนี้',4000)}
 
 /* ---- epub ---- */
@@ -1078,7 +1142,7 @@ $('fsBtn').onclick=()=>{hideSheets();try{if(document.fullscreenElement)document.
 $('coverBtn').onclick=async()=>{hideSheets();try{cur.cover=await eng.coverOf(page);delete cur.coverUrl;putBook(cur);toast(`ใช้หน้า ${page} เป็นปกแล้ว`)}catch(e){toast('ทำปกไม่ได้')}};
 $('infoBtn').onclick=()=>{hideSheets();showInfo(cur.id)};
 $('pdfView').onclick=async e=>{const b=e.target.closest('button');if(!b||!eng||eng.fmt!=='pdf')return;const v=b.dataset.v==='text';if(v===isFlow())return;
-  ttsStop();autoStop();cur.textMode=v;putBook(cur);if(!v&&!eng.trim)await eng.findTrim(page);eng.kind=v?'flow':'paged';configUI();applyPrefs();build()};
+  ttsStop();autoStop();cur.textMode=v;putBook(cur);if(v)await eng.prepare(page);if(!v&&!eng.trim)await eng.findTrim(page);eng.kind=v?'flow':'paged';configUI();applyPrefs();build()};
 $('szUp').onclick=()=>setSize(prefs.tSize+2);$('szDn').onclick=()=>setSize(prefs.tSize-2);
 $('rtlBtn').onclick=()=>{hideSheets();cur.rtl=!cur.rtl;putBook(cur);configUI();build();toast(cur.rtl?'อ่านขวาไปซ้าย: แตะ/ปัดซ้ายเพื่อไปหน้าถัดไป':'อ่านซ้ายไปขวา')};
 $('prevBtn').onclick=()=>rtl()?next():jumpCh(-1);$('nextBtn').onclick=()=>rtl()?prev():jumpCh(1);
