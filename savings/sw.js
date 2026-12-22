@@ -1,6 +1,6 @@
 /* Service Worker — กระเป๋าออมเงิน
  * เปลี่ยนเลขเวอร์ชันทุกครั้งที่แก้ไขไฟล์ เพื่อให้เครื่องผู้ใช้โหลดของใหม่ */
-const VERSION = 'v1.7.0';
+const VERSION = 'v2.0.0';
 const CACHE = `savings-tracker-${VERSION}`;
 
 // ไฟล์ของแอปเอง (โหลดเก็บไว้ตั้งแต่ติดตั้ง)
@@ -17,12 +17,11 @@ const APP_SHELL = [
 
 // ไลบรารีจาก CDN (พยายามโหลดเก็บไว้ด้วย เพื่อให้ใช้แบบออฟไลน์ได้)
 const CDN_ASSETS = [
-  'https://cdn.tailwindcss.com',
   'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js',
   'https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap'
 ];
 
-const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f4f1ea">
 <title>กระเป๋าออมเงิน — บันทึกรายรับ-รายจ่าย</title>
 <!-- PWA -->
@@ -16,18 +16,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>
-  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Prompt', 'sans-serif'] } } } };
-</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+<style>/* Tailwind 3.4 (คอมไพล์ไว้แล้ว ไม่ต้องโหลดจากเน็ต) */
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Prompt,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.visible{visibility:visible}.invisible{visibility:hidden}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.left-1\/2{left:50%}.left-4{left:1rem}.top-1\/2{top:50%}.z-50{z-index:50}.col-span-4{grid-column:span 4/span 4}.-my-2{margin-top:-.5rem;margin-bottom:-.5rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-11{height:2.75rem}.h-16{height:4rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-5{height:1.25rem}.h-52{height:13rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-11{width:2.75rem}.w-16{width:4rem}.w-20{width:5rem}.w-28{width:7rem}.w-3{width:.75rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.-translate-y-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.grid-cols-\[1fr_5\.5rem_5rem_auto\]{grid-template-columns:1fr 5.5rem 5rem auto}.grid-cols-\[1fr_auto_auto_auto\]{grid-template-columns:1fr auto auto auto}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.place-items-center{place-items:center}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.overflow-hidden,.truncate{overflow:hidden}.truncate{text-overflow:ellipsis;white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-\[\#e6e0d4\]{--tw-border-opacity:1;border-color:rgb(230 224 212/var(--tw-border-opacity,1))}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-teal-200{--tw-border-opacity:1;border-color:rgb(153 246 228/var(--tw-border-opacity,1))}.border-white\/15{border-color:hsla(0,0%,100%,.15)}.bg-\[\#f1ede4\]{--tw-bg-opacity:1;background-color:rgb(241 237 228/var(--tw-bg-opacity,1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-rose-100{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-500{--tw-bg-opacity:1;background-color:rgb(244 63 94/var(--tw-bg-opacity,1))}.bg-sky-100{--tw-bg-opacity:1;background-color:rgb(224 242 254/var(--tw-bg-opacity,1))}.bg-sky-50{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-teal-50{--tw-bg-opacity:1;background-color:rgb(240 253 250/var(--tw-bg-opacity,1))}.bg-teal-500{--tw-bg-opacity:1;background-color:rgb(20 184 166/var(--tw-bg-opacity,1))}.bg-teal-600{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/25{background-color:hsla(0,0%,100%,.25)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-teal-500{--tw-gradient-from:#14b8a6 var(--tw-gradient-from-position);--tw-gradient-to:rgba(20,184,166,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.\!py-2{padding-top:.5rem!important;padding-bottom:.5rem!important}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.\!pl-11{padding-left:2.75rem!important}.pb-1{padding-bottom:.25rem}.pl-1{padding-left:.25rem}.pl-9{padding-left:2.25rem}.pr-4{padding-right:1rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.\!text-3xl{font-size:1.875rem!important;line-height:2.25rem!important}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-700{--tw-text-opacity:1;color:rgb(3 105 161/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-teal-600{--tw-text-opacity:1;color:rgb(13 148 136/var(--tw-text-opacity,1))}.text-teal-700{--tw-text-opacity:1;color:rgb(15 118 110/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/50{color:hsla(0,0%,100%,.5)}.text-white\/60{color:hsla(0,0%,100%,.6)}.underline{text-decoration-line:underline}.accent-teal-500{accent-color:#14b8a6}.opacity-0{opacity:0}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.shadow-teal-200{--tw-shadow-color:#99f6e4;--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-teal-400{--tw-ring-opacity:1;--tw-ring-color:rgb(45 212 191/var(--tw-ring-opacity,1))}.blur{--tw-blur:blur(8px)}.blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-rose-600:hover{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-teal-700:hover{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.focus\:border-teal-500:focus{--tw-border-opacity:1;border-color:rgb(20 184 166/var(--tw-border-opacity,1))}.focus\:ring-4:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-teal-100:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(204 251 241/var(--tw-ring-opacity,1))}@media (min-width:640px){.sm\:items-center{align-items:center}}
+</style>
 <style>
   body { font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
   input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type=number] { -moz-appearance: textfield; }
   .card-shadow { box-shadow: 0 1px 2px rgba(60,50,30,.05), 0 8px 24px -14px rgba(60,50,30,.18); }
   /* ===== ธีมสีนุ่ม (ครีม + เขียวหม่น) ===== */
-  html, body { overflow-x: hidden; }
   body { background: #f4f1ea; }
   .hdr { background: #f4f1ea; color: #2b2a27; }
   .hdr select, .hdr .hbtn { background: #fff; border: 1px solid #e6e0d4; color: #2b2a27; }
@@ -58,8 +56,6 @@
   @media (min-width: 1024px) { html { font-size: 16px; } }
   button, select, input { min-height: 44px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: #a7d8c9; }
-  header { padding-top: calc(1.5rem + env(safe-area-inset-top)); }
-  main { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
   /* ===== สมุดบัญชีแบบรายวัน ===== */
   .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .lg-row { display:flex; align-items:center; gap:.6rem; width:100%; text-align:left; padding:.7rem .25rem; border-bottom:1px solid #f1f5f9; background:none; }
@@ -68,18 +64,6 @@
   .lg-cat { width:6.6rem; flex:none; color:#64748b; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cal-cell { min-height:62px; border:1px solid #e2e8f0; border-radius:12px; padding:3px 2px; display:flex; flex-direction:column; align-items:stretch; text-align:right; font-size:.6rem; line-height:1.3; letter-spacing:-.02em; background:#fff; overflow:hidden; }
   .mo-row { display:grid; grid-template-columns:1fr auto auto auto; column-gap:.75rem; align-items:center; width:100%; text-align:left; padding:.75rem .25rem; border-bottom:1px solid #f1f5f9; background:none; }
-  /* ===== มือถือ: ฟอร์มเป็นแผ่นเลื่อนขึ้นจากด้านล่าง + ปุ่ม + ลอย ===== */
-  #fab, #sheetBack { display:none; }
-  @media (max-width: 1023px) {
-    #historySection { order:-1; }
-    #formSection { position:fixed; left:0; right:0; bottom:0; z-index:45; max-height:92vh; overflow:auto; border-radius:24px 24px 0 0;
-      transform:translateY(110%); visibility:hidden; transition:transform .25s ease, visibility 0s .25s; padding-bottom:calc(1.25rem + env(safe-area-inset-bottom)); }
-    #formSection.open { transform:none; visibility:visible; transition:transform .25s ease; }
-    #sheetBack.open { display:block; position:fixed; inset:0; z-index:44; background:rgba(15,23,42,.45); }
-    #fab { display:flex; position:fixed; right:18px; bottom:calc(22px + env(safe-area-inset-bottom)); z-index:30; width:60px; height:60px; border-radius:20px;
-      align-items:center; justify-content:center; font-size:32px; line-height:1; color:#fff; background:#2f6f62; box-shadow:0 10px 22px -8px rgba(30,60,50,.55); }
-  }
-  @media (prefers-reduced-motion: reduce) { #formSection { transition:none !important; } }
   /* แผ่นเลื่อนขึ้นสำหรับ ตั้งค่า / รายการประจำ */
   #panel { position:fixed; left:0; right:0; bottom:0; z-index:48; max-height:92vh; overflow:auto; background:#fff; border-radius:24px 24px 0 0; padding:1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
     transform:translateY(110%); visibility:hidden; transition:transform .25s ease, visibility 0s .25s; max-width:640px; margin:0 auto; }
@@ -94,236 +78,238 @@
   #lock .dots { display:flex; gap:14px; } #lock .dots i { width:16px; height:16px; border-radius:50%; border:2px solid #fff; } #lock .dots i.f { background:#fff; }
   #lock .keys { display:grid; grid-template-columns:repeat(3,72px); gap:12px; }
   #lock .keys button { height:64px; border-radius:20px; background:rgba(255,255,255,.18); font-size:26px; font-weight:500; color:#fff; }
+  /* ===== เลย์เอาต์ใหม่: แท็บล่าง 4 แท็บ ===== */
+  body { overflow-x: clip; accent-color: #2f6f62; caret-color: #2f6f62; }
+  ::selection { background: #cfe3da; }
+  :focus-visible { outline: 2px solid #2f6f62; outline-offset: 2px; }
+  .wrap { max-width: 680px; margin: 0 auto; padding-left: 12px; padding-right: 12px; }
+  .text-slate-400 { color: #746e62 !important; } .text-slate-500 { color: #645f55 !important; }
+  .i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .ib { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; color: #4b463d; }
+  .ib:active { background: #e6e0d4; }
+  .ib.hidden { display: none; }
+  header.hdr { position: sticky; top: 0; z-index: 20; padding: calc(6px + env(safe-area-inset-top)) 0 6px; }
+  .ttl { font-size: 1.15rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+  .relative:focus-within > .ttl { text-decoration: underline; text-underline-offset: 4px; }
+  main.wrap { padding-top: 6px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .sumrow { display: flex; gap: 6px; }
+  .filter-btn { flex: 1 1 0; min-width: 0; padding: 6px 2px; border-radius: 14px; text-align: center; border: 1.5px solid transparent; }
+  .filter-btn span { display: block; font-size: .8rem; color: #645f55; }
+  .filter-btn b { font-weight: 600; font-size: clamp(14px, 4.1vw, 17px); }
+  .sumrow.four .filter-btn b { font-size: clamp(11.5px, 3.3vw, 16px); }
+  .filter-btn.on { background: #f8f5ee; border-color: #2f6f62; }
+  .view-btn, .type-btn { min-height: 40px; border-radius: 12px; font-weight: 500; color: #645f55; }
+  .view-btn.on { background: #fff; color: #2f6f62; box-shadow: 0 1px 3px rgba(60,50,30,.16); }
+  .type-btn { min-height: 44px; } .type-btn.on { color: #fff; }
+  .type-btn.on[data-type=expense] { background: #a94f2b; } .type-btn.on[data-type=income] { background: #2f7a47; } .type-btn.on[data-type=saving] { background: #3d6c99; }
+  .lg-row { min-height: 50px; padding: .35rem .25rem; border-bottom-color: #f1ede4; }
+  .lg-row:active { background: #f8f5ee; }
+  .ic { width: 36px; height: 36px; border-radius: 12px; font-size: 18px; }
+  .dayhd { display: flex; align-items: center; gap: 8px; padding: 12px 4px 4px; border-bottom: 1px solid #e6e0d4; scroll-margin-top: 64px; }
+  .crow { display: flex; justify-content: space-between; align-items: center; } .crow b { font-weight: 600; } .crow i { font-style: normal; font-size: .9rem; font-weight: 500; color: #2f6f62; }
+  #tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: #fff; border-top: 1px solid #e6e0d4; padding-bottom: env(safe-area-inset-bottom); }
+  #tabbar .wrap { display: grid; grid-template-columns: repeat(5, 1fr); }
+  #tabbar button { height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .75rem; color: #645f55; }
+  #tabbar button[aria-current] { color: #2f6f62; font-weight: 600; }
+  #tabbar button[aria-current] .i { fill: #d9e8e1; }
+  #fab { position: static; width: auto; background: none; box-shadow: none; }
+  #fab span { width: 54px; height: 46px; border-radius: 16px; background: #2f6f62; color: #fff; display: grid; place-items: center; }
+  #fab .i { width: 28px; height: 28px; stroke-width: 2.4; } #fab:active span { background: #245549; }
+  #formSection { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; max-width: 680px; margin: 0 auto; max-height: 94vh; max-height: 94dvh; overflow: auto; overscroll-behavior: contain; background: #fff; border-radius: 24px 24px 0 0;
+    padding: 12px 16px 0; transform: translateY(110%); visibility: hidden; transition: transform .25s cubic-bezier(.2,.8,.2,1), visibility 0s .25s; }
+  #formSection.open { transform: none; visibility: visible; transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+  #sheetBack { display: none; } #sheetBack.open { display: block; position: fixed; inset: 0; z-index: 44; background: rgba(43,42,39,.45); }
+  #panel { overscroll-behavior: contain; }
+  .inp { padding: .5rem .85rem; border-radius: 14px; border: 1px solid #d9d2c4; background: #fff; outline: none; }
+  .inp:focus { border-color: #2f6f62; box-shadow: 0 0 0 3px #d9e8e1; }
+  .inp::placeholder { color: #746e62; }
+  #amount::placeholder { color: #aaa394; font-weight: 400; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-height: 94px; overflow: hidden; } .chips:empty { display: none; }
+  .chips button { padding: 0 12px; border-radius: 14px; background: #f1ede4; font-size: .92rem; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1.5px solid transparent; }
+  .chips button.on { background: #eef3ef; border-color: #2f6f62; color: #2f6f62; font-weight: 600; }
+  .submitbar { position: sticky; bottom: 0; display: flex; gap: 8px; background: #fff; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+  #toast { bottom: calc(84px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
+  body.hm #expenseChart { filter: blur(8px); }
+  body.sheet { overflow: hidden; }
+  @media (prefers-reduced-motion: reduce) { *, #formSection, #panel { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body class="text-slate-800 min-h-screen">
 
-<!-- ===== Header ===== -->
-<header class="hdr pt-4 pb-3 px-4" style="padding-top:calc(1rem + env(safe-area-inset-top))">
-  <div class="max-w-6xl mx-auto">
-    <div class="flex items-center gap-2">
-      <img src="icons/icon-192.png" alt="" class="w-10 h-10 rounded-xl shrink-0">
-      <h1 class="text-xl font-semibold flex-1 min-w-0 truncate">ออมเงิน</h1>
-      <button id="installBtn" class="hidden shrink-0 hbtn text-sm font-medium rounded-xl px-3 py-2">📲 ติดตั้ง</button>
-      <button id="eyeBtn" class="hbtn shrink-0 w-11 h-11 rounded-xl text-lg" aria-label="ซ่อน/แสดงยอดเงิน">👁️</button>
-      <button id="settingsBtn" class="hbtn shrink-0 w-11 h-11 rounded-xl text-lg" aria-label="ตั้งค่า">⚙️</button>
+<!-- ===== แถบบน: เดือน + ซ่อนยอด + ตั้งค่า ===== -->
+<header class="hdr">
+  <div class="wrap flex items-center gap-1">
+    <div id="periodNav" class="flex items-center flex-1 min-w-0">
+      <button id="prevMonth" class="ib" aria-label="ก่อนหน้า"><svg class="i"><use href="#i-left"/></svg></button>
+      <div class="relative min-w-0">
+        <h1 id="ledgerTitle" class="ttl"></h1>
+        <select id="periodSelect" aria-label="เลือกเดือน" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"></select>
+      </div>
+      <button id="nextMonth" class="ib" aria-label="ถัดไป"><svg class="i"><use href="#i-right"/></svg></button>
     </div>
-    <select id="periodSelect" class="mt-3 w-full text-base rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#2f6f62]/30"></select>
+    <h1 id="tabTitle" class="hidden flex-1 text-xl font-semibold pl-1"></h1>
+    <button id="eyeBtn" class="ib" aria-label="ซ่อน/แสดงยอดเงิน"></button>
+    <button id="settingsBtn" class="ib" aria-label="ตั้งค่า"><svg class="i"><use href="#i-gear"/></svg></button>
   </div>
 </header>
 
-<main class="max-w-6xl mx-auto px-4 mt-1 pb-28">
+<main class="wrap">
 
-  <!-- ===== Dashboard Cards ===== -->
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-    <!-- Net balance -->
-    <div class="col-span-2 lg:col-span-1 bg-white rounded-3xl p-5 card-shadow">
-      <div class="flex items-center justify-between">
-        <span class="text-sm text-slate-500">ยอดคงเหลือสุทธิ</span>
-        <span class="text-xl">👛</span>
+  <!-- ===== แท็บ 1: รายการ ===== -->
+  <div data-tab="list">
+    <button id="installBtn" class="hidden w-full mb-3 rounded-2xl bg-white border border-[#e6e0d4] px-4 py-2 text-sm font-medium text-teal-700">ติดตั้งเป็นแอปบนมือถือ</button>
+    <div id="alertBox" class="hidden mb-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 px-4 py-2 text-sm"></div>
+
+    <section id="historySection" class="bg-white rounded-3xl p-3 card-shadow">
+      <!-- ยอดรวม แตะเพื่อกรอง -->
+      <div id="sumRow" class="sumrow">
+        <button class="filter-btn" data-filter="income"><span>รายรับ</span><b id="sumIn" class="num text-emerald-600">0.00</b></button>
+        <button class="filter-btn" data-filter="expense"><span>รายจ่าย</span><b id="sumEx" class="num text-rose-600">0.00</b></button>
+        <button class="filter-btn" data-filter="saving" id="svCell"><span>เงินออม</span><b id="sumSv" class="num text-sky-600">0.00</b></button>
+        <button class="filter-btn" data-filter="all"><span>คงเหลือ</span><b id="sumNet" class="num">0.00</b></button>
       </div>
-      <p id="netBalance" class="text-3xl font-bold mt-2 text-teal-600">฿0.00</p>
-      <p class="text-xs text-slate-400 mt-1">รายรับ − รายจ่าย − เงินออม (ทั้งหมด)</p>
-    </div>
+      <button id="dayBudget" class="hidden w-full text-sm text-left rounded-xl bg-teal-50 px-3 py-2 mt-2"></button>
 
-    <!-- Savings -->
-    <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-teal-500 to-emerald-500 text-white rounded-3xl p-5 card-shadow">
-      <div class="flex items-center justify-between">
-        <span class="text-sm text-white/85">เงินออมสะสมทั้งหมด</span>
-        <button id="editGoalBtn" class="text-xs bg-white/20 hover:bg-white/30 rounded-full px-3 py-1 transition">🎯 ตั้งเป้าหมาย</button>
+      <div class="grid grid-cols-3 gap-1 bg-[#f1ede4] p-1 rounded-2xl mt-2" id="viewTabs">
+        <button data-view="day" class="view-btn">รายวัน</button>
+        <button data-view="cal" class="view-btn">ปฏิทิน</button>
+        <button data-view="month" class="view-btn">รายเดือน</button>
       </div>
-      <p id="totalSaving" class="text-3xl font-bold mt-2">฿0.00</p>
-      <div class="mt-3 h-2.5 bg-white/25 rounded-full overflow-hidden">
-        <div id="goalBar" class="progress-bar h-full bg-white rounded-full" style="width:0%"></div>
-      </div>
-      <div class="flex justify-between text-xs text-white/85 mt-1.5">
-        <span id="goalPercent">0%</span>
-        <span id="goalText">เป้าหมาย ฿0</span>
-      </div>
-    </div>
+      <p id="historyCount" class="text-xs text-slate-400 mt-2 px-1"></p>
 
-    <!-- Income -->
-    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow">
-      <div class="flex items-center justify-between">
-        <span class="text-sm text-slate-500">รายรับรวม</span>
-        <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">↓</span>
-      </div>
-      <p id="totalIncome" class="text-xl sm:text-2xl font-bold mt-2 text-emerald-600 break-all">฿0.00</p>
-      <p class="text-xs text-slate-400 mt-1 period-label">เดือนนี้</p>
-    </div>
-
-    <!-- Expense -->
-    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow">
-      <div class="flex items-center justify-between">
-        <span class="text-sm text-slate-500">รายจ่ายรวม</span>
-        <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">↑</span>
-      </div>
-      <p id="totalExpense" class="text-xl sm:text-2xl font-bold mt-2 text-rose-600 break-all">฿0.00</p>
-      <p class="text-xs text-slate-400 mt-1 period-label">เดือนนี้</p>
-    </div>
-  </section>
-
-  <div id="alertBox" class="hidden mt-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 text-sm"></div>
-  <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-4">
-    <div class="bg-white rounded-3xl p-4 sm:p-5 card-shadow">
-      <div class="flex items-center justify-between"><span class="text-sm text-slate-500">งบเดือนนี้</span><span id="cycleText" class="text-xs text-slate-400"></span></div>
-      <div id="budgetBody"></div>
-    </div>
-    <button id="recCard" class="text-left bg-white rounded-3xl p-4 sm:p-5 card-shadow">
-      <div class="flex items-center justify-between"><span class="text-sm text-slate-500">🔁 รายการประจำเดือนนี้</span><span class="text-teal-600 text-sm font-medium">จัดการ ›</span></div>
-      <div id="recSummary"></div>
-    </button>
-  </section>
-
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-3">
-    <button id="walletCard" class="text-left bg-white rounded-3xl p-4 card-shadow col-span-2 lg:col-span-1"><div class="flex justify-between"><span class="text-sm text-slate-500">👛 กระเป๋า</span><span class="text-teal-600 text-sm">จัดการ ›</span></div><div id="walletBody" class="mt-1"></div></button>
-    <button id="loanCard" class="text-left bg-white rounded-3xl p-4 card-shadow col-span-2 lg:col-span-1"><div class="flex justify-between"><span class="text-sm text-slate-500">🤝 ยืม / ให้ยืม</span><span class="text-teal-600 text-sm">ดู ›</span></div><div id="loanBody" class="mt-1"></div></button>
-    <button id="catBudgetCard" class="text-left bg-white rounded-3xl p-4 card-shadow col-span-2 lg:col-span-1"><div class="flex justify-between"><span class="text-sm text-slate-500">🎯 งบรายหมวด</span><span class="text-teal-600 text-sm">จัดการ ›</span></div><div id="catBudgetBody"></div></button>
-    <button id="summaryCard" class="text-left bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-4 card-shadow col-span-2 lg:col-span-1"><span class="text-sm text-white/70">📊 สรุปรอบ</span><p class="font-semibold mt-1">ดูสรุป · เทียบรอบก่อน</p><p class="text-xs text-white/60 mt-1">คัดลอก หรือบันทึกเป็นรูปได้</p></button>
-  </section>
-
-  <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-4">
-    <!-- ===== Left column: Form + Chart ===== -->
-    <div class="lg:col-span-2 space-y-4 min-w-0">
-
-      <!-- Form -->
-      <section id="formSection" class="bg-white rounded-3xl p-5 card-shadow">
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="formTitle" class="text-lg font-semibold">➕ บันทึกรายการใหม่</h2>
-          <div class="flex items-center gap-2"><button id="cancelEditBtn" type="button" class="hidden text-sm text-slate-500 hover:text-slate-700">ยกเลิกแก้ไข</button><button id="closeSheetBtn" type="button" class="lg:hidden w-11 h-11 rounded-xl bg-slate-100 text-slate-500 text-xl" aria-label="ปิด">×</button></div>
-        </div>
-
-        <div class="mb-4 rounded-2xl bg-teal-50 p-3">
-          <p class="text-xs text-teal-700 mb-1.5">⚡ จดด่วนหลายรายการ — พิมพ์หรือพูด เช่น "กินข้าว 50 กาแฟ 65 เติมน้ำมัน 500 เงินสด"</p>
-          <div class="flex gap-2"><input id="quickText" type="text" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-teal-200 bg-white outline-none focus:ring-4 focus:ring-teal-100" placeholder="พิมพ์รายการ…">
-            <button type="button" id="quickMic" class="shrink-0 w-11 rounded-xl bg-white border border-teal-200 text-lg" aria-label="พูด">🎙️</button>
-            <button type="button" id="quickGo" class="shrink-0 px-4 rounded-xl bg-teal-500 text-white font-medium">แยก</button></div>
-        </div>
-        <form id="txForm" class="space-y-4" novalidate>
-          <!-- Type toggle -->
-          <div>
-            <label class="text-sm text-slate-500 mb-1.5 block">ประเภท</label>
-            <div class="grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-2xl" id="typeToggle">
-              <button type="button" data-type="saving"  class="type-btn py-3 rounded-xl text-base font-medium transition">🐷 เงินออม</button>
-              <button type="button" data-type="income"  class="type-btn py-3 rounded-xl text-base font-medium transition">💵 รายรับ</button>
-              <button type="button" data-type="expense" class="type-btn py-3 rounded-xl text-base font-medium transition">🧾 รายจ่าย</button>
-            </div>
-          </div>
-
-          <!-- Amount -->
-          <div>
-            <label for="amount" class="text-sm text-slate-500 mb-1.5 block">จำนวนเงิน (บาท)</label>
-            <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg">฿</span>
-              <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"
-                class="w-full pl-10 pr-4 py-3 text-xl font-semibold rounded-2xl border border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition">
-            </div>
-            <p id="amountError" class="hidden text-xs text-rose-500 mt-1">กรุณากรอกจำนวนเงินที่มากกว่า 0</p>
-          </div>
-
-          <!-- Category -->
-          <div>
-            <label for="category" class="text-sm text-slate-500 mb-1.5 block">หมวดหมู่</label>
-            <div class="flex gap-2">
-              <select id="category" class="flex-1 min-w-0 px-4 py-3 rounded-2xl border border-slate-200 bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition"></select>
-              <button type="button" id="addCatBtn" title="เพิ่มชื่อรายการ"
-                class="hidden shrink-0 px-4 rounded-2xl bg-rose-50 text-rose-600 font-medium border border-rose-200 hover:bg-rose-100 transition">➕ เพิ่ม</button>
-              <button type="button" id="delCatBtn" title="ลบชื่อรายการนี้"
-                class="hidden shrink-0 px-3 rounded-2xl bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200 transition">🗑️</button>
-            </div>
-            <div id="addCatWrap" class="hidden mt-2 flex gap-2">
-              <input id="newCatName" type="text" maxlength="30" placeholder="ชื่อรายการใหม่ เช่น ค่างวดรถ"
-                class="flex-1 min-w-0 px-4 py-3 rounded-2xl border border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition">
-              <button type="button" id="saveCatBtn" class="shrink-0 px-4 rounded-2xl bg-rose-500 text-white font-medium hover:bg-rose-600 transition">บันทึก</button>
-            </div>
-          </div>
-
-          <div>
-            <label for="wallet" class="text-sm text-slate-500 mb-1.5 block">กระเป๋า</label>
-            <select id="wallet" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition"></select>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <!-- Date -->
-            <div class="col-span-2 sm:col-span-1">
-              <label for="date" class="text-sm text-slate-500 mb-1.5 block">วันที่</label>
-              <input id="date" type="date" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition">
-            </div>
-            <!-- Note -->
-            <div class="col-span-2 sm:col-span-1">
-              <label for="note" class="text-sm text-slate-500 mb-1.5 block">หมายเหตุ</label>
-              <input id="note" type="text" maxlength="80" placeholder="เช่น ข้าวกลางวัน"
-                class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-100 outline-none transition">
-            </div>
-          </div>
-
-          <button id="submitBtn" type="submit"
-            class="w-full py-3.5 rounded-2xl text-white font-semibold text-base bg-gradient-to-r from-teal-500 to-emerald-500 hover:opacity-95 active:scale-[.99] transition shadow-lg shadow-teal-200">
-            💾 บันทึกรายการ
-          </button>
-          <button id="deleteEditBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-rose-50 text-rose-600 font-medium hover:bg-rose-100 transition">🗑️ ลบรายการนี้</button>
-        </form>
-      </section>
-
-      <!-- Chart -->
-      <section class="bg-white rounded-3xl p-5 card-shadow">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-lg font-semibold">📊 สัดส่วนรายจ่าย</h2>
-          <span class="text-xs text-slate-400 period-label">เดือนนี้</span>
-        </div>
-        <div class="relative h-64">
-          <canvas id="expenseChart"></canvas>
-          <div id="chartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-sm">
-            <span class="text-4xl mb-2">🍩</span>ยังไม่มีรายจ่ายในช่วงนี้
-          </div>
-        </div>
-        <div id="chartLegend" class="mt-4 space-y-2"></div>
-      </section>
-    </div>
-
-    <!-- ===== Right column: สมุดบัญชี (รายวัน / ปฏิทิน / รายเดือน) ===== -->
-    <section id="historySection" class="lg:col-span-3 min-w-0 bg-white rounded-3xl p-4 sm:p-5 card-shadow flex flex-col">
-      <div class="flex items-center gap-1">
-        <button id="prevMonth" class="w-11 rounded-xl text-2xl text-slate-500 hover:bg-slate-100" aria-label="เดือนก่อน">‹</button>
-        <h2 id="ledgerTitle" class="flex-1 text-center text-xl font-semibold"></h2>
-        <button id="nextMonth" class="w-11 rounded-xl text-2xl text-slate-500 hover:bg-slate-100" aria-label="เดือนถัดไป">›</button>
-      </div>
-
-      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-2xl mt-3" id="viewTabs">
-        <button data-view="day"   class="view-btn py-2 rounded-xl text-base font-medium transition">รายวัน</button>
-        <button data-view="cal"   class="view-btn py-2 rounded-xl text-base font-medium transition">ปฏิทิน</button>
-        <button data-view="month" class="view-btn py-2 rounded-xl text-base font-medium transition">รายเดือน</button>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-y-2 text-center mt-3 py-2 border-y border-slate-100">
-        <div><p class="text-xs text-slate-500">รายรับ</p><p id="sumIn" class="num font-semibold text-emerald-600 text-base">0.00</p></div>
-        <div><p class="text-xs text-slate-500">รายจ่าย</p><p id="sumEx" class="num font-semibold text-rose-600 text-base">0.00</p></div>
-        <div><p class="text-xs text-slate-500">เงินออม</p><p id="sumSv" class="num font-semibold text-sky-600 text-base">0.00</p></div>
-        <div><p class="text-xs text-slate-500">คงเหลือ</p><p id="sumNet" class="num font-semibold text-slate-800 text-base">0.00</p></div>
-      </div>
-
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pt-3 pb-1" id="filterTabs">
-        <button data-filter="all"     class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">ทั้งหมด</button>
-        <button data-filter="income"  class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">รายรับ</button>
-        <button data-filter="expense" class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">รายจ่าย</button>
-        <button data-filter="saving"  class="filter-btn shrink-0 px-4 py-2 rounded-full text-base transition">เงินออม</button>
-        <span id="historyCount" class="shrink-0 self-center text-xs text-slate-400 ml-auto pl-2"></span>
-      </div>
-
-      <div id="historyList" class="overflow-y-auto scroll-thin lg:max-h-[720px] pr-1"></div>
-      <div id="historyEmpty" class="hidden flex-1 flex flex-col items-center justify-center text-slate-400 py-12 text-sm">
-        <span class="text-5xl mb-3">📭</span>ยังไม่มีรายการในช่วงเวลานี้
-      </div>
-
-      <!-- Data actions -->
-      <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
-        <button id="exportBtn" class="py-3 rounded-2xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium text-sm transition">📥 Export เป็นไฟล์ CSV</button>
-        <button id="clearBtn" class="py-3 rounded-2xl bg-rose-50 text-rose-600 hover:bg-rose-100 font-medium text-sm transition">🗑️ ล้างข้อมูลทั้งหมด</button>
-      </div>
+      <div id="historyList"></div>
+      <div id="historyEmpty" class="hidden text-center text-slate-400 py-10 text-sm">ยังไม่มีรายการในช่วงนี้<br>กดปุ่ม + ด้านล่างเพื่อจดรายการแรก</div>
     </section>
   </div>
 
-  <p class="text-center text-xs text-slate-400 mt-6">ข้อมูลถูกบันทึกไว้ในเบราว์เซอร์ของคุณ (LocalStorage) อัตโนมัติ</p>
+  <!-- ===== แท็บ 2: วิเคราะห์ ===== -->
+  <div data-tab="stats" class="hidden space-y-3">
+    <section class="bg-white rounded-3xl p-4 card-shadow">
+      <div class="grid grid-cols-2 gap-3">
+        <div><p class="text-sm text-slate-500">รายรับรวม</p><p id="totalIncome" class="num text-lg font-semibold text-emerald-600">฿0.00</p></div>
+        <div><p class="text-sm text-slate-500">รายจ่ายรวม</p><p id="totalExpense" class="num text-lg font-semibold text-rose-600">฿0.00</p></div>
+      </div>
+      <button id="summaryCard" class="w-full mt-3 rounded-2xl bg-teal-50 text-teal-700 font-medium py-2.5">ดูใบสรุป · เทียบรอบก่อน</button>
+    </section>
+    <section class="bg-white rounded-3xl p-4 card-shadow">
+      <h2 class="font-semibold mb-2">สัดส่วนรายจ่าย</h2>
+      <div class="relative h-52">
+        <canvas id="expenseChart"></canvas>
+        <div id="chartEmpty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-sm">ยังไม่มีรายจ่ายในช่วงนี้</div>
+      </div>
+      <div id="chartLegend" class="mt-3 space-y-2"></div>
+    </section>
+  </div>
+
+  <!-- ===== แท็บ 3: กระเป๋า ===== -->
+  <div data-tab="wallet" class="hidden space-y-3">
+    <section class="bg-white rounded-3xl p-4 card-shadow">
+      <p class="text-sm text-slate-500">ยอดคงเหลือสุทธิ</p>
+      <p id="netBalance">฿0.00</p>
+      <p class="text-xs text-slate-400">รายรับ − รายจ่าย − เงินออม (ทั้งหมด)</p>
+      <div id="walletBody" class="mt-3 pt-2 border-t border-slate-100"></div>
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button id="walletCard" class="rounded-2xl bg-[#f1ede4] font-medium py-2.5">จัดการกระเป๋า</button>
+        <button id="transferBtn" class="rounded-2xl bg-teal-50 text-teal-700 font-medium py-2.5">โอนเงิน</button>
+      </div>
+    </section>
+    <section class="bg-teal-600 text-white rounded-3xl p-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0"><p class="text-sm">เงินออมสะสมทั้งหมด</p><p id="totalSaving" class="num text-2xl font-bold">฿0.00</p></div>
+        <button id="editGoalBtn" class="shrink-0 text-sm font-medium bg-white text-teal-700 rounded-2xl px-4">ตั้งเป้าหมาย</button>
+      </div>
+      <div class="mt-3 h-2 bg-white/25 rounded-full overflow-hidden"><div id="goalBar" class="progress-bar h-full bg-white rounded-full" style="width:0%"></div></div>
+      <div class="flex justify-between text-sm mt-1.5"><span id="goalPercent">0%</span><span id="goalText"></span></div>
+    </section>
+    <button id="loanCard" class="w-full text-left bg-white rounded-3xl p-4 card-shadow"><span class="crow"><b>ยืม / ให้ยืม</b><i>ดู ›</i></span><div id="loanBody" class="mt-1"></div></button>
+  </div>
+
+  <!-- ===== แท็บ 4: แผน ===== -->
+  <div data-tab="plan" class="hidden space-y-3">
+    <p id="cycleText" class="text-sm text-slate-500 px-1"></p>
+    <button id="budgetCard" class="w-full text-left bg-white rounded-3xl p-4 card-shadow"><span class="crow"><b>งบเดือนนี้</b><i>ตั้งงบ ›</i></span><div id="budgetBody"></div></button>
+    <button id="recCard" class="w-full text-left bg-white rounded-3xl p-4 card-shadow"><span class="crow"><b>รายการประจำ</b><i>จัดการ ›</i></span><div id="recSummary"></div></button>
+    <button id="catBudgetCard" class="w-full text-left bg-white rounded-3xl p-4 card-shadow"><span class="crow"><b>งบรายหมวด</b><i>จัดการ ›</i></span><div id="catBudgetBody"></div></button>
+  </div>
 </main>
+
+<!-- ===== แถบเมนูล่าง ===== -->
+<nav id="tabbar" aria-label="เมนูหลัก"><div class="wrap">
+  <button data-go="list"><svg class="i"><use href="#i-list"/></svg>รายการ</button>
+  <button data-go="stats"><svg class="i"><use href="#i-pie"/></svg>วิเคราะห์</button>
+  <button id="fab" type="button" aria-label="บันทึกรายการใหม่"><span><svg class="i"><use href="#i-plus"/></svg></span></button>
+  <button data-go="wallet"><svg class="i"><use href="#i-wallet"/></svg>กระเป๋า</button>
+  <button data-go="plan"><svg class="i"><use href="#i-plan"/></svg>แผน</button>
+</div></nav>
+
+<!-- ===== แผ่นฟอร์มจดรายการ ===== -->
+<section id="formSection" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="flex items-center gap-2 mb-2">
+    <h2 id="formTitle" class="flex-1 min-w-0 truncate text-lg font-semibold">จดรายการ</h2>
+    <button id="quickToggle" type="button" class="shrink-0 rounded-xl bg-teal-50 text-teal-700 text-sm font-medium px-3" aria-expanded="false">จดหลายรายการ</button>
+    <button id="closeSheetBtn" type="button" class="ib bg-[#f1ede4]" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+
+  <div id="quickBox" class="hidden mb-3 rounded-2xl bg-teal-50 p-3">
+    <p class="text-sm text-teal-700 mb-1.5">พิมพ์หรือพูดรวดเดียว เช่น "กินข้าว 50 กาแฟ 65 เติมน้ำมัน 500"</p>
+    <div class="flex gap-2"><input id="quickText" type="text" aria-label="จดหลายรายการ" class="inp flex-1 min-w-0" placeholder="พิมพ์รายการ…">
+      <button type="button" id="quickMic" class="shrink-0 w-11 rounded-xl bg-white border border-teal-200 grid place-items-center" aria-label="พูด"><svg class="i"><use href="#i-mic"/></svg></button>
+      <button type="button" id="quickGo" class="shrink-0 px-4 rounded-xl bg-teal-500 text-white font-medium">แยก</button></div>
+  </div>
+
+  <form id="txForm" novalidate>
+    <div class="grid grid-cols-3 gap-1 bg-[#f1ede4] p-1 rounded-2xl" id="typeToggle">
+      <button type="button" data-type="expense" class="type-btn">รายจ่าย</button>
+      <button type="button" data-type="income" class="type-btn">รายรับ</button>
+      <button type="button" data-type="saving" class="type-btn">เงินออม</button>
+    </div>
+
+    <div class="relative mt-3">
+      <label for="amount" class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-2xl" aria-label="จำนวนเงิน (บาท)">฿</label>
+      <input id="amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" class="inp w-full !pl-11 !py-2 !text-3xl font-semibold">
+    </div>
+    <p id="amountError" class="hidden text-sm text-rose-500 mt-1">กรุณากรอกจำนวนเงินที่มากกว่า 0</p>
+
+    <div id="catChips" class="chips" aria-label="หมวดที่ใช้บ่อย"></div>
+    <div class="flex gap-2 mt-2">
+      <select id="category" aria-label="หมวดหมู่" class="inp flex-1 min-w-0"></select>
+      <button type="button" id="addCatBtn" class="hidden shrink-0 px-3 rounded-xl bg-[#f1ede4] text-sm font-medium">เพิ่มหมวด</button>
+      <button type="button" id="delCatBtn" class="hidden ib bg-[#f1ede4]" aria-label="ลบหมวดนี้"><svg class="i"><use href="#i-trash"/></svg></button>
+    </div>
+    <div id="addCatWrap" class="hidden mt-2 flex gap-2">
+      <input id="newCatName" type="text" maxlength="30" aria-label="ชื่อหมวดใหม่" placeholder="ชื่อหมวดใหม่ เช่น ค่างวดรถ" class="inp flex-1 min-w-0">
+      <button type="button" id="saveCatBtn" class="shrink-0 px-4 rounded-xl bg-teal-600 text-white font-medium">เพิ่ม</button>
+    </div>
+
+    <input id="note" type="text" maxlength="80" aria-label="หมายเหตุ" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)" class="inp w-full mt-2">
+    <div class="flex gap-2 mt-2">
+      <input id="date" type="date" aria-label="วันที่" class="inp flex-1 min-w-0">
+      <select id="wallet" aria-label="กระเป๋า" class="inp flex-1 min-w-0"></select>
+    </div>
+
+    <div class="submitbar">
+      <button id="deleteEditBtn" type="button" class="hidden shrink-0 px-5 rounded-2xl bg-rose-50 text-rose-600 font-medium">ลบ</button>
+      <button id="submitBtn" type="submit" class="flex-1 py-3 rounded-2xl text-white font-semibold text-lg bg-teal-600">บันทึก</button>
+    </div>
+  </form>
+</section>
+
+<svg width="0" height="0" class="absolute" aria-hidden="true"><defs>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 4a8.5 8.5 0 1 0 9 9h-9zM15 3.5A8 8 0 0 1 20.5 9H15z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.500V17a2.500 2.500 0 0 0 2.500 2.500H20V8H4.500M16 13.750h.01"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10.500h14M9 3.500V7M15 3.500V7M9 15.500l2 2 4-4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16M9.500 5.800A9 9 0 0 1 12 5.500c6 0 9.500 6.500 9.500 6.500a16 16 0 0 1-3 3.700M6 7.700A16 16 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 3.500-.7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13"/></symbol>
+</defs></svg>
+
 
 <div id="sheetBack"></div>
 <div id="panelBack"></div>
@@ -331,7 +317,6 @@
 <div id="lock" role="dialog" aria-label="ล็อกแอป"></div>
 <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
 <input type="file" id="mmFile" accept=".mmbak,application/octet-stream" class="hidden">
-<button id="fab" type="button" aria-label="บันทึกรายการใหม่">+</button>
 
 <!-- ===== Modal ===== -->
 <div id="modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
@@ -355,7 +340,7 @@
 </div>
 
 <!-- ===== Toast ===== -->
-<div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-5 py-3 rounded-2xl shadow-xl fade-in"></div>
+<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-5 py-3 rounded-2xl shadow-xl fade-in"></div>
 
 <script>
 (() => {
@@ -517,21 +502,51 @@
   });
 
   // ---------- แผ่นฟอร์ม (มือถือ) ----------
-  const isMobile = () => matchMedia('(max-width: 1023px)').matches;
-  function openSheet() { $('formSection').classList.add('open'); $('sheetBack').classList.add('open'); if (!editingId) setTimeout(() => $('amount').focus(), 260); }
-  function closeSheet() { $('formSection').classList.remove('open'); $('sheetBack').classList.remove('open'); }
+  const syncLock = () => document.body.classList.toggle('sheet', $('formSection').classList.contains('open') || $('panel').classList.contains('open'));
+  function openSheet() { $('formSection').classList.add('open'); $('sheetBack').classList.add('open'); $('formSection').scrollTop = 0; syncLock(); armBack(); if (!editingId) setTimeout(() => $('amount').focus(), 260); }
+  function closeSheet() { $('formSection').classList.remove('open'); $('sheetBack').classList.remove('open'); if ($('formSection').contains(document.activeElement)) document.activeElement.blur(); syncLock(); }
+  function dismissSheet() { closeSheet(); if (editingId || pendingRec) resetForm(); }
+
+  // ---------- แท็บล่าง ----------
+  const TAB_NAME = { wallet: 'กระเป๋า', plan: 'แผน' };
+  let tab = 'list';
+  function setTab(t) {
+    tab = t;
+    document.querySelectorAll('[data-tab]').forEach(el => el.classList.toggle('hidden', el.dataset.tab !== t));
+    document.querySelectorAll('[data-go]').forEach(b => b.dataset.go === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $('periodNav').classList.toggle('hidden', !!TAB_NAME[t]);
+    $('tabTitle').classList.toggle('hidden', !TAB_NAME[t]);
+    $('tabTitle').textContent = TAB_NAME[t] || '';
+    renderTitle();
+    if (t === 'stats') renderChart();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { setTab(b.dataset.go); if (tab !== 'list') armBack(); });
+
+  // ---------- ปุ่มย้อนกลับของมือถือ: ปิดแผ่นที่เปิดอยู่ → กลับแท็บรายการ → ออกจากแอป ----------
+  let backArmed = false;
+  function armBack() { if (!backArmed) { history.pushState({ g: 1 }, ''); backArmed = true; } }
+  window.addEventListener('popstate', () => {
+    backArmed = false;
+    if (!$('modal').classList.contains('hidden')) closeModal(false);
+    else if ($('panel').classList.contains('open')) closePanel();
+    else if ($('formSection').classList.contains('open')) dismissSheet();
+    else if (tab !== 'list') setTab('list');
+    else { history.back(); return; }
+    if (tab !== 'list' || $('panel').classList.contains('open') || $('formSection').classList.contains('open')) armBack();
+  });
   $('fab').onclick = () => { resetForm(); openSheet(); };
-  $('sheetBack').onclick = () => { closeSheet(); if (editingId) resetForm(); };
-  $('closeSheetBtn').onclick = () => { closeSheet(); if (editingId) resetForm(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('formSection').classList.contains('open') && $('modal').classList.contains('hidden')) { closeSheet(); if (editingId) resetForm(); } });
+  $('sheetBack').onclick = dismissSheet;
+  $('closeSheetBtn').onclick = dismissSheet;
+  function showQuick(v) { $('quickBox').classList.toggle('hidden', !v); $('quickToggle').setAttribute('aria-expanded', v); if (v) $('quickText').focus(); }
+  $('quickToggle').onclick = () => showQuick($('quickBox').classList.contains('hidden'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('formSection').classList.contains('open') && $('modal').classList.contains('hidden')) dismissSheet(); });
 
   // ---------- Form ----------
   function setType(type) {
     currentType = type;
     document.querySelectorAll('.type-btn').forEach(b => {
-      const active = b.dataset.type === type;
-      b.className = 'type-btn py-3 rounded-xl text-base font-medium transition ' +
-        (active ? TYPES[type].active : 'text-slate-500 hover:text-slate-700');
+      b.classList.toggle('on', b.dataset.type === type); b.setAttribute('aria-pressed', b.dataset.type === type);
     });
     fillCategories(type);
     $('addCatBtn').classList.toggle('hidden', !CUSTOM_TYPES.includes(type));
@@ -547,10 +562,19 @@
       }
       $('category').value = selected;
     }
+    renderCatChips();
     updateDelCatBtn();
   }
 
+  // ปุ่มลัดหมวด: เรียงตามที่ใช้บ่อยใน 200 รายการล่าสุดของประเภทนั้น
+  function renderCatChips() {
+    const n = {}; sortedTx(state.transactions.filter(t => t.type === currentType)).slice(0, 200).forEach(t => { n[t.category] = (n[t.category] || 0) + 1; });
+    const top = catsOf(currentType).map((c, i) => [c[0], c[1], n[c[0]] || 0, i]).sort((a, b) => b[2] - a[2] || a[3] - b[3]).slice(0, 8);
+    $('catChips').innerHTML = top.map(([c, i]) => `<button type="button" data-cat="${esc(c)}" class="${c === $('category').value ? 'on' : ''}">${i} ${esc(c)}</button>`).join('');
+  }
+  $('catChips').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; $('category').value = b.dataset.cat; updateDelCatBtn(); };
   function updateDelCatBtn() {
+    $('catChips').querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === $('category').value));
     $('delCatBtn').classList.toggle('hidden', !isCustomCat(currentType, $('category').value));
   }
   $('category').addEventListener('change', updateDelCatBtn);
@@ -610,10 +634,12 @@
     $('date').value = todayStr();
     fillWalletSelect($('wallet'), (state.settings && state.settings.lastWallet && wOf(state.settings.lastWallet)) ? state.settings.lastWallet : defWallet());
     setType(currentType);
-    $('formTitle').textContent = '➕ บันทึกรายการใหม่';
-    $('submitBtn').textContent = '💾 บันทึกรายการ';
-    $('cancelEditBtn').classList.add('hidden');
+    $('formTitle').textContent = 'จดรายการ';
+    $('submitBtn').textContent = 'บันทึก';
     $('deleteEditBtn').classList.add('hidden');
+    $('quickToggle').classList.remove('hidden');
+    showQuick(false);
+    $('wallet').classList.toggle('hidden', wallets().length < 2);
   }
 
   $('txForm').addEventListener('submit', e => {
@@ -651,7 +677,6 @@
     renderAll();
   });
 
-  $('cancelEditBtn').onclick = () => { resetForm(); closeSheet(); };
   $('deleteEditBtn').onclick = () => { if (editingId) deleteTx(editingId); };
 
   function startEdit(id) {
@@ -664,11 +689,13 @@
     $('date').value = t.date;
     $('note').value = t.note || '';
     fillWalletSelect($('wallet'), t.wallet || defWallet());
-    $('formTitle').textContent = '✏️ แก้ไขรายการ';
-    $('submitBtn').textContent = '💾 บันทึกการแก้ไข';
-    $('cancelEditBtn').classList.remove('hidden');
+    $('formTitle').textContent = 'แก้ไขรายการ';
+    $('submitBtn').textContent = 'บันทึกการแก้ไข';
     $('deleteEditBtn').classList.remove('hidden');
-    if (isMobile()) openSheet(); else $('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('quickToggle').classList.add('hidden');
+    showQuick(false);
+    $('wallet').classList.toggle('hidden', wallets().length < 2);
+    openSheet();
   }
 
   async function deleteTx(id) {
@@ -697,8 +724,6 @@
     $('periodSelect').innerHTML =
       sorted.map(k => `<option value="${k}" ${k === period ? 'selected' : ''}>${monthLabel(k)}</option>`).join('') +
       `<option value="all" ${period === 'all' ? 'selected' : ''}>ทั้งหมดทุกเดือน</option>`;
-    const label = period === 'all' ? 'ทั้งหมดทุกเดือน' : (period === curKey() ? 'เดือนนี้ • ' : '') + monthLabel(period);
-    document.querySelectorAll('.period-label').forEach(el => el.textContent = label);
   }
   $('periodSelect').addEventListener('change', e => { period = e.target.value; renderAll(); });
 
@@ -708,7 +733,7 @@
     const totalIn = sum(all, 'income'), totalEx = sum(all, 'expense'), totalSv = sum(all, 'saving');
     const net = totalIn - totalEx - totalSv;
     $('netBalance').textContent = fmt(net);
-    $('netBalance').className = 'text-3xl font-bold mt-2 ' + (net < 0 ? 'text-rose-600' : 'text-teal-600');
+    $('netBalance').className = 'num text-3xl font-bold ' + (net < 0 ? 'text-rose-600' : 'text-teal-600');
     $('totalSaving').textContent = fmt(totalSv);
 
     const inP = all.filter(inPeriod);
@@ -744,6 +769,7 @@
 
   // ---------- Chart ----------
   function renderChart() {
+    if (tab !== 'stats') return; // วาดเฉพาะตอนเปิดแท็บวิเคราะห์
     const ex = state.transactions.filter(t => t.type === 'expense' && inPeriod(t));
     const map = {};
     ex.forEach(t => { map[t.category] = (map[t.category] || 0) + t.amount; });
@@ -758,7 +784,7 @@
 
     if (typeof Chart === 'undefined') {
       $('chartEmpty').classList.remove('hidden');
-      $('chartEmpty').innerHTML = '<span class="text-4xl mb-2">📡</span>โหลด Chart.js ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)';
+      $('chartEmpty').innerHTML = 'โหลด Chart.js ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต)';
     } else {
       if (!chart) {
         Chart.defaults.font.family = "'Prompt', sans-serif";
@@ -801,22 +827,21 @@
     $('chartLegend').innerHTML = entries.map(([cat, v], i) => `
       <div class="flex items-center gap-3 text-sm">
         <span class="w-3 h-3 rounded-full shrink-0" style="background:${colors[i]}"></span>
-        <span class="flex-1 truncate">${iconOf('expense', cat)} ${esc(cat)}</span>
+        <span class="flex-1 min-w-0 truncate">${iconOf('expense', cat)} ${esc(cat)}</span>
         <span class="text-slate-400 text-xs">${(v / total * 100).toFixed(1)}%</span>
-        <span class="font-medium w-28 text-right">${fmt(v)}</span>
+        <span class="num font-medium text-right">${fmt(v)}</span>
       </div>`).join('');
   }
 
   // ---------- History ----------
   function renderFilterTabs() {
     document.querySelectorAll('.filter-btn').forEach(b => {
-      const f = b.dataset.filter, active = f === filterType;
-      b.className = 'filter-btn shrink-0 px-4 py-2 rounded-full text-base transition ' +
-        (active ? (f === 'all' ? 'bg-[#2f6f62] text-white' : TYPES[f].pill) : 'bg-[#f1ede4] text-slate-600');
+      const on = b.dataset.filter === filterType && filterType !== 'all';
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     });
   }
   document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => {
-    filterType = b.dataset.filter; renderFilterTabs(); renderHistory();
+    filterType = b.dataset.filter === filterType ? 'all' : b.dataset.filter; renderFilterTabs(); renderHistory();
   }));
 
   const TH_DOW = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
@@ -830,14 +855,23 @@
 
   function renderViewTabs() {
     document.querySelectorAll('.view-btn').forEach(b => {
-      b.className = 'view-btn py-2 rounded-xl text-base font-medium transition ' + (b.dataset.view === viewMode ? 'bg-white text-teal-700 shadow' : 'text-slate-500');
+      b.classList.toggle('on', b.dataset.view === viewMode); b.setAttribute('aria-pressed', b.dataset.view === viewMode);
     });
   }
   document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => { viewMode = b.dataset.view; renderViewTabs(); renderHistory(); }));
-  $('prevMonth').onclick = () => { period = viewMode === 'month' ? addMonths(baseMonth(), -12) : addMonths(baseMonth(), -1); renderAll(); };
-  $('nextMonth').onclick = () => { period = viewMode === 'month' ? addMonths(baseMonth(), 12) : addMonths(baseMonth(), 1); renderAll(); };
+  $('prevMonth').onclick = () => { period = effView() === 'month' ? addMonths(baseMonth(), -12) : addMonths(baseMonth(), -1); renderAll(); };
+  $('nextMonth').onclick = () => { period = effView() === 'month' ? addMonths(baseMonth(), 12) : addMonths(baseMonth(), 1); renderAll(); };
+
+  const effView = () => tab === 'stats' ? 'day' : viewMode; // แท็บวิเคราะห์ดูทีละเดือนเสมอ
+  function renderTitle() {
+    const v = effView(), [y, m] = baseMonth().split('-').map(Number);
+    $('ledgerTitle').textContent = v === 'month' ? 'ปี ' + (y + 543) : v === 'cal' ? TH_MON[m - 1] + ' ' + (y + 543) : period === 'all' ? 'ทุกเดือน' : monthLabel(period);
+    if (v === 'day' && period !== 'all' && cycDay() > 1) { const r = cycleRange(period); $('ledgerTitle').innerHTML = `<span class="block text-base leading-tight">${r.sd.getDate()} ${TH_M[r.sd.getMonth()]} – ${r.ed.getDate()} ${TH_M[r.ed.getMonth()]}</span><span class="block text-xs font-normal leading-tight">${r.ed.getFullYear() + 543}</span>`; }
+  }
+  const n2s = (n) => Math.abs(n) >= 1e6 ? Number(n).toLocaleString('th-TH', { maximumFractionDigits: 0 }) : n2(n);
 
   function renderHistory() {
+    renderTitle();
     const byType = (t) => filterType === 'all' || t.type === filterType;
     const year = baseMonth().slice(0, 4);
     const scope = viewMode === 'month' ? state.transactions.filter(t => keyOf(t.date).startsWith(year))
@@ -845,12 +879,12 @@
                 : state.transactions.filter(inPeriod);
     const list = sortedTx(scope.filter(byType));
     const [by, bm] = baseMonth().split('-').map(Number);
-    $('ledgerTitle').textContent = viewMode === 'month' ? 'ปี ' + (Number(year) + 543)
-      : (period === 'all' && viewMode === 'day') ? 'ทุกเดือน' : viewMode === 'day' && cycDay() > 1 ? monthLabel(baseMonth()) : TH_MON[bm - 1] + ' ' + (by + 543);
     const T = totals(scope);
-    $('sumIn').textContent = n2(T.i); $('sumEx').textContent = n2(T.e); $('sumSv').textContent = n2(T.v);
-    $('sumNet').textContent = n2(T.net); $('sumNet').className = 'num font-semibold text-base ' + (T.net < 0 ? 'text-rose-600' : 'text-slate-800');
-    $('historyCount').textContent = `${list.length} รายการ`;
+    $('sumIn').textContent = n2s(T.i); $('sumEx').textContent = n2s(T.e); $('sumSv').textContent = n2s(T.v); $('sumNet').textContent = n2s(T.net);
+    $('sumNet').className = 'num ' + (T.net < 0 ? 'text-rose-600' : 'text-slate-800');
+    const showSv = T.v > 0 || filterType === 'saving';
+    $('svCell').classList.toggle('hidden', !showSv); $('sumRow').classList.toggle('four', showSv);
+    $('historyCount').textContent = !scope.length ? '' : filterType === 'all' ? `${list.length} รายการ · แตะยอดด้านบนเพื่อดูเฉพาะประเภท` : `เฉพาะ${TYPES[filterType].label} ${list.length} รายการ · แตะยอดเดิมอีกครั้งเพื่อดูทั้งหมด`;
     const box = $('historyList');
 
     if (viewMode === 'cal') {
@@ -886,6 +920,8 @@
       return;
     }
 
+    // บรรทัดรอง: มีกระเป๋าใบเดียวไม่ต้องบอกชื่อกระเป๋าซ้ำทุกแถว
+    const sub = (t) => [t.note ? t.category : '', wallets().length > 1 ? wName(t.wallet || defWallet()) : ''].filter(Boolean).map(esc).join(' · ');
     // รายการโอน / ยืม-คืน (ไม่นับเป็นรายรับรายจ่าย) แสดงเฉพาะตัวกรอง "ทั้งหมด"
     const inScope = (d) => period === 'all' || (d >= cycleRange(period).s && d <= cycleRange(period).e);
     const ev = {};
@@ -900,19 +936,18 @@
     Object.keys(ev).forEach(d => { g[d] = g[d] || []; });
     box.innerHTML = Object.keys(g).sort().reverse().map(d => {
       const [y, m, dd] = d.split('-').map(Number), dow = new Date(y, m - 1, dd).getDay(), x = totals(g[d]);
-      return `<div id="day-${d}" class="flex items-center gap-2 pt-4 pb-2 border-b border-slate-200 scroll-mt-4">
-          <span class="text-2xl font-semibold leading-none text-slate-800">${pad(dd)}</span>
-          <span class="text-xs text-white rounded-md px-1.5 py-0.5 ${dow === 0 ? 'bg-[#c06b45]' : dow === 6 ? 'bg-[#6688ad]' : 'bg-slate-400'}">${TH_DOW[dow]}</span>
-          <span class="text-xs text-slate-400 flex-1">${pad(m)}.${y + 543}</span>
+      return `<div id="day-${d}" class="dayhd">
+          <span class="text-lg font-semibold leading-none">${dd}</span>
+          <span class="text-sm flex-1 ${dow === 0 ? 'text-rose-600' : 'text-slate-500'}">${TH_DOW[dow]} ${TH_MON[m - 1]} ${y + 543}</span>
           ${x.i ? `<span class="num text-sm font-semibold text-emerald-600">฿${n2(x.i)}</span>` : ''}
           ${x.e ? `<span class="num text-sm font-semibold text-rose-600">฿${n2(x.e)}</span>` : ''}
           ${x.v ? `<span class="num text-sm font-semibold text-sky-600">฿${n2(x.v)}</span>` : ''}
         </div>` +
-        g[d].map(t => `<button data-edit="${t.id}" class="lg-row fade-in">
+        g[d].map(t => `<button data-edit="${t.id}" class="lg-row">
             <span class="ic ic-${t.type}">${iconOf(t.type, t.category)}</span>
-            <span class="flex-1 min-w-0"><span class="block font-medium text-slate-800 break-words leading-snug">${esc(t.note || t.category)}</span><span class="block text-sm text-slate-500 break-words leading-snug">${t.note ? esc(t.category) + ' · ' : ''}${esc(wName(t.wallet || defWallet()))}</span></span>
+            <span class="flex-1 min-w-0"><span class="block font-medium text-slate-800 break-words leading-snug">${esc(t.note || t.category)}</span>${sub(t) ? `<span class="block text-sm text-slate-500 break-words leading-snug">${sub(t)}</span>` : ''}</span>
             <span class="num font-semibold ${AMT[t.type]} text-right">${t.type === 'income' ? '+' : '−'}฿${n2(t.amount)}</span></button>`).join('') +
-        (ev[d] || []).map(e => `<button data-ev="${e.k}:${esc(e.id)}" class="lg-row fade-in">
+        (ev[d] || []).map(e => `<button data-ev="${e.k}:${esc(e.id)}" class="lg-row">
             <span class="ic ic-ev">${e.left.split(' ')[0]}</span>
             <span class="flex-1 min-w-0"><span class="block font-medium text-slate-800 break-words leading-snug">${esc(e.left.split(' ').slice(1).join(' '))}${e.mid ? ' · ' + esc(e.mid) : ''}</span><span class="block text-sm text-slate-500 break-words leading-snug">${e.sub}</span></span>
             <span class="num font-semibold amt-ev text-right">↔ ฿${n2(e.amt)}</span></button>`).join('');
@@ -925,7 +960,7 @@
     if (evb) { const [k, id] = [evb.dataset.ev.slice(0, 2), evb.dataset.ev.slice(3)]; if (k === 'tr') { const x = transfers().find(y => y.id === id); if (x) transferForm(Object.assign({}, x)); } else loanDetail(id); }
     if (day) {
       const k = day.dataset.day;
-      if (!state.transactions.some(t => t.date === k)) { resetForm(); $('date').value = k; if (isMobile()) openSheet(); return; }
+      if (!state.transactions.some(t => t.date === k)) { resetForm(); $('date').value = k; openSheet(); return; }
       viewMode = 'day'; period = keyOf(k); renderViewTabs(); renderAll();
       const el = document.getElementById('day-' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -933,7 +968,7 @@
   });
 
   // ---------- Export CSV ----------
-  $('exportBtn').onclick = () => {
+  function exportCsv() {
     if (!state.transactions.length) { toast('ยังไม่มีข้อมูลให้ Export'); return; }
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [['วันที่', 'ประเภท', 'หมวดหมู่', 'จำนวนเงิน (บาท)', 'หมายเหตุ']];
@@ -947,10 +982,10 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('📥 ดาวน์โหลดไฟล์ CSV แล้ว');
-  };
+  }
 
   // ---------- Clear all ----------
-  $('clearBtn').onclick = async () => {
+  async function clearAll() {
     if (!state.transactions.length && !state.goal) { toast('ไม่มีข้อมูลให้ลบ'); return; }
     const ok = await openModal({
       icon: '⚠️', title: 'ล้างข้อมูลทั้งหมด?',
@@ -964,7 +999,7 @@
     period = curKey();
     renderAll();
     toast('🧹 ล้างข้อมูลทั้งหมดแล้ว');
-  };
+  }
 
   // ---------- Render ----------
   function renderAll() {
@@ -1066,25 +1101,27 @@
     const remind = Number(S_().remind) || 0;
     const due = unpaid.filter(o => dayDiff(today, o.date) <= remind).concat(loans().filter(L => L.due && loanLeft(L) > 0 && dayDiff(today, L.due) <= remind).map(L => ({ rc: { name: (L.dir === 'lent' ? 'นัดรับคืน ' : 'นัดจ่ายคืน ') + L.person }, date: L.due, loan: true })));
     $('alertBox').classList.toggle('hidden', !due.length);
-    $('alertBox').innerHTML = due.length ? '🔔 ' + due.map(o => { const d = dayDiff(today, o.date); return `<b>${esc(o.rc.name)}</b> ${d < 0 ? 'เลยกำหนด ' + (-d) + ' วัน' : d === 0 ? 'ครบกำหนดวันนี้' : 'อีก ' + d + ' วัน'}`; }).join(' · ') + ' <button id="alertGo" class="underline ml-1 min-h-0">ดู</button>' : '';
+    $('alertBox').innerHTML = due.length ? due.slice(0, 2).map(o => { const d = dayDiff(today, o.date); return `<b>${esc(o.rc.name)}</b> ${d < 0 ? 'เลยกำหนด ' + (-d) + ' วัน' : d === 0 ? 'ครบกำหนดวันนี้' : 'อีก ' + d + ' วัน'}`; }).join(' · ') + (due.length > 2 ? ` · อีก ${due.length - 2} รายการ` : '') + ' <button id="alertGo" class="underline font-medium px-2 -my-2">ดู</button>' : '';
     if (due.length) $('alertGo').onclick = due.every(o => o.loan) ? openLoanPanel : openRecPanel;
     // งบรายเดือน
-    $('cycleText').textContent = cycDay() > 1 ? monthLabel(k) : 'รอบ ' + monthLabel(k);
+    $('cycleText').textContent = 'รอบปัจจุบัน ' + monthLabel(k);
     const bud = Number(S_().budget) || 0;
     const spent = sum(state.transactions.filter(t => inKey(t, k)), 'expense');
     const daysLeft = Math.max(1, dayDiff(today, r.e) + 1);
-    if (!bud) { $('budgetBody').innerHTML = '<p class="text-sm text-slate-400 mt-2">ยังไม่ได้ตั้งงบ — กด ⚙️ ด้านบนเพื่อตั้งงบต่อเดือน แอปจะบอกว่าใช้ได้วันละเท่าไหร่</p>'; return; }
+    $('dayBudget').classList.toggle('hidden', !bud);
+    if (!bud) { $('budgetBody').innerHTML = '<p class="text-sm text-slate-400 mt-2">ตั้งงบต่อเดือน แล้วแอปจะบอกว่าใช้ได้วันละเท่าไหร่</p>'; return; }
     const left = bud - spent, perDay = Math.max(0, (left - unpaidEx) / daysLeft), pct = Math.min(100, spent / bud * 100);
+    $('dayBudget').innerHTML = `วันนี้ใช้ได้ <b class="num text-teal-700">${n2b(perDay)}</b> · อีก ${daysLeft} วันจบรอบ`;
     $('budgetBody').innerHTML = `<p class="text-sm mt-1">ใช้ได้วันละ <b class="text-2xl text-teal-600 num">${n2b(perDay)}</b></p>
       <div class="mt-2 h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full rounded-full ${spent > bud ? 'bg-rose-500' : 'bg-teal-500'}" style="width:${pct}%"></div></div>
       <p class="text-xs text-slate-400 mt-1.5">ใช้ไป ${n2b(spent)} จาก ${n2b(bud)} · เหลือ ${n2b(left)}${unpaidEx ? ' · กันไว้ให้รายการประจำ ' + n2b(unpaidEx) : ''} · อีก ${daysLeft} วัน</p>`;
   }
 
   // ---------- แผ่น panel ----------
-  function openPanel(html, mount) { $('panel').innerHTML = html; $('panel').classList.add('open'); $('panelBack').classList.add('open'); $('panel').scrollTop = 0; $('panel').querySelectorAll('[data-close]').forEach(b => b.onclick = closePanel); if (mount) mount($('panel')); }
-  function closePanel() { $('panel').classList.remove('open'); $('panelBack').classList.remove('open'); }
+  function openPanel(html, mount) { $('panel').innerHTML = html; $('panel').classList.add('open'); $('panelBack').classList.add('open'); $('panel').scrollTop = 0; syncLock(); armBack(); $('panel').querySelectorAll('[data-close]').forEach(b => b.onclick = closePanel); if (mount) mount($('panel')); }
+  function closePanel() { $('panel').classList.remove('open'); $('panelBack').classList.remove('open'); syncLock(); }
   $('panelBack').onclick = closePanel;
-  const XBTN = '<button data-close class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 text-xl shrink-0" aria-label="ปิด">×</button>';
+  const XBTN = '<button data-close class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 text-xl shrink-0" aria-label="ปิด"><svg class="i mx-auto"><use href="#i-x"/></svg></button>';
 
   function openRecPanel() {
     const k = curKey(), occ = occOf(k), unpaid = occ.filter(o => !o.paid), today = todayStr();
@@ -1111,8 +1148,8 @@
           // เปิดฟอร์มให้แก้ยอดก่อนบันทึกได้ (เช่น ค่าไฟเดือนนี้ไม่เท่าเดิม)
           closePanel(); resetForm(); setType(o.rc.type); fillCategories(o.rc.type, o.rc.category);
           $('amount').value = o.rc.amount; $('date').value = o.date <= todayStr() ? o.date : todayStr(); $('note').value = occNote(o);
-          pendingRec = { recId: o.rc.id, recKey: o.recKey }; $('formTitle').textContent = '🔁 จด ' + o.rc.name;
-          if (isMobile()) openSheet(); else $('formSection').scrollIntoView({ behavior: 'smooth' });
+          pendingRec = { recId: o.rc.id, recKey: o.recKey }; $('formTitle').textContent = 'จด ' + o.rc.name; $('quickToggle').classList.add('hidden');
+          openSheet();
         });
         p.querySelectorAll('[data-recedit]').forEach(b => b.onclick = () => recForm(recs().find(x => x.id === b.dataset.recedit)));
         p.querySelector('#recAdd').onclick = () => recForm(null);
@@ -1168,7 +1205,11 @@
       <button id="s-mm" class="w-full mt-3 py-3 rounded-2xl bg-sky-50 text-sky-700 font-medium">เลือกไฟล์ .mmbak</button>
       <h4 class="font-semibold mt-6">🔒 รหัสล็อกแอป</h4>
       <p class="text-xs text-slate-500 mt-1">ใส่รหัส 4 หลักทุกครั้งที่เปิดแอป (ตั้งแยกในแต่ละเครื่อง)</p>
-      <button id="s-pin" class="w-full mt-3 py-3 rounded-2xl bg-slate-100 font-medium">${lsGet(PIN_KEY) ? 'เปลี่ยน / ปิดรหัส' : 'ตั้งรหัส PIN'}</button>`, p => {
+      <button id="s-pin" class="w-full mt-3 py-3 rounded-2xl bg-slate-100 font-medium">${lsGet(PIN_KEY) ? 'เปลี่ยน / ปิดรหัส' : 'ตั้งรหัส PIN'}</button>
+      <h4 class="font-semibold mt-6">🗂️ จัดการข้อมูล</h4>
+      <div class="grid grid-cols-2 gap-3 mt-3"><button id="s-csv" class="py-3 rounded-2xl bg-slate-100 font-medium">Export CSV</button><button id="s-clr" class="py-3 rounded-2xl bg-rose-50 text-rose-600 font-medium">ล้างข้อมูลทั้งหมด</button></div>`, p => {
+        p.querySelector('#s-csv').onclick = exportCsv;
+        p.querySelector('#s-clr').onclick = () => { closePanel(); clearAll(); };
         p.querySelector('#s-save').onclick = () => {
           st.cycleDay = parseInt(p.querySelector('#s-cd').value) || 1; st.budget = Math.max(0, parseFloat(p.querySelector('#s-bud').value) || 0); st.remind = Math.max(0, parseInt(p.querySelector('#s-rem').value) || 0);
           save(); period = curKey(); closePanel(); renderAll(); toast('⚙️ บันทึกการตั้งค่าแล้ว');
@@ -1328,9 +1369,9 @@
   // ---------- การ์ดหน้าแรก ----------
   function renderExtras() {
     const ws = wallets(), total = ws.reduce((s, w) => s + walletBal(w), 0);
-    $('walletBody').innerHTML = ws.slice(0, 5).map(w => `<div class="flex justify-between text-sm py-0.5"><span class="truncate">${WICON[w.kind] || '👛'} ${esc(w.name)}</span><span class="num ${walletBal(w) < 0 ? 'text-rose-600' : ''}">${fmt(walletBal(w))}</span></div>`).join('') +
+    $('walletBody').innerHTML = ws.slice(0, 5).map(w => `<div class="flex justify-between gap-2 py-1"><span class="truncate">${WICON[w.kind] || '👛'} ${esc(w.name)}</span><span class="num ${walletBal(w) < 0 ? 'text-rose-600' : ''}">${fmt(walletBal(w))}</span></div>`).join('') +
       (ws.length > 5 ? `<p class="text-xs text-slate-400">และอีก ${ws.length - 5} กระเป๋า</p>` : '') +
-      `<div class="flex justify-between text-sm font-semibold border-t border-slate-100 mt-1 pt-1"><span>รวม</span><span class="num">${fmt(total)}</span></div>`;
+      (ws.length > 1 ? `<div class="flex justify-between font-semibold border-t border-slate-100 mt-1 pt-1"><span>รวมทุกกระเป๋า</span><span class="num">${fmt(total)}</span></div>` : '');
     const open = loans().filter(L => loanLeft(L) > 0), lent = open.filter(L => L.dir === 'lent'), bor = open.filter(L => L.dir !== 'lent');
     $('loanBody').innerHTML = !loans().length ? '<p class="text-sm text-slate-400 mt-1">จดว่าใครยืมเงิน หรือเรายืมใคร พร้อมวันนัดคืน</p>'
       : `<div class="flex justify-between text-sm"><span>รอรับคืน (${lent.length})</span><span class="num text-emerald-600">${fmt(lent.reduce((s, L) => s + loanLeft(L), 0))}</span></div>
@@ -1614,19 +1655,24 @@
 
   // ---------- ซ่อนยอดเงิน ----------
   const HIDE_KEY = 'savingsTracker.hide';
-  function setHide(v) { document.body.classList.toggle('hm', v); $('eyeBtn').textContent = v ? '🙈' : '👁️'; lsSet(HIDE_KEY, v ? '1' : null); }
+  function setHide(v) { document.body.classList.toggle('hm', v); $('eyeBtn').innerHTML = `<svg class="i"><use href="#i-${v ? 'eyeoff' : 'eye'}"/></svg>`; $('eyeBtn').setAttribute('aria-pressed', v); lsSet(HIDE_KEY, v ? '1' : null); }
   $('eyeBtn').onclick = () => setHide(!document.body.classList.contains('hm'));
   setHide(lsGet(HIDE_KEY) === '1');
 
   $('walletCard').onclick = openWalletPanel;
   $('loanCard').onclick = openLoanPanel;
   $('catBudgetCard').onclick = openCatBudget;
-  $('summaryCard').onclick = () => { sumKey = curKey(); openSummary(); };
+  $('summaryCard').onclick = () => { sumKey = period !== 'all' && period < curKey() ? period : curKey(); openSummary(); };
+  $('transferBtn').onclick = () => wallets().length < 2 ? (toast('เพิ่มกระเป๋าอีกใบก่อน จึงจะโอนได้'), openWalletPanel()) : transferForm({});
+  $('budgetCard').onclick = openSettings;
+  $('dayBudget').onclick = () => { setTab('plan'); armBack(); };
 
   // ---------- Init ----------
   $('date').value = todayStr();
   setType(currentType);
   period = curKey();
+  setTab('list');
+  resetForm();
   renderFilterTabs();
   renderViewTabs();
   renderAll();
