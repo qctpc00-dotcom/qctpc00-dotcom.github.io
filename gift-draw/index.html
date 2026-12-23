@@ -61,6 +61,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px;color:#8
 <button id="tab-quick" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C10 2 5 3 7 6c1 1 3 1 5 1zM12 7c2-5 7-4 5-1-1 1-3 1-5 1z"/></svg>สุ่มทีเดียว</button>
 <button id="tab-live" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 21h8M12 16v5M10 7.5v5l4-2.5z"/></svg>จับสดหน้างาน</button>
 <button id="tab-pair" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2 20c0-4 2.5-6.5 6-6.5s6 2.5 6 6.5M16 14c3.5 0 6 2 6 5.5"/></svg>จับคู่ลับ</button>
+<button id="tab-game" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/></svg>เกม</button>
 </nav>
 
 <main id="quick">
@@ -171,6 +172,30 @@ dialog .list{text-align:left;font-size:16px}
 <p class="err" id="e2" role="alert"></p><button class="go" id="mk">สุ่มจับคู่ใหม่</button></section>
 </div></main>
 
+<main id="game" hidden>
+<style>
+body[data-tab=game] .top>svg{height:112px}body[data-tab=game] #scene{visibility:hidden}@media(min-width:800px){.top .bar{top:calc(78px + env(safe-area-inset-top))}body[data-tab=game] .top>svg{height:152px}}
+#game .in{display:grid;gap:16px;padding-bottom:28px}@media(min-width:800px){#game .in{grid-template-columns:1.15fr 1fr;align-items:start}}
+.play{color:#fff;text-align:center}.play .seg{background:#5c0615a8}.play .seg button{color:#fff}.play .seg [aria-pressed=true]{color:#b00f2a}
+#gout{min-height:84px;margin:14px 0 10px;display:flex;justify-content:center;align-items:center;gap:10px}
+#gout i{width:66px;height:80px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(#fff,#ffe9b8);color:#8e0c23;font:600 50px/1 Mitr,sans-serif;box-shadow:0 5px 0 #c98500}
+#gout i.q{background:#5c0615a8;color:#ffd86a;box-shadow:inset 0 0 0 2px #ffd86a80}#gout i.q.now{box-shadow:inset 0 0 0 4px #ffd86a}
+#gout b{font:600 clamp(24px,7vw,38px)/1.3 Mitr,sans-serif;color:#ffe08a;overflow-wrap:anywhere}#gout .new{animation:wn .5s cubic-bezier(.2,1.8,.4,1)}
+#wheel{display:block;width:min(86vw,46dvh,460px);min-width:260px;margin:0 auto;overflow:visible;cursor:pointer}@media(min-width:800px){#wheel{width:min(44vw,58dvh,500px)}}
+#wheel text{font-family:Mitr,sans-serif;font-weight:600;fill:#fff}
+#spin{width:min(100%,460px);min-height:66px;margin-top:18px;font:600 25px Mitr,sans-serif;border-radius:22px}
+.seg.k3{grid-template-columns:repeat(3,1fr)}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;list-style:none}.hist li{background:var(--soft);border-radius:12px;padding:6px 14px;font-weight:600;overflow-wrap:anywhere}.hist li:first-child{background:linear-gradient(#ffdc6e,#ffbf23);color:#4a1a00}
+</style>
+<div class="in">
+<section class="play"><div class="seg"><button id="g-num">รูเล็ตเลข 0-9</button><button id="g-own">วงล้อกำหนดเอง</button></div>
+<div id="gout" role="status"></div><svg id="wheel" viewBox="-110 -114 220 224" role="img" aria-label="วงล้อ"></svg><button class="go" id="spin">หมุน</button></section>
+<section class="panel"><div id="gnum"><h2>ออกเลขกี่หลัก</h2><div class="seg k3" style="margin-top:10px"><button data-k="1">1 หลัก</button><button data-k="2">2 หลัก</button><button data-k="3">3 หลัก</button></div><p class="hint" id="gk" style="margin-top:8px"></p>
+<label class="ck"><input type="checkbox" id="guq">เลขที่ออกแล้วไม่ออกซ้ำ</label></div>
+<div id="gown"><h2>บนวงล้อมีอะไรบ้าง</h2><label for="gi">บรรทัดละ 1 ช่อง <span class="hint" id="gs" style="font-weight:400">รายการนี้เป็นตัวอย่าง แก้ได้เลย</span></label><textarea id="gi"></textarea><button id="gw" style="margin-top:8px;width:100%">ใช้ชื่อคนที่ร่วมจับ</button>
+<label class="ck"><input type="checkbox" id="gx">ช่องที่ออกแล้วเอาออกจากวงล้อ</label><p class="hint" id="gl"></p></div>
+<h2 style="margin-top:20px">ผลที่ออกแล้ว</h2><p class="hint" id="gn">ยังไม่ได้หมุน</p><ol class="hist" id="gh"></ol><div class="row" id="gb"><button id="gc">คัดลอกผล</button><button id="gz">เริ่มใหม่</button></div></section>
+</div></main>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <style>
 #show{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;padding:0;background:radial-gradient(circle at 50% 42%,#d3223f,#8e0c23 45%,#4d0412)}
@@ -388,14 +413,58 @@ $('all').onclick=()=>show('<h2 style="font-size:26px">ดูแล้วจะ�
 $('mk').onclick=e=>sure(e.currentTarget,S.P.seen.length,()=>{if(makePair())scrollTo({top:0,behavior:'smooth'})});
 for(const[b,k]of[['same','pn'],['same0','names']])$(b).onclick=()=>{S.f[k]=$(k).value=here().map(x=>x.n).join('\n');opts();save()};
 
-function tab(t){S.tab=t;for(const k of['quick','live','pair']){$(k).hidden=k!=t;$('tab-'+k).setAttribute('aria-pressed',k==t)}save();scrollTo(0,0)}
-$('tab-quick').onclick=()=>{if(!busy)tab('quick')};$('tab-live').onclick=()=>{if(!busy)tab('live')};$('tab-pair').onclick=()=>{if(!busy)tab('pair')};
+/* เกม: ผลสุ่มไว้ก่อนด้วย rnd แล้วหมุนวงล้อไปหยุดที่ผลนั้น */
+const PLAY='ร้องเพลง 1 ท่อน\nเต้น 10 วินาที\nได้ของรางวัล\nเล่ามุก 1 มุก\nถ่ายรูปกับหัวหน้า\nรอดตัวไป\nอวยพรปีใหม่\nหมุนอีกครั้ง';
+const G0=()=>({m:'num',k:1,uq:false,x:false,items:PLAY,num:[],own:[],used:[]}),NUM=[0,7,2,9,4,1,6,3,8,5],WC=['#c3142f','#e09c00','#23805a','#2387b8','#a8326e','#5b3fa0'];
+let rot=0,shown=null;const items=()=>S.g.items.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),left=()=>items().map((t,i)=>[t,i]).filter(x=>!S.g.x||!S.g.used.includes(x[1]));
+const slots=()=>S.g.m=='num'?NUM.map(n=>[String(n),n]):left();
+const xy=(a,q)=>{const t=(a-90)*Math.PI/180;return `${(q*Math.cos(t)).toFixed(2)} ${(q*Math.sin(t)).toFixed(2)}`};
+function wheel(){const L=slots(),n=L.length,num=S.g.m=='num',st=360/Math.max(n,1);let h='<circle r="106" fill="#4d0412"/><circle r="103" fill="#e9a91c"/><circle r="103" fill="none" stroke="#ffe79a" stroke-width="2"/><circle r="93" fill="#6d0719"/>';
+ for(let i=0;i<24;i++){const[a,b]=xy(i*15,98).split(' ');h+=`<circle class="bulb" cx="${a}" cy="${b}" r="2.4" fill="#fff8dc"/>`}
+ h+=`<g id="wr" transform="rotate(${rot})">`;
+ L.forEach(([t],i)=>{const a=i*st,c=num?(i?(i%2?'#c3142f':'#2a0b12'):'#23805a'):WC[(i==n-1&&n%6==1&&n>1)?2:i%6];
+  h+=n==1?`<circle r="91" fill="${c}"/>`:`<path d="M0 0L${xy(a-st/2,91)}A91 91 0 ${st>180?1:0} 1 ${xy(a+st/2,91)}z" fill="${c}" stroke="#ffd86a" stroke-width="${n>40?.2:.8}"/>`;
+  if(num)h+=`<text transform="rotate(${a}) translate(0 -56)" text-anchor="middle" font-size="23">${t}</text>`;
+  else if(n<=60){const q=Array.from(t),len=Array.from(t.replace(/\p{M}/gu,'')).length,f=Math.max(Math.min(11,300/n/2.6,60/(len*.56)),Math.min(4.6,300/n/2.6)),m=Math.floor(q.length*Math.min(1,60/(f*.56)/len));h+=`<text transform="rotate(${a-90}) translate(86 ${f*.34})" text-anchor="end" font-size="${f}">${esc(q.length>m?q.slice(0,m-1).join('')+'…':t)}</text>`}});
+ h+=`</g>${num?'<circle r="72" fill="none" stroke="#ffd86a" stroke-width=".8" opacity=".7"/>':''}<circle r="24" fill="#4d0412" opacity=".45" cy="2"/><circle r="22" fill="#e9a91c"/><circle r="17" fill="#ffdc6e"/><path d="M0-12l3.500 8 8.500.8-6.400 5.700 1.900 8.500L0 6.600-7.500 11l1.900-8.500L-12-3.200l8.500-.8z" fill="#c3142f"/>${num?'<circle id="ball" r="5" fill="#fff" stroke="#b9b1b3" stroke-width=".8" cx="0" cy="-81"/>':''}<path d="M-9-113H9L0-93z" fill="#fff" stroke="#8e0c23" stroke-width="1.500" stroke-linejoin="round"/>`.replace(/(\.\d)00/g,'$1');
+ $('wheel').innerHTML=h}
+function out(d,now){const g=S.g;$('gout').innerHTML=g.m=='num'?Array.from({length:g.k},(_,i)=>d&&d[i]!=null?`<i class="${i==d.length-1?'new':''}">${d[i]}</i>`:`<i class="q${i==now?' now':''}">?</i>`).join(''):d?`<b class="new">${esc(d)}</b>`:'<b>หมุนแล้วลุ้นกัน</b>'}
+function game(keep){const g=S.g,num=g.m=='num',h=num?g.num:g.own,all=10**g.k,rest=all-new Set(g.num.filter(x=>x.length==g.k)).size;
+ $('g-num').setAttribute('aria-pressed',num);$('g-own').setAttribute('aria-pressed',!num);$('gnum').hidden=!num;$('gown').hidden=num;
+ document.querySelectorAll('#gnum [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==g.k));$('gk').textContent=`${'0'.repeat(g.k)} ถึง ${'9'.repeat(g.k)}${g.uq?` เหลือ ${rest} เลข`:''}`;
+ $('guq').checked=g.uq;$('gx').checked=g.x;if($('gi').value!==g.items)$('gi').value=g.items;$('gs').hidden=g.items!==PLAY;$('gl').textContent=`บนวงล้อมี ${left().length} ช่อง`;
+ $('gn').hidden=!!h.length;$('gb').hidden=!h.length;$('gh').innerHTML=[...h].reverse().map(x=>`<li>${esc(x)}</li>`).join('');
+ $('spin').disabled=busy||(num?g.uq&&!rest:!left().length);$('spin').textContent=busy?'กำลังหมุน':num&&g.uq&&!rest?'ออกครบทุกเลขแล้ว':!num&&!left().length?'ไม่มีช่องเหลือ':'หมุน';if(!keep){wheel();out(null,-1)}}
+function turn(i,n,ms){return new Promise(ok=>{const st=360/n,from=rot,goal=-i*st+(rnd(401)-200)/1000*st,to=from+360*(calm()?0:Math.round(ms/900))+(((goal-from)%360)+360)%360,w=$('wr'),b=$('ball');let last=Math.round(from/st),t0=performance.now();
+ const end=()=>{rot=((to%360)+360)%360;w.setAttribute('transform',`rotate(${rot})`);b?.setAttribute('cx',0);b?.setAttribute('cy',-81);ok()};if(calm())return end();
+ const f=t=>{const u=Math.min((t-t0)/ms,1);if(u>=1)return end();const a=from+(to-from)*(1-(1-u)**3.2);w.setAttribute('transform',`rotate(${a})`);
+  if(b){const v=Math.min(u/.86,1),q=-360*6*(1-(1-v)**2.4),z=Math.max(0,(u-.6)/.4),d=87-6*Math.min(1,z*1.6)+Math.abs(Math.sin(z*Math.PI*3))*5*(1-z),[x,y]=xy(q,d).split(' ');b.setAttribute('cx',x);b.setAttribute('cy',y)}
+  const k=Math.round(a/st);if(k!=last){last=k;beep(n>30?500:620,.03);if(u>.6)buzz(8)}requestAnimationFrame(f)};requestAnimationFrame(f)})}
+async function spin2(){const g=S.g;if(busy||$('spin').disabled)return;busy=true;game(true);scrollTo({top:0,behavior:calm()?'auto':'smooth'});try{
+ if(g.m=='num'){const k=g.k,had=new Set(g.uq?g.num.filter(x=>x.length==k):[]),free=Array.from({length:10**k},(_,i)=>String(i).padStart(k,'0')).filter(x=>!had.has(x)),v=free[rnd(free.length)];
+  out(null,0);for(let i=0;i<k;i++){await turn(NUM.indexOf(+v[i]),10,i?3400:4600);out(v.slice(0,i+1),i+1);beep(880,.25);buzz(60);if(i<k-1)await wait(calm()?0:550)}g.num.push(v)}
+ else{const L=left(),i=rnd(L.length);out(null);wheel();await turn(i,L.length,5200);out(L[i][0]);g.own.push(L[i][0]);g.used.push(L[i][1])}
+ fan();confetti(document.body,true)}finally{busy=false;save();game(true)}
+ if(g.m=='own'&&g.x){await wait(1800);if(!busy&&S.g.m=='own'){rot=0;wheel()}}}
+$('spin').onclick=$('wheel').onclick=spin2;
+for(const m of['num','own'])$('g-'+m).onclick=()=>{if(busy)return;S.g.m=m;rot=0;save();game()};
+$('gnum').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!busy){S.g.k=+b.dataset.k;save();game()}});
+$('guq').onchange=e=>{S.g.uq=e.target.checked;save();game(true)};
+$('gx').onchange=e=>{if(busy){e.target.checked=S.g.x;return}S.g.x=e.target.checked;S.g.used=[];save();game()};
+const setItems=t=>{S.g.items=t;S.g.used=[];rot=0;save();game()};
+$('gi').oninput=e=>{if(busy){e.target.value=S.g.items;return}setItems(e.target.value)};
+$('gw').onclick=()=>{if(busy)return;const t=here().map(x=>x.n).join('\n');if(t)setItems(t);else toast('ยังไม่มีรายชื่อ นำเข้าที่แท็บสุ่มทีเดียวก่อน')};
+$('gc').onclick=e=>copy((S.g.m=='num'?S.g.num:S.g.own).map((x,i)=>`${i+1}\t${x}`).join('\n'),e.currentTarget);
+$('gz').onclick=e=>sure(e.currentTarget,true,()=>{if(busy)return;if(S.g.m=='num')S.g.num=[];else{S.g.own=[];S.g.used=[]}rot=0;save();game()});
+
+function tab(t){S.tab=t;document.body.dataset.tab=t;for(const k of['quick','live','pair','game']){$(k).hidden=k!=t;$('tab-'+k).setAttribute('aria-pressed',k==t)}save();scrollTo(0,0)}
+$('tab-game').onclick=()=>{if(!busy){tab('game');game()}};$('tab-quick').onclick=()=>{if(!busy)tab('quick')};$('tab-live').onclick=()=>{if(!busy)tab('live')};$('tab-pair').onclick=()=>{if(!busy)tab('pair')};
 const opts=()=>{const o=S.f.src=='own';$('poolbox').hidden=o;$('noown-l').hidden=$('giver-l').hidden=!o;$('samp').hidden=S.f.names!==SAMPLE};
 for(const k of FIELDS)$(k).addEventListener('input',e=>{S.f[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;opts();save()});
 function boot(d){let s=d&&d.f?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(s&&s.f){const old=!('Q'in s);delete s.f.qnames;S={...S,...s,f:{...S.f,...s.f}};if(old)S.tab='quick'}
  for(const k of FIELDS)$(k).type=='checkbox'?$(k).checked=S.f[k]:$(k).value=S.f[k];
- S.auto??=S.f.qn=='8';S.wq='';$('noart').innerHTML=art(0,'');sndUI();opts();loadSheet();who();quick();if(S.L)live();else startLive();if(S.P)pair();else makePair();tab(S.tab);seed()}
+ S.auto??=S.f.qn=='8';S.wq='';$('noart').innerHTML=art(0,'');sndUI();opts();loadSheet();who();quick();if(S.L)live();else startLive();if(S.P)pair();else makePair();S.g={...G0(),...S.g};tab(S.tab);seed();game()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
