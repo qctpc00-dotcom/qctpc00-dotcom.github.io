@@ -275,7 +275,7 @@ dialog .list{text-align:left;font-size:16px}
 .rk{list-style:none;padding:0;margin:12px 0;display:grid;gap:7px}.rk li{display:flex;gap:12px;align-items:center;background:#ffffff1f;border-radius:14px;padding:9px 16px}.rk b{flex:1;overflow-wrap:anywhere}.rk i{font:600 19px Mitr,sans-serif;color:#ffe08a;min-width:1.5em}.panel .rk li{background:var(--soft)}.panel .rk i{color:#b00f2a}
 #join .big{text-align:center;padding:26px 0}#join .big h2{font-size:34px;overflow-wrap:anywhere}#join .big p{font-size:18px;margin-top:8px}
 #tapb{display:block;width:min(82vw,340px);height:auto;aspect-ratio:1;border-radius:50%;margin:20px auto;font:600 40px Mitr,sans-serif;background:radial-gradient(circle at 36% 28%,#ff9db0,#d3223f 60%);color:#fff;box-shadow:0 14px 0 #7d0a1f,0 26px 40px #0006;touch-action:none;user-select:none;-webkit-user-select:none}#tapb:active{transform:translateY(9px);box-shadow:0 5px 0 #7d0a1f}#tapb b{display:block;font-size:76px;line-height:1}
-#cset label{color:var(--ink)}
+#cset label,#club .panel h2{color:var(--ink)}
 </style><div class="in" id="cl"></div></main>
 <dialog class="sheet" id="cset" aria-label="ตั้งค่าเกม"><header><h2 id="cst"></h2><button data-shut>ปิด</button></header><div class="bd" id="csb"></div></dialog>
 <main id="join" hidden><div class="in" id="jn"></div></main>
@@ -634,13 +634,13 @@ const roll=async()=>{if(busy)return;busy=true;$('dg').disabled=true;const v=Arra
 $('dg').onclick=$('dt').onclick=roll;$('dm').onclick=()=>{if(!busy){S.d.n--;save();dice(true)}};$('dp').onclick=()=>{if(!busy){S.d.n++;save();dice(true)}};
 
 /* ---------- ห้องเกมสด: เครื่องผู้จัดเป็นตัวกลาง ส่งผ่าน MQTT สาธารณะ เนื้อหาเข้ารหัส AES-GCM กุญแจอยู่ในลิงก์ QR ---------- */
-const LOCAL=location.hostname=='localhost',BR=LOCAL?['ws://localhost:9001']:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const LOCAL=location.hostname=='localhost',BR=LOCAL?['ws://localhost:9001']:['wss://mqtt.eclipseprojects.io:443/mqtt','wss://public.cloud.shiftr.io:443','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const code=n=>Array.from({length:n},()=>CODE[rnd(CODE.length)]).join(''),te=new TextEncoder,td=new TextDecoder;
 const lib=(f,ok)=>ok()?Promise.resolve():new Promise((y,n)=>{const x=document.createElement('script');x.src=f;x.onload=y;x.onerror=()=>n(Error('โหลดไฟล์ไม่ได้'));document.head.append(x)});
 const keyOf=async t=>crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',te.encode('party:'+t)),'AES-GCM',false,['encrypt','decrypt']);
 async function seal(k,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,te.encode(JSON.stringify(o)))),b=new Uint8Array(12+c.length);b.set(iv);b.set(c,12);return b}
 const unseal=async(k,b)=>JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))));
-async function link(i,room,sec,host,on,stat){await lib('mqtt.min.js',()=>window.mqtt);const k=await keyOf(sec),base='thparty/'+room,c=mqtt.connect(BR[i],{clientId:'pt'+code(12),clean:true,keepalive:25,reconnectPeriod:2500,connectTimeout:8000});
+async function link(i,room,sec,host,on,stat){await lib('mqtt.min.js',()=>window.mqtt);const k=await keyOf(sec),base='thparty/'+room,c=mqtt.connect(BR[i],{clientId:'pt'+code(12),clean:true,...(BR[i].includes('shiftr')&&{username:'public',password:'public'}),keepalive:25,reconnectPeriod:2500,connectTimeout:8000});
  c.on('connect',()=>{c.subscribe(host?base+'/p/+':base+'/h',{qos:1});stat(true)});c.on('close',()=>stat(false));c.on('error',()=>{});
  c.on('message',async(t,b)=>{if(!b.length||b.length>60000)return;try{on(await unseal(k,new Uint8Array(b)),t.split('/').pop())}catch{}});
  return{c,send:async(o,to,keep)=>{const b=await seal(k,o);if(c.connected)c.publish(base+to,b,{qos:1,retain:!!keep})},clear:()=>c.publish(base+'/h','',{retain:true}),up:()=>c.connected}}
