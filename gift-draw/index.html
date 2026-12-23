@@ -349,7 +349,7 @@ function confetti(host,big){if(calm())return;const c=document.createElement('can
  let t0=performance.now(),l=t0;const f=t=>{const d=Math.min((t-l)/16.700,3);l=t;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,Math.min(1,(3600-(t-t0))/700));for(const p of P){p.vy+=.2*u*d;p.vx*=.985**d;p.vy*=.985**d;p.x+=p.vx*d;p.y+=p.vy*d;p.r+=p.vr*d;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;if(p.o){x.beginPath();x.arc(0,0,p.h*.7,0,7);x.fill()}else{x.scale(1,Math.cos(p.r*2));x.fillRect(-p.w/2,-p.h/2,p.w,p.h)}x.restore()}
   t-t0<3600&&c.isConnected?requestAnimationFrame(f):c.remove()};requestAnimationFrame(f)}
 let toastT;const toast=m=>{$('toast').textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',3200)};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const save=()=>{if(/^#(join|card)-/.test(location.hash))return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const beep=(f,t=.06,at=0)=>{if(!S.snd)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,s);g.gain.exponentialRampToValueAtTime(.001,s+t);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+t)}catch{}};
 const drum=ms=>{if(!S.snd)return;for(let t=0,i=0;t<ms/1000;i++){beep(i%2?95:120,.09,t);t+=Math.max(.045,.13-i*.004)}};
 const fan=()=>{[523,659,784].forEach((f,i)=>beep(f,.22,i*.11));[523,659,784,1047].forEach(f=>beep(f,.9,.36));buzz([60,40,60,40,180])};
@@ -665,7 +665,7 @@ function onP(m,id){const c=C();if(!/^[A-Z2-9]{10}$/.test(id)||!m||c.out.includes
 async function openRoom(fresh){const c=C();const st=on=>{hUp=on;const d=document.querySelector('#cl .dot');if(d){d.classList.toggle('on',on);d.nextSibling.textContent=on?'พร้อมเล่น':'กำลังเชื่อมต่อใหม่'}if(on)pub(true)};
  $('cl').innerHTML='<div class="big" style="text-align:center;padding:60px 0"><h2>กำลังเปิดห้อง</h2></div>';
  if(fresh){c.room=code(8);c.sec=code(16);c.pl={};c.out=[];c.br=-1;c.wish=[]}
- for(const i of c.br>=0?[c.br]:BR.map((_,i)=>i)){let h;try{h=await link(i,c.room,c.sec,true,onP,st)}catch{break}for(let t=0;t<32&&!h.up();t++)await wait(250);if(h.up()||c.br>=0){hn=h;c.br=i;break}h.c.end(true)}
+ let pick=c.br;try{const ids=c.br>=0?[c.br]:BR.map((_,i)=>i),L=await Promise.all(ids.map(i=>link(i,c.room,c.sec,true,onP,on=>{if(pick==i)st(on)})));let up=-1;for(let t=0;t<48&&up<0;t++){await wait(250);up=L.findIndex(x=>x.up())}if(up<0&&c.br>=0)up=0;if(up>=0){pick=c.br=ids[up];hn=L[up];hUp=hn.up()}L.forEach((x,i)=>i!=up&&x.c.end(true))}catch{}
  if(!hn){if(fresh)c.room='';$('cl').innerHTML='<div class="panel empty"><h2>เปิดห้องไม่ได้</h2><p class="hint">ตรวจอินเทอร์เน็ต หรือลองใช้เน็ตมือถือแทน Wi-Fi โรงงาน</p><button class="go" data-h="retry">ลองใหม่</button></div>';return}
  save();clearInterval(hTimer);hTimer=setInterval(()=>pub(),4000);R={g:'lobby'};club();pub(true)}
 const joinURL=()=>location.origin+location.pathname+`#join-${C().br}${C().room}${C().sec}`;
