@@ -1,13 +1,13 @@
 {
  "id": "./",
- "name": "จับของขวัญปีใหม่",
- "short_name": "จับของขวัญ",
+ "name": "ปาร์ตี้ปีใหม่",
+ "short_name": "ปาร์ตี้ปีใหม่",
  "lang": "th",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#b3122d",
- "theme_color": "#850b20",
+ "background_color": "#1c2f7a",
+ "theme_color": "#101b4d",
  "icons": [
   {
    "src": "icon-192.png",
