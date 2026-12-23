@@ -78,7 +78,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:12px}
 <h2 id="wc" role="status"></h2><p class="sm" id="wsrc"></p>
 <details id="imp"><summary>นำเข้ารายชื่อพนักงาน</summary>
 <p class="sm">เลือกไฟล์ Excel หรือ CSV หรือวางตารางที่คัดลอกจากชีต ถ้ามีคอลัมน์ “สถานะ” แอปจะเอาเฉพาะคนที่ทำงานอยู่ รายชื่อเก็บในเครื่องนี้เท่านั้น</p>
-<label for="impf">เลือกไฟล์</label><input type="file" id="impf" accept=".xlsx,.csv,.txt,.tsv" style="max-width:100%;min-height:44px;color:#fff">
+<label for="impf">เลือกไฟล์</label><input type="file" id="impf" style="max-width:100%;min-height:44px;color:#fff">
 <label for="impt">หรือวางรายชื่อ</label><textarea id="impt"></textarea>
 <div class="row" style="margin-top:10px"><button class="go" id="impb">นำเข้าที่วางไว้</button><button id="impx">ลบรายชื่อในเครื่อง</button></div><p class="sm" id="impm" role="status"></p></details>
 <p class="lb">เลือกกะ กดได้หลายกะเพื่อผสมกัน</p><div class="row chips" id="cs"></div>
@@ -216,9 +216,9 @@ function setRoster(p){if(!p?.length){$('impm').textContent='ไม่พบร�
  $('impm').textContent=`นำเข้าแล้ว ${m.size} คน${p.length>m.size?` ข้ามชื่อซ้ำ ${p.length-m.size} รายการ`:''}`}
 $('impb').onclick=()=>{const t=$('impt').value;if(!t.trim()){$('impm').textContent='ยังไม่ได้วางรายชื่อ';return}setRoster(readRows(cells(t))||plain(t));if(S.roster?.length)$('impt').value=''};
 $('impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('impm').textContent='กำลังอ่านไฟล์';
- try{if(/\.xlsx$/i.test(f.name)){if(!window.XLSX)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='xlsx.min.js';x.onload=ok;x.onerror=()=>no(Error('โหลดตัวอ่าน Excel ไม่ได้'));document.head.append(x)});
+ try{const b=new Uint8Array(await f.slice(0,4).arrayBuffer());if(b[0]==0x50&&b[1]==0x4b){if(!window.XLSX)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='xlsx.min.js';x.onload=ok;x.onerror=()=>no(Error('โหลดตัวอ่าน Excel ไม่ได้'));document.head.append(x)});
    const wb=XLSX.read(await f.arrayBuffer());let p=null;for(const n of wb.SheetNames){p=readRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));if(p?.length)break}setRoster(p)}
-  else{const t=await f.text();setRoster(readRows(cells(t))||plain(t))}}catch(x){$('impm').textContent='อ่านไฟล์ไม่ได้: '+x.message}e.target.value=''};
+  else{const t=await f.text();if(t.includes('\0')||t.startsWith('%PDF')||(t.match(/\uFFFD/g)||[]).length>5)throw Error('ไฟล์นี้ไม่ใช่ Excel (.xlsx) หรือ CSV');setRoster(readRows(cells(t))||plain(t))}}catch(x){$('impm').textContent='อ่านไฟล์ไม่ได้: '+x.message}e.target.value=''};
 $('impx').onclick=e=>sure(e.currentTarget,true,()=>{S.roster=[];S.off=[];save();loadSheet();who();$('impm').textContent='ลบรายชื่อที่นำเข้าแล้ว'});
 function loadSheet(){ROSTER=S.roster||[];src=ROSTER.length?`รายชื่อในเครื่องนี้ นำเข้าเมื่อ ${new Date(S.rosterAt).toLocaleDateString('th-TH')}`:'ยังไม่มีรายชื่อ กดนำเข้ารายชื่อพนักงานด้านล่าง';count();if(!ROSTER.length)$('imp').open=true}
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});
