@@ -70,6 +70,7 @@ class TodayWidget : AppWidgetProvider() {
 
         /** อัปเดตวิดเจ็ตทุกตัว (เรียกจากแอปได้ เช่น ตอนเขียนโน้ตหรือแก้วันหยุด) */
         fun updateAll(context: Context) {
+            runCatching { UpcomingWidget.updateAll(context) }
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, TodayWidget::class.java))
             if (ids.isEmpty()) return

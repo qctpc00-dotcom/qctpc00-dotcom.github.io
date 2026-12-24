@@ -52,10 +52,10 @@ import java.time.LocalDate
 import java.time.YearMonth
 import kotlin.math.abs
 
-private val Bg = Color(0xFFF4F8F7)
+private val Bg: Color @Composable get() = tone(Color(0xFFF4F8F7), Color(0xFF0E1514))
 private val Gold = Color(0xFFFFCB47)
-private val Muted = Color(0xFF4F6B67)
-private val NoteBlue = Color(0xFF1546B0)
+private val Muted: Color @Composable get() = tone(Color(0xFF4F6B67), Color(0xFF9DB5B1))
+private val NoteBlue: Color @Composable get() = tone(Color(0xFF1546B0), Color(0xFF9DB7FF))
 private val PhraOrange = Color(0xFFE8913A)
 
 /** วันเริ่มต้นที่เลือกเมื่อเปิดเดือน: วันนี้ถ้าอยู่ในเดือนนั้น ไม่งั้นวันที่ 1 */
@@ -415,22 +415,22 @@ private fun SelectedDayCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(colors.navy)
+            .background(tone(colors.navy, Color(0xFF0F4A45)))
             .clickable(onClick = onClick)
             .semantics { contentDescription = "เปิดหน้าเขียนวันที่ ${cell.dayNumberText}" }
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(cell.dayNumberText, fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 46.sp, color = colors.paper)
+        Text(cell.dayNumberText, fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 46.sp, color = Color.White)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = cell.weekdayFullText + if (isToday) " · วันนี้" else "",
-                fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 21.sp, color = colors.paper, maxLines = 1,
+                fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 21.sp, color = Color.White, maxLines = 1,
             )
             val lunarLine = listOfNotNull(cell.lunarFullText, cell.chineseFullText).joinToString(" · ")
             if (lunarLine.isNotEmpty()) {
-                Text(lunarLine, fontFamily = CalendarFonts.Sarabun, fontSize = 13.sp, lineHeight = 18.sp, color = colors.paper.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(lunarLine, fontFamily = CalendarFonts.Sarabun, fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             val third = when {
                 cell.fullHolidayName != null -> cell.fullHolidayName
@@ -454,7 +454,7 @@ private fun SelectedDayCard(
             ) {
                 Text("เลขมงคล", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 10.sp, lineHeight = 13.sp, color = Gold)
                 Text(lucky.twoDigit, fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 22.sp, color = Gold)
-                Text(lucky.threeDigit, fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp, color = colors.paper)
+                Text(lucky.threeDigit, fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp, color = Color.White)
             }
         }
     }
@@ -485,11 +485,11 @@ private fun UpcomingRow(cell: MonthCellUiModel.Day, onClick: () -> Unit, modifie
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 cell.fullHolidayName?.let {
-                    Tag(it, if (cell.isFullHolidayRed) Color(0xFFFBE4DD) else Color(0xFFE3F1EF), if (cell.isFullHolidayRed) Color(0xFFB22F12) else colors.navy, Modifier.weight(1f, fill = false))
+                    Tag(it, if (cell.isFullHolidayRed) tone(Color(0xFFFBE4DD), Color(0xFF4A2219)) else tone(Color(0xFFE3F1EF), Color(0xFF1F3532)), if (cell.isFullHolidayRed) tone(Color(0xFFB22F12), Color(0xFFFFB3A0)) else colors.navy, Modifier.weight(1f, fill = false))
                 }
-                if (cell.isWanPhra) Tag("วันพระ", Color(0xFFFDEBD6), Color(0xFF9A5310))
-                TextNotes.get(cell.date)?.let { Tag("✎ " + it.lineSequence().first(), Color(0xFFE4EBFA), NoteBlue, Modifier.weight(1f, fill = false)) }
-                if (cell.stickers.isNotEmpty()) Tag(cell.stickers.first().shortLabelThai, Color(0xFFE4EBFA), NoteBlue)
+                if (cell.isWanPhra) Tag("วันพระ", tone(Color(0xFFFDEBD6), Color(0xFF45311A)), tone(Color(0xFF9A5310), Color(0xFFFFC98A)))
+                TextNotes.get(cell.date)?.let { Tag("✎ " + it.lineSequence().first(), tone(Color(0xFFE4EBFA), Color(0xFF1E2A44)), NoteBlue, Modifier.weight(1f, fill = false)) }
+                if (cell.stickers.isNotEmpty()) Tag(cell.stickers.first().shortLabelThai, tone(Color(0xFFE4EBFA), Color(0xFF1E2A44)), NoteBlue)
             }
         }
     }

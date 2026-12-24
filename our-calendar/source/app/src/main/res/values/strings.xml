@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">ปฏิทินของเรา</string>
     <string name="widget_today_description">วันนี้: ข้างขึ้น-แรม วันหยุด วันพระ และเลขมงคล</string>
+    <string name="widget_upcoming_description">วันหยุด วันพระ วันหวยออก และโน้ตที่กำลังจะถึง</string>
 </resources>

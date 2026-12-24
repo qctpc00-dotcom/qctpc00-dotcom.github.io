@@ -126,8 +126,8 @@ internal fun buildMonthEventRows(state: MonthUiState): List<MonthEventRow> =
         cell.stickers.forEach { lines += it.labelThai to false }
         TextNotes.get(cell.date)?.let { lines += ("✎ " + it.lineSequence().first()) to false }
         val lucky = cell.luckyNumbers
-        if (lucky != null && (cell.date.dayOfMonth == 1 || cell.date.dayOfMonth == 16)) {
-            lines += "งวดสลากฯ (ปกติออกวันที่ 1 และ 16 อาจเลื่อนตามประกาศ) · เลขมงคล ${lucky.twoDigit} / ${lucky.threeDigit}" to false
+        LotteryDates.labelFor(cell.date)?.let { label ->
+            lines += (label + if (lucky != null && LotteryDates.isDrawDay(cell.date)) " · เลขมงคล ${lucky.twoDigit} / ${lucky.threeDigit}" else "") to false
         }
         if (lines.isEmpty()) {
             null
@@ -148,9 +148,12 @@ internal fun MonthEventsDialog(
     state: MonthUiState,
     onDismiss: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
+    onOpenSearchResult: (LocalDate) -> Unit = onOpenDay,
 ) {
     val colors = LocalCalendarColors.current
     val rows = buildMonthEventRows(state)
+    var query by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    val results = androidx.compose.runtime.remember(query) { TextNotes.search(query) }
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
@@ -195,24 +198,32 @@ internal fun MonthEventsDialog(
                     Text("✕", fontSize = 24.sp, color = colors.paper, fontWeight = FontWeight.Bold)
                 }
             }
-            ReminderSoundToggle()
-            NotesBackupRow()
-            SettingsMenuButton()
-            WidgetPinButton()
-            ExitAppButton()
-            if (rows.isEmpty()) {
-                Text(
-                    text = "เดือนนี้ไม่มีวันหยุด วันพระ หรือสติ๊กเกอร์",
-                    fontFamily = CalendarFonts.Sarabun,
-                    fontSize = 18.sp,
-                    color = colors.printInk,
-                    modifier = Modifier.padding(24.dp),
-                )
+            UpdateBanner()
+            NotesSearchField(query = query, onQueryChange = { query = it })
+            if (query.isNotBlank()) {
+                NotesSearchResults(results = results, onPick = onOpenSearchResult)
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 8.dp),
                 ) {
+                    item(key = "sound") { ReminderSoundToggle() }
+                    item(key = "dark") { DarkModeToggle() }
+                    item(key = "backup") { NotesBackupRow() }
+                    item(key = "settings") { SettingsMenuButton() }
+                    item(key = "widget") { WidgetPinButton() }
+                    item(key = "exit") { ExitAppButton() }
+                    if (rows.isEmpty()) {
+                        item(key = "empty") {
+                            Text(
+                                text = "เดือนนี้ไม่มีวันหยุด วันพระ หรือสติ๊กเกอร์",
+                                fontFamily = CalendarFonts.Sarabun,
+                                fontSize = 18.sp,
+                                color = colors.printInk,
+                                modifier = Modifier.padding(24.dp),
+                            )
+                        }
+                    }
                     items(rows, key = { it.date.toEpochDay() }) { row ->
                         EventRowItem(row = row, onClick = { onOpenDay(row.date) })
                     }
@@ -475,7 +486,7 @@ internal fun WidgetPinButton() {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFFFFF3CF))
+                .background(tone(Color(0xFFFFF3CF), Color(0xFF3A3218)))
                 .clickable {
                     val ok = com.thaicalendar.desk.widget.TodayWidget.requestPin(context)
                     message = if (ok) {
@@ -492,13 +503,13 @@ internal fun WidgetPinButton() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("＋", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7A5600))
+            Text("＋", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = tone(Color(0xFF7A5600), Color(0xFFFFD86B)))
             Text(
                 text = "เพิ่มวิดเจ็ต \"วันนี้\" บนหน้าจอหลัก",
                 fontFamily = CalendarFonts.Sarabun,
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp,
-                color = Color(0xFF7A5600),
+                color = tone(Color(0xFF7A5600), Color(0xFFFFD86B)),
             )
         }
         message?.let {
@@ -569,7 +580,7 @@ internal fun ReminderSoundToggle() {
             .padding(horizontal = 18.dp)
             .padding(top = 10.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xFFE3F1EF))
+            .background(tone(Color(0xFFE3F1EF), Color(0xFF1F3532)))
             .clickable {
                 val current = store.loadReminderSettings()
                 val next = if (silent) com.thaicalendar.desk.reminder.ReminderSoundMode.VOICE
@@ -606,7 +617,7 @@ internal fun ReminderSoundToggle() {
             modifier = Modifier
                 .size(width = 52.dp, height = 30.dp)
                 .clip(RoundedCornerShape(15.dp))
-                .background(if (silent) Color(0xFFB8C9C6) else colors.navy)
+                .background(if (silent) tone(Color(0xFFB8C9C6), Color(0xFF4A5E5B)) else colors.navy)
                 .padding(3.dp),
             contentAlignment = if (silent) Alignment.CenterStart else Alignment.CenterEnd,
         ) {
@@ -655,7 +666,7 @@ internal fun SettingsMenuButton() {
         icon = "⚙",
         title = "ตั้งค่า",
         subtitle = "การเตือน ปฏิทินจีน วันหยุด (ต้องใส่รหัส)",
-        bg = Color(0xFFEEF5F4),
+        bg = tone(Color(0xFFEEF5F4), Color(0xFF1C2826)),
         fg = colors.navy,
         onClick = open,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 10.dp),
@@ -695,8 +706,8 @@ internal fun NotesBackupRow() {
                 icon = "💾",
                 title = "สำรองโน้ต",
                 subtitle = null,
-                bg = Color(0xFFE4EBFA),
-                fg = Color(0xFF1546B0),
+                bg = tone(Color(0xFFE4EBFA), Color(0xFF1E2A44)),
+                fg = tone(Color(0xFF1546B0), Color(0xFF9DB7FF)),
                 onClick = {
                     val today = java.time.LocalDate.now()
                     saveLauncher.launch("ปฏิทินของเรา-โน้ต-$today.json")
@@ -707,14 +718,137 @@ internal fun NotesBackupRow() {
                 icon = "📂",
                 title = "กู้คืนโน้ต",
                 subtitle = null,
-                bg = Color(0xFFE4EBFA),
-                fg = Color(0xFF1546B0),
+                bg = tone(Color(0xFFE4EBFA), Color(0xFF1E2A44)),
+                fg = tone(Color(0xFF1546B0), Color(0xFF9DB7FF)),
                 onClick = { openLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
                 modifier = Modifier.weight(1f),
             )
         }
         message?.let {
             Text(it, fontFamily = CalendarFonts.Sarabun, fontSize = 14.sp, color = colors.printInk, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+
+@Composable
+private fun NotesSearchField(query: String, onQueryChange: (String) -> Unit) {
+    val colors = LocalCalendarColors.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp)
+            .padding(top = 12.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(tone(Color(0xFFF4F8F7), Color(0xFF111816)))
+            .border(1.5.dp, colors.gridLine, RoundedCornerShape(14.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    ) {
+        if (query.isEmpty()) {
+            Text("🔍 ค้นหาโน้ต (พิมพ์คำที่จดไว้)", fontFamily = CalendarFonts.Sarabun, fontSize = 17.sp, color = Color(0xFF6B8A86))
+        }
+        androidx.compose.foundation.text.BasicTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            singleLine = true,
+            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = CalendarFonts.Sarabun, fontSize = 17.sp, color = colors.printInk),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "ค้นหาโน้ต" },
+        )
+    }
+}
+
+@Composable
+private fun NotesSearchResults(results: List<Pair<LocalDate, String>>, onPick: (LocalDate) -> Unit) {
+    val colors = LocalCalendarColors.current
+    if (results.isEmpty()) {
+        Text("ไม่พบโน้ตที่มีคำนี้", fontFamily = CalendarFonts.Sarabun, fontSize = 16.sp, color = colors.printInk, modifier = Modifier.padding(18.dp))
+        return
+    }
+    val months = listOf("ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.")
+    LazyColumn(modifier = Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)) {
+        items(results, key = { it.first.toEpochDay() }) { (date, text) ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onPick(date) }
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Column(modifier = Modifier.width(72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(date.dayOfMonth.toString(), fontFamily = CalendarFonts.Kanit, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.navy)
+                    Text("${months[date.monthValue - 1]} ${(date.year + 543) % 100}", fontFamily = CalendarFonts.Sarabun, fontSize = 13.sp, color = colors.navy, softWrap = false)
+                }
+                Text(text, fontFamily = CalendarFonts.Sarabun, fontSize = 17.sp, lineHeight = 22.sp, color = colors.printInk, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** แถบ "มีรุ่นใหม่" — กดเพื่อเปิดหน้าดาวน์โหลด */
+@Composable
+internal fun UpdateBanner() {
+    val latest = com.thaicalendar.desk.update.UpdateChecker.latest.value ?: return
+    val context = androidx.compose.ui.platform.LocalContext.current
+    MenuRow(
+        icon = "⬆",
+        title = "มีรุ่นใหม่ $latest",
+        subtitle = "แตะเพื่อไปหน้าดาวน์โหลด แล้วติดตั้งทับได้เลย",
+        bg = Color(0xFFD23C1C),
+        fg = Color.White,
+        onClick = {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(com.thaicalendar.desk.update.UpdateChecker.PAGE_URL))
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 12.dp),
+    )
+}
+
+
+/** สวิตช์โหมดมืด */
+@Composable
+internal fun DarkModeToggle() {
+    val colors = LocalCalendarColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val dark = UiPrefs.dark.value
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp)
+            .padding(top = 10.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(tone(Color(0xFFEEF5F4), Color(0xFF1C2826)))
+            .clickable { UiPrefs.setDark(context, !dark) }
+            .semantics {
+                contentDescription = if (dark) "โหมดมืดเปิดอยู่ แตะเพื่อปิด" else "โหมดมืดปิดอยู่ แตะเพื่อเปิด"
+                role = Role.Switch
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(if (dark) "🌙" else "☀", fontSize = 20.sp)
+        Text(
+            text = if (dark) "โหมดมืด: เปิด" else "โหมดมืด: ปิด",
+            fontFamily = CalendarFonts.Sarabun,
+            fontWeight = FontWeight.Bold,
+            fontSize = 17.sp,
+            color = colors.navy,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            modifier = Modifier
+                .size(width = 52.dp, height = 30.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(if (dark) colors.navy else tone(Color(0xFFB8C9C6), Color(0xFF4A5E5B)))
+                .padding(3.dp),
+            contentAlignment = if (dark) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).background(Color.White))
         }
     }
 }

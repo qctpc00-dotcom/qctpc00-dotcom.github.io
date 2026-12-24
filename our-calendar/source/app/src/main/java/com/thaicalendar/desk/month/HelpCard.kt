@@ -77,18 +77,18 @@ internal const val HELP_CARD_FOOTER = "แตะที่ไหนก็ได�
 
 internal val HELP_CARD_LINES: List<HelpCardLine> = listOf(
     HelpCardLine(
-        title = "เขียนบนช่องวันได้เลย",
-        detail = "ใช้นิ้วหรือปากกา ไม่ต้องกดปุ่มก่อน",
+        title = "แตะช่องวันที่",
+        detail = "เปิดโน้ตของวันนั้น พิมพ์หรือกด \"พูด\" ได้",
         iconKind = HelpCardIconKind.WRITE_CELL,
     ),
     HelpCardLine(
-        title = "ยางลบ · ย้อนกลับ · ทำซ้ำ",
-        detail = "อยู่ที่แถบขวามือ แก้ทีละขั้น",
+        title = "ปัดซ้าย-ขวาบนตาราง",
+        detail = "เปลี่ยนไปเดือนก่อนหน้า หรือเดือนถัดไป",
         iconKind = HelpCardIconKind.TOOLS_TRIO,
     ),
     HelpCardLine(
-        title = "แตะเลขวันที่",
-        detail = "ช่องขยายใหญ่ เขียนง่ายขึ้น",
+        title = "ปุ่ม ☰",
+        detail = "วันสำคัญ ค้นหาโน้ต สำรองโน้ต ตั้งค่า",
         iconKind = HelpCardIconKind.ZOOM_DAY,
     ),
     HelpCardLine(

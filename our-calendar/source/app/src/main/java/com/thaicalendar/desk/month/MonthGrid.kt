@@ -161,7 +161,7 @@ DayCell(
                                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                                         fontSize = 15.sp,
                                         lineHeight = 18.sp,
-                                        color = androidx.compose.ui.graphics.Color(0xFF1546B0),
+                                        color = tone(androidx.compose.ui.graphics.Color(0xFF1546B0), androidx.compose.ui.graphics.Color(0xFF9DB7FF)),
                                         maxLines = 2,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier
@@ -176,7 +176,7 @@ DayCell(
             }
         }
 
-        if (state.strokes.isNotEmpty()) {
+        if (false && state.strokes.isNotEmpty()) { // ปฏิทินของเรา: ซ่อนลายมือเก่า
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()

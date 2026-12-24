@@ -84,6 +84,9 @@ class MainActivity : ComponentActivity() {
         }
         hideSystemBars()
         com.thaicalendar.desk.month.TextNotes.init(applicationContext)
+        com.thaicalendar.desk.month.UiPrefs.init(applicationContext)
+        runCatching { com.thaicalendar.desk.month.NoteReminders.rescheduleAll(applicationContext) }
+        runCatching { com.thaicalendar.desk.update.UpdateChecker.checkInBackground(applicationContext) }
 
         val holidaysDir = File(filesDir, "holidays").toPath()
         val holidayRepository = HolidayRepository(storageDir = holidaysDir)

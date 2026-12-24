@@ -229,6 +229,8 @@ fun MonthScreenContent(
     // แถบเครื่องมือพับเก็บ = โหมดดู (ปัดเปลี่ยนเดือนบนตารางได้) และหน้าต่างรายการวันสำคัญ
     var railCollapsed by rememberSaveable { mutableStateOf(initialRailCollapsed) }
     var showEvents by remember { mutableStateOf(initialShowEvents) }
+    // ผลค้นหาโน้ตในเดือนอื่น: เปลี่ยนเดือนก่อน แล้วค่อยเปิดหน้าโน้ตของวันนั้น
+    var pendingOpenDate by remember { mutableStateOf<LocalDate?>(null) }
     val openEvents: () -> Unit = remember { { showEvents = true } }
     var settingsHoldProgress by remember { mutableStateOf<Float?>(null) }
     var localDrawingInProgress by remember { mutableStateOf(false) }
@@ -284,6 +286,19 @@ fun MonthScreenContent(
     val isDaySheetVisible = activeDayCell != null && (state.openedDayDate != null || daySheetProgress.value > 0f)
     val cyclePaused = isDaySheetVisible || showHelp || showMonthYearPicker || railLocked || isMultiPageCyclePaused
     val railVisible = !railCollapsed || isDaySheetVisible
+    LaunchedEffect(state.displayedMonth, pendingOpenDate) {
+        val target = pendingOpenDate
+        if (target != null && YearMonth.from(target) == state.displayedMonth) {
+            pendingOpenDate = null
+            val page = displayedPageFor(
+                dateIso = target.toString(),
+                nonEmptyPagesByDate = nonEmptyPagesByDate,
+                cycleTick = cycleTick,
+                reducedMotion = reducedMotion,
+            )
+            if (onOpenDaySheetWithPage != null) onOpenDaySheetWithPage(target, page) else onOpenDaySheet(target)
+        }
+    }
     val openDayFromMonth: (LocalDate) -> Unit = { date ->
         val page = displayedPageFor(
             dateIso = date.toString(),
@@ -405,6 +420,11 @@ fun MonthScreenContent(
             lockFontScale = true,
             densityScale = densityScale,
         ) {
+            val darkMode = UiPrefs.dark.value
+            CompositionLocalProvider(
+                LocalCalendarColors provides if (darkMode) UiPrefs.DarkPalette else LocalCalendarColors.current,
+                LocalIsDarkCalendar provides darkMode,
+            ) {
             val metrics = LocalCalendarMetrics.current
             val colors = LocalCalendarColors.current
             val themeVariant = LocalCalendarThemeVariant.current
@@ -552,7 +572,7 @@ fun MonthScreenContent(
                                                     reducedMotion,
                                                 ) {
                                                     visibleMonthStrokes(
-                                                        strokes = state.strokes,
+                                                        strokes = emptyList(), // ปฏิทินของเรา: ซ่อนลายมือเก่า (ข้อมูลยังเก็บอยู่)
                                                         nonEmptyPagesByDate = nonEmptyPagesByDate,
                                                         cycleTick = cycleTick,
                                                         reducedMotion = reducedMotion,
@@ -590,7 +610,7 @@ fun MonthScreenContent(
                                                         }
                                                     },
                                                     isDaySheetOpen = isDaySheetVisible || showHelp,
-                                                    visibleStrokes = visibleStrokesForMonth,
+                                                    visibleStrokes = emptyList(),
                                                     pageProvider = { date ->
                                                         displayedPageFor(
                                                             dateIso = date.toString(),
@@ -733,6 +753,16 @@ fun MonthScreenContent(
                                     state.strokes.filter { it.date == activeDateIso }
                                 }
 
+                                // หน้าโน้ตของวันใช้ชุดสีเดิม (พื้นเขียวเข้มอยู่แล้ว) ทั้งโหมดสว่างและโหมดมืด
+
+                                CompositionLocalProvider(
+
+                                    LocalCalendarColors provides com.thaicalendar.desk.ui.theme.CalendarColorPalette.Modern,
+
+                                    LocalIsDarkCalendar provides false,
+
+                                ) {
+
                                 DaySheet(
                                     cell = activeDayCell,
                                     rowCount = renderedRowCount,
@@ -783,6 +813,8 @@ fun MonthScreenContent(
                                             }
                                         },
                                 )
+
+                                }
                             }
                         }
                     }
@@ -926,6 +958,15 @@ fun MonthScreenContent(
                         showEvents = false
                         openDayFromMonth(date)
                     },
+                    onOpenSearchResult = { date ->
+                        showEvents = false
+                        if (YearMonth.from(date) == state.displayedMonth) {
+                            openDayFromMonth(date)
+                        } else {
+                            pendingOpenDate = date
+                            onSelectMonth(YearMonth.from(date))
+                        }
+                    },
                 )
             }
 
@@ -946,7 +987,8 @@ fun MonthScreenContent(
                     onUserInteraction = onUserInteraction,
                 )
             }
-        }
+                    }
+}
     }
 }
 

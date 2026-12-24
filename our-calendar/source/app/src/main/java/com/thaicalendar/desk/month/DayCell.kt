@@ -166,7 +166,7 @@ internal fun ModernDayCell(
     val dayNumberDisplaySettings = LocalDayNumberDisplaySettings.current
     val numberRenderSpec = resolveDayNumberRenderSpec(
         mode = dayNumberDisplaySettings.mode,
-        hasInk = cell.strokeCount > 0,
+        hasInk = false,
     )
     val dayNumberDp = metrics.dayNumberSize(rowCount)
     val numberRowHeight = dayNumberDp * MODERN_DAY_NUMBER_LINE_HEIGHT_RATIO

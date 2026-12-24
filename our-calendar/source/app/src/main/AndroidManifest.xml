@@ -71,6 +71,30 @@
             </intent-filter>
         </activity>
 
+        <!-- เตือนจากโน้ต -->
+        <receiver
+            android:name=".month.NoteReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- วิดเจ็ต "วันสำคัญที่กำลังจะถึง" -->
+        <receiver
+            android:name=".widget.UpcomingWidget"
+            android:exported="true"
+            android:label="ปฏิทินของเรา · วันสำคัญ">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_upcoming_info" />
+        </receiver>
+
         <!-- วิดเจ็ต "วันนี้" บนหน้าจอหลัก -->
         <receiver
             android:name=".widget.TodayWidget"

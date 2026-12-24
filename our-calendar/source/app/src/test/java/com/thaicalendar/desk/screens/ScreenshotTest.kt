@@ -70,7 +70,9 @@ class ScreenshotTest {
         openDay: Boolean = false,
         viewMode: Boolean = false,
         events: Boolean = false,
+        dark: Boolean = false,
     ) {
+        com.thaicalendar.desk.month.UiPrefs.dark.value = dark
         com.thaicalendar.desk.month.TextNotes.set(
             androidx.test.core.app.ApplicationProvider.getApplicationContext(),
             LocalDate.of(2026, 12, 21),
@@ -140,4 +142,16 @@ class ScreenshotTest {
     @Test
     @Config(sdk = [29], qualifiers = "w915dp-h412dp-land-xxhdpi")
     fun phoneLandscapeViewMode() = shoot("phone-landscape-viewmode", 412, viewMode = true)
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w412dp-h915dp-port-xxhdpi")
+    fun phonePortraitDark() = shoot("phone-portrait-dark", 412, dark = true)
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w915dp-h412dp-land-xxhdpi")
+    fun phoneLandscapeDark() = shoot("phone-landscape-dark", 412, dark = true)
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w412dp-h915dp-port-xxhdpi")
+    fun phonePortraitEventsDark() = shoot("phone-portrait-events-dark", 412, events = true, dark = true)
 }
