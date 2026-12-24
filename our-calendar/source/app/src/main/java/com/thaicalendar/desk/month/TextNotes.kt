@@ -68,6 +68,35 @@ object TextNotes {
         }
     }
 
+    /** ข้อมูลโน้ตทั้งหมดเป็น JSON (สำหรับสำรอง) */
+    fun exportJson(context: Context): String {
+        init(context)
+        val json = JSONObject()
+        json.put("app", "ourcalendar-notes")
+        json.put("version", 1)
+        val obj = JSONObject()
+        notes.toSortedMap().forEach { (k, v) -> obj.put(k, v) }
+        json.put("notes", obj)
+        return json.toString(2)
+    }
+
+    /** กู้คืนจาก JSON — รวมกับโน้ตที่มีอยู่ (วันที่ซ้ำ ใช้ของในไฟล์) คืนจำนวนวันที่กู้ได้ หรือ -1 ถ้าไฟล์ไม่ถูกต้อง */
+    fun importJson(context: Context, text: String): Int {
+        init(context)
+        val root = runCatching { JSONObject(text) }.getOrNull() ?: return -1
+        val obj = root.optJSONObject("notes") ?: root
+        var count = 0
+        obj.keys().forEach { key ->
+            val date = runCatching { LocalDate.parse(key) }.getOrNull() ?: return@forEach
+            val value = obj.optString(key, "")
+            if (value.isNotBlank()) {
+                set(context, date, value)
+                count++
+            }
+        }
+        return count
+    }
+
     fun get(date: LocalDate): String? = notes[date.toString()]?.takeIf { it.isNotBlank() }
 
     @Synchronized
@@ -93,6 +122,9 @@ object TextNotes {
 internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val colors = LocalCalendarColors.current
+    // หน้าปฏิทินถูกย่อทั้งหน้าบนมือถือ — ขยายตัวหนังสือในช่องโน้ตกลับให้ได้ขนาดจริงอ่านง่าย
+    val k = (context.resources.displayMetrics.density / androidx.compose.ui.platform.LocalDensity.current.density)
+        .coerceIn(1f, 1.8f)
     var text by remember(date) { mutableStateOf(TextNotes.get(date) ?: "") }
     var hint by remember(date) { mutableStateOf<String?>(null) }
 
@@ -125,7 +157,7 @@ internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
             text = "โน้ตของวันนี้",
             fontFamily = CalendarFonts.Sarabun,
             fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
+            fontSize = (22 * k).sp,
             color = colors.navy,
         )
         Box(
@@ -141,7 +173,7 @@ internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
                 Text(
                     text = "แตะเพื่อพิมพ์ หรือกด \"พูด\" ด้านล่าง",
                     fontFamily = CalendarFonts.Sarabun,
-                    fontSize = 24.sp,
+                    fontSize = (24 * k).sp,
                     color = Color(0xFF8AA5A1),
                 )
             }
@@ -150,8 +182,8 @@ internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
                 onValueChange = { update(it) },
                 textStyle = TextStyle(
                     fontFamily = CalendarFonts.Sarabun,
-                    fontSize = 26.sp,
-                    lineHeight = 36.sp,
+                    fontSize = (26 * k).sp,
+                    lineHeight = (36 * k).sp,
                     color = colors.printInk,
                 ),
                 cursorBrush = SolidColor(colors.navy),
@@ -164,7 +196,7 @@ internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .height(64.dp)
+                    .height((64 * k).dp)
                     .clip(RoundedCornerShape(32.dp))
                     .background(colors.navy)
                     .clickable {
@@ -185,12 +217,12 @@ internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("🎤  พูด", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = colors.paper)
+                Text("🎤  พูด", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = (24 * k).sp, color = colors.paper)
             }
             if (text.isNotEmpty()) {
                 Box(
                     modifier = Modifier
-                        .height(64.dp)
+                        .height((64 * k).dp)
                         .clip(RoundedCornerShape(32.dp))
                         .border(2.dp, colors.red, RoundedCornerShape(32.dp))
                         .clickable { update("") }
@@ -201,12 +233,12 @@ internal fun DayTextNoteEditor(date: LocalDate, modifier: Modifier = Modifier) {
                         .padding(horizontal = 22.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("ล้าง", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = colors.red)
+                    Text("ล้าง", fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = (22 * k).sp, color = colors.red)
                 }
             }
         }
         hint?.let {
-            Text(it, fontFamily = CalendarFonts.Sarabun, fontSize = 18.sp, color = colors.red)
+            Text(it, fontFamily = CalendarFonts.Sarabun, fontSize = (18 * k).sp, color = colors.red)
         }
     }
 }

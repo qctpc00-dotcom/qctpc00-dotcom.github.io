@@ -409,7 +409,7 @@ fun MonthScreenContent(
             val colors = LocalCalendarColors.current
             val themeVariant = LocalCalendarThemeVariant.current
 
-            CompositionLocalProvider(LocalOpenMonthEvents provides openEvents) {
+            CompositionLocalProvider(LocalOpenMonthEvents provides openEvents, LocalOpenSettings provides onRequestSettings) {
             Box(modifier = Modifier.fillMaxSize()) {
                     val leftPane: @Composable (Modifier) -> Unit = { paneModifier ->
                         Box(

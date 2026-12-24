@@ -61,6 +61,9 @@ import kotlin.math.abs
  * - ปุ่มพับ/กางแถบเครื่องมือ
  */
 
+/** ตัวเปิดหน้าการตั้งค่า (ผ่านรหัส PIN เหมือนกดค้างที่ชื่อเดือน) */
+val LocalOpenSettings = staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /** ตัวเปิดหน้าต่างรายการวันสำคัญ (null = ไม่แสดงปุ่มบนแถบหัว) */
 val LocalOpenMonthEvents = staticCompositionLocalOf<(() -> Unit)?> { null }
 
@@ -193,6 +196,8 @@ internal fun MonthEventsDialog(
                 }
             }
             ReminderSoundToggle()
+            NotesBackupRow()
+            SettingsMenuButton()
             WidgetPinButton()
             ExitAppButton()
             if (rows.isEmpty()) {
@@ -606,6 +611,110 @@ internal fun ReminderSoundToggle() {
             contentAlignment = if (silent) Alignment.CenterStart else Alignment.CenterEnd,
         ) {
             Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).background(colors.paper))
+        }
+    }
+}
+
+
+@Composable
+private fun MenuRow(
+    icon: String,
+    title: String,
+    subtitle: String?,
+    bg: Color,
+    fg: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(bg)
+            .clickable(onClick = onClick)
+            .semantics(mergeDescendants = true) { role = Role.Button }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(icon, fontSize = 20.sp)
+        Column {
+            Text(title, fontFamily = CalendarFonts.Sarabun, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = fg)
+            if (subtitle != null) {
+                Text(subtitle, fontFamily = CalendarFonts.Sarabun, fontSize = 13.sp, lineHeight = 17.sp, color = fg.copy(alpha = 0.8f))
+            }
+        }
+    }
+}
+
+/** ปุ่มเข้าหน้าการตั้งค่า (ถามรหัสก่อนเหมือนเดิม) */
+@Composable
+internal fun SettingsMenuButton() {
+    val colors = LocalCalendarColors.current
+    val open = LocalOpenSettings.current ?: return
+    MenuRow(
+        icon = "⚙",
+        title = "ตั้งค่า",
+        subtitle = "การเตือน ปฏิทินจีน วันหยุด (ต้องใส่รหัส)",
+        bg = Color(0xFFEEF5F4),
+        fg = colors.navy,
+        onClick = open,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 10.dp),
+    )
+}
+
+/** สำรอง / กู้คืนโน้ตตัวพิมพ์ เป็นไฟล์ .json (เลือกเก็บในเครื่องหรือ Google Drive ได้จากหน้าต่างเลือกไฟล์ของระบบ) */
+@Composable
+internal fun NotesBackupRow() {
+    val colors = LocalCalendarColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var message by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    val saveLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null) {
+            message = runCatching {
+                context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(TextNotes.exportJson(context).toByteArray()) }
+                "สำรองโน้ตเรียบร้อย"
+            }.getOrElse { "สำรองไม่สำเร็จ: ${it.message}" }
+        }
+    }
+    val openLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            message = runCatching {
+                val text = context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+                val n = TextNotes.importJson(context, text)
+                if (n < 0) "ไฟล์นี้ไม่ใช่ไฟล์สำรองโน้ต" else "กู้คืนโน้ตแล้ว $n วัน"
+            }.getOrElse { "กู้คืนไม่สำเร็จ: ${it.message}" }
+        }
+    }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MenuRow(
+                icon = "💾",
+                title = "สำรองโน้ต",
+                subtitle = null,
+                bg = Color(0xFFE4EBFA),
+                fg = Color(0xFF1546B0),
+                onClick = {
+                    val today = java.time.LocalDate.now()
+                    saveLauncher.launch("ปฏิทินของเรา-โน้ต-$today.json")
+                },
+                modifier = Modifier.weight(1f),
+            )
+            MenuRow(
+                icon = "📂",
+                title = "กู้คืนโน้ต",
+                subtitle = null,
+                bg = Color(0xFFE4EBFA),
+                fg = Color(0xFF1546B0),
+                onClick = { openLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        message?.let {
+            Text(it, fontFamily = CalendarFonts.Sarabun, fontSize = 14.sp, color = colors.printInk, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
