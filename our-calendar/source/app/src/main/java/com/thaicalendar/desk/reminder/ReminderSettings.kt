@@ -11,6 +11,9 @@ enum class ReminderSoundMode {
 
     /** เสียงสัญญาณที่สร้างเองด้วยสคริปต์ (ทางสำรองเมื่อชื่อวันหยุดไม่มีคลิป) */
     CHIME,
+
+    /** ปฏิทินของเรา: ไม่มีเสียง — ขึ้นการ์ดเตือนอย่างเดียว */
+    SILENT,
     ;
 
     /** ค่าที่เก็บใน prefs — ห้ามเปลี่ยนโดยไม่ย้ายค่าเดิมของเครื่องที่ติดตั้งแล้ว */
@@ -18,6 +21,7 @@ enum class ReminderSoundMode {
         get() = when (this) {
             VOICE -> "voice"
             CHIME -> "chime"
+            SILENT -> "silent"
         }
 
     /** ชื่อที่แสดงในหน้าการเตือน (EXPERIENCE/DESIGN settings-row) */
@@ -25,6 +29,7 @@ enum class ReminderSoundMode {
         get() = when (this) {
             VOICE -> "เสียงพูด (AI)"
             CHIME -> "เสียงสัญญาณ"
+            SILENT -> "ไม่มีเสียง"
         }
 
     companion object {

@@ -116,6 +116,14 @@ class ReminderService : Service() {
             stopPlayer()
             finishAndReschedule(soundOk = true, reason = "dismissed")
         }
+        // ปฏิทินของเรา: โหมด "ไม่มีเสียง" — แสดงการ์ดเตือนอย่างเดียว ไม่เล่นเสียง
+        if (ReminderScheduler.storeFactory(this).loadReminderSettings().soundMode == ReminderSoundMode.SILENT) {
+            Log.i(TAG, "show silent ${slot.key.encode()} \"${slot.message}\"")
+            ReminderBus.stopSoundHandler = null
+            ReminderBus.markSoundFinished()
+            finishAndReschedule(soundOk = null, reason = "silent")
+            return
+        }
         val p = ReminderSoundPlayer(
             context = this,
             onDone = {

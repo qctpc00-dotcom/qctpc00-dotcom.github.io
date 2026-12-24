@@ -498,6 +498,14 @@ private fun ReminderSoundPickerDialog(
                     testTag = SettingsTags.REMINDER_SOUND_OPTION_CHIME,
                     onClick = { onSelect(ReminderSoundMode.CHIME) },
                 )
+                HorizontalDivider(thickness = 1.dp, color = colors.gridLine)
+                ReminderSoundOption(
+                    title = ReminderSoundMode.SILENT.displayThai,
+                    description = "ขึ้นการ์ดเตือนบนจออย่างเดียว ไม่มีเสียง",
+                    selected = current == ReminderSoundMode.SILENT,
+                    testTag = SettingsTags.REMINDER_SOUND_OPTION_CHIME + "_silent",
+                    onClick = { onSelect(ReminderSoundMode.SILENT) },
+                )
             }
         },
         confirmButton = {

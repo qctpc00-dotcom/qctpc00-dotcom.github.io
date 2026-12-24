@@ -192,6 +192,7 @@ internal fun MonthEventsDialog(
                     Text("✕", fontSize = 24.sp, color = colors.paper, fontWeight = FontWeight.Bold)
                 }
             }
+            ReminderSoundToggle()
             WidgetPinButton()
             ExitAppButton()
             if (rows.isEmpty()) {
@@ -540,4 +541,71 @@ internal fun exitApp(context: android.content.Context) {
     var c = context
     while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
     (c as? android.app.Activity)?.finish()
+}
+
+
+/** สวิตช์เปิด/ปิดเสียงเตือน (วันพระ วันหยุด สติ๊กเกอร์) — ปิด = ขึ้นการ์ดเตือนอย่างเดียว ไม่ต้องเข้าหน้าตั้งค่า */
+@Composable
+internal fun ReminderSoundToggle() {
+    val colors = LocalCalendarColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val store = androidx.compose.runtime.remember(context) {
+        com.thaicalendar.desk.settings.SharedPreferencesAppSettingsStore(context.applicationContext)
+    }
+    var silent by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(
+            runCatching { store.loadReminderSettings().soundMode == com.thaicalendar.desk.reminder.ReminderSoundMode.SILENT }
+                .getOrDefault(false),
+        )
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 18.dp)
+            .padding(top = 10.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFFE3F1EF))
+            .clickable {
+                val current = store.loadReminderSettings()
+                val next = if (silent) com.thaicalendar.desk.reminder.ReminderSoundMode.VOICE
+                else com.thaicalendar.desk.reminder.ReminderSoundMode.SILENT
+                store.saveReminderSettings(current.copy(soundMode = next))
+                silent = !silent
+            }
+            .semantics {
+                contentDescription = if (silent) "เสียงเตือนปิดอยู่ แตะเพื่อเปิด" else "เสียงเตือนเปิดอยู่ แตะเพื่อปิด"
+                role = Role.Switch
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(if (silent) "🔕" else "🔔", fontSize = 20.sp)
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (silent) "เสียงเตือน: ปิด" else "เสียงเตือน: เปิด",
+                fontFamily = CalendarFonts.Sarabun,
+                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                color = colors.navy,
+            )
+            Text(
+                text = if (silent) "ขึ้นการ์ดเตือนอย่างเดียว ไม่มีเสียง" else "พูดเตือนวันพระ วันหยุด และสติ๊กเกอร์",
+                fontFamily = CalendarFonts.Sarabun,
+                fontSize = 14.sp,
+                color = colors.printInk,
+            )
+        }
+        // สวิตช์
+        Box(
+            modifier = Modifier
+                .size(width = 52.dp, height = 30.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(if (silent) Color(0xFFB8C9C6) else colors.navy)
+                .padding(3.dp),
+            contentAlignment = if (silent) Alignment.CenterStart else Alignment.CenterEnd,
+        ) {
+            Box(Modifier.size(24.dp).clip(RoundedCornerShape(12.dp)).background(colors.paper))
+        }
+    }
 }

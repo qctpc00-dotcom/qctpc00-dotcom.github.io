@@ -524,6 +524,8 @@ internal fun firstRunTryChimeDescription(mode: ReminderSoundMode): String = when
         "ปฏิทินจะพูดเตือนวันพระและวันหยุดเป็นภาษาไทย กด \"ลองฟัง\" แล้วปรับความดังให้ได้ยินชัด"
     ReminderSoundMode.CHIME ->
         "ปฏิทินจะส่งเสียงสัญญาณเตือนวันพระและวันหยุด กด \"ลองฟัง\" แล้วปรับความดังให้ได้ยินชัด"
+    ReminderSoundMode.SILENT ->
+        "ปฏิทินจะขึ้นการ์ดเตือนวันพระและวันหยุดบนจอ โดยไม่มีเสียง"
 }
 
 internal fun formatThaiDateTime(clock: AppClock, zoneId: ZoneId = ZoneId.systemDefault()): String {
