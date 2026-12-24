@@ -918,7 +918,7 @@ fun MonthScreenContent(
 
             }
 
-            if (showEvents) {
+            if (showEvents) CompositionLocalProvider(LocalOpenSettings provides onRequestSettings) {
                 MonthEventsDialog(
                     state = state,
                     onDismiss = { showEvents = false },
