@@ -156,17 +156,17 @@ DayCell(
                             )
                                 TextNotes.get(cell.date)?.let { note ->
                                     Text(
-                                        text = "✎ " + note,
+                                        text = "✎ " + note.lineSequence().first(),
                                         fontFamily = com.thaicalendar.desk.ui.theme.CalendarFonts.Sarabun,
                                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                                        fontSize = 15.sp,
-                                        lineHeight = 18.sp,
+                                        fontSize = 13.sp,
+                                        lineHeight = 15.sp,
                                         color = tone(androidx.compose.ui.graphics.Color(0xFF1546B0), androidx.compose.ui.graphics.Color(0xFF9DB7FF)),
-                                        maxLines = 2,
+                                        maxLines = 1,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                         modifier = Modifier
                                             .align(Alignment.BottomStart)
-                                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                                            .padding(horizontal = 6.dp, vertical = 2.dp),
                                     )
                                 }
                             }
